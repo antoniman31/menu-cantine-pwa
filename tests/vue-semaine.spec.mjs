@@ -28,6 +28,9 @@ test('vue semaine : la ligne public + « J/S » tient à 384 px et à 200 %, mê
   await open(page);
   // L'interligne élargi imite les polices plus larges de la CI (140 px de plus y débordaient alors que le test local passait).
   await page.addStyleTag({ content: 'html { font-size: 200% !important; } * { letter-spacing: .06em !important; }' });
+  // On liste les éléments qui dépassent hors d'un cadre qui rogne (.seg) : le message d'échec dit alors lequel.
+  const debord = await page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => !e.closest('.seg') && e.getBoundingClientRect().right > innerWidth + 1).map(e => e.tagName + '.' + e.className + '#' + e.id + ' ' + Math.round(e.getBoundingClientRect().right) + ' px'));
+  expect(debord).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
