@@ -59,9 +59,9 @@
   .retry { display:block; margin:0 auto; background:var(--acc); padding:var(--sp-2) var(--sp-5); }
   .retry:focus-visible { outline-color:var(--acc-txt); }
   /* Puce du public : le select natif garde son menu système, on ne restyle que la puce. */
-  .chip { display:inline-flex; min-width:0; max-width:100%; align-items:center; gap:var(--sp-1); min-height:var(--tap); padding-left:var(--sp-2); border:var(--hair) solid var(--on-acc); border-radius:var(--r-pill); }
+  .chip { display:inline-flex; min-width:0; max-width:100%; align-items:center; gap:var(--sp-1); min-height:var(--tap); padding-left:var(--sp-2); border:var(--hair) solid var(--on-acc); border-radius:var(--r-m); }
   .chip:focus-within { outline:var(--focus) solid var(--on-acc); outline-offset:var(--ring); }
-  .chip select { flex:1; min-width:0; background:transparent; color:var(--on-acc); padding-left:0; border-radius:var(--r-pill); max-width:10em; }
+  .chip select { flex:1; min-width:0; background:transparent; color:var(--on-acc); padding-left:0; border-radius:var(--r-m); max-width:10em; }
   .chip select:focus-visible { outline:none; }
   .chip option { background:var(--field-bg); color:var(--field-txt); }
   /* Bande de jours : un jour avec menu est en gras avec un point ; sans menu, police normale et pas de point (sans opacité, pour garder le contraste). */
@@ -80,7 +80,7 @@
   .day.today { outline:var(--ring) solid var(--acc-txt); }
   .day h2 { margin:0 0 var(--sp-2); font-size:var(--fs-m); }
   .day h2::first-letter { text-transform:uppercase; }
-  .badge { font-size:var(--fs-s); font-weight:700; background:var(--acc); color:var(--on-acc); border-radius:var(--r-pill); padding:var(--gap-xs) var(--sp-2); vertical-align:middle; }
+  .badge { font-size:var(--fs-s); font-weight:700; background:var(--acc); color:var(--on-acc); border-radius:var(--r-s); padding:var(--gap-xs) var(--sp-2); vertical-align:middle; }
   .meal { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; margin:var(--sp-2) 0 var(--gap-xs); }
   ul { margin:0; padding:0; list-style:none; }
   li { padding:var(--sp-1) 0; display:flex; gap:var(--sp-2); }
