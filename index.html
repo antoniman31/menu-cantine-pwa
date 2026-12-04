@@ -86,7 +86,10 @@
   #semnum { display:block; font-size:var(--fs-xs); }
   #week { font-weight:600; }
   /* « Aujourd'hui » : bouton flottant, au-dessus du pied de la fiche (allergènes) pour ne pas le recouvrir. */
-  .fab { position:fixed; z-index:2; right:max(var(--sp-3), env(safe-area-inset-right)); bottom:calc(var(--pied-h, 0px) + var(--sp-2) + var(--sp-3) + env(safe-area-inset-bottom)); display:inline-flex; align-items:center; gap:var(--sp-2); background:var(--card); color:var(--acc-txt); border:var(--hair) solid var(--acc-txt); box-shadow:var(--shadow); font-weight:700; }
+  .fab { position:fixed; z-index:2; right:max(var(--sp-3), env(safe-area-inset-right)); bottom:calc(var(--pied-h, var(--sp-3)) + var(--sp-1)); display:inline-flex; align-items:center; gap:0; padding:0 var(--sp-3); background:var(--card); color:var(--acc-txt); border:var(--hair) solid var(--acc-txt); box-shadow:var(--shadow); font-weight:700; }
+  /* Au défilement : le texte glisse vers la droite (le bouton, ancré à droite, se réduit à l'icône). */
+  .fab span { max-width:12em; overflow:hidden; white-space:nowrap; margin-left:var(--sp-2); opacity:1; transform:translateX(0); transition:max-width .25s ease, margin-left .25s ease, opacity .2s ease, transform .25s ease; }
+  .fab.reduit span { max-width:0; margin-left:0; opacity:0; transform:translateX(100%); }
   .fab:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); }
   main { padding:var(--sp-1) max(var(--sp-3), env(safe-area-inset-right)) calc(var(--sp-2) + env(safe-area-inset-bottom)) max(var(--sp-3), env(safe-area-inset-left)); max-width:var(--content-max); margin:0 auto; }
   main { flex:1; display:flex; flex-direction:column; width:100%; }
@@ -529,12 +532,23 @@ let autoSel = null;
 function majRetour() { $('retour').hidden = !(offset !== 0 || (autoSel && sel !== autoSel)); }
 $('retour').onclick = () => goWeek(0, 'auto', true);
 // Le bouton se pose au-dessus du pied de la fiche : on suit sa hauteur (elle change quand les allergènes arrivent).
-const suiviPied = new ResizeObserver(([e]) => document.documentElement.style.setProperty('--pied-h', e.target.offsetHeight + 'px'));
-const razPied = () => { suiviPied.disconnect(); document.documentElement.style.setProperty('--pied-h', '0px'); };   // plus de fiche : le bouton redescend
+const suiviPied = new ResizeObserver(() => poserBouton());
+// Position : juste au-dessus du pied (4 px), la plus basse possible sans le recouvrir ; distance mesurée depuis le bas de l'écran.
+function poserBouton() {
+  const f = document.querySelector('.foot');
+  if (f) document.documentElement.style.setProperty('--pied-h', Math.max(0, innerHeight - f.getBoundingClientRect().top) + 'px');
+  else document.documentElement.style.removeProperty('--pied-h');
+}
+let rafBouton = 0;
+const planifierBouton = () => { cancelAnimationFrame(rafBouton); rafBouton = requestAnimationFrame(poserBouton); };
+addEventListener('resize', planifierBouton);
+// Défiler réduit le bouton à son icône ; revenu en haut de page, le texte réapparaît.
+addEventListener('scroll', () => { $('retour').classList.toggle('reduit', scrollY > 8); planifierBouton(); }, { passive: true });
+const razPied = () => { suiviPied.disconnect(); document.documentElement.style.removeProperty('--pied-h'); };   // plus de fiche : le bouton redescend
 function suivrePied() {
   suiviPied.disconnect();
   const f = document.querySelector('.foot');
-  document.documentElement.style.setProperty('--pied-h', f ? f.offsetHeight + 'px' : '0px');
+  poserBouton();
   if (f) suiviPied.observe(f);
 }
 function drawStrip(focus) {
