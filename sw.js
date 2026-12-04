@@ -1,7 +1,7 @@
 // Réseau d'abord, cache en secours. On ne garde que la coque (SHELL) et la dernière réponse des menus, sous une clé fixe :
 // avant, chaque GET (jeux plats et denrées compris) s'empilait sans limite.
 const CLE_MENUS = 'dernier-menu';
-const CACHE = 'cantine-v8';
+const CACHE = 'cantine-v9';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png',
   'logo/am31-masque-contour.png', 'logo/am31-masque-remplissage.png', 'logo/am31-masque-reflets.png'];
 
