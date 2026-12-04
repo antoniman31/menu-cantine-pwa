@@ -37,3 +37,7 @@ Premier run sur main après le lot C : lint, tests et déploiement verts ; le si
 ### Vues Aujourd'hui / Demain et glissement — 04/12/2026
 
 Onglets « Aujourd'hui · Demain · Semaine » (motif ARIA tabs, flèches du clavier), ouverture sur Aujourd'hui. Les vues jour lisent 14 jours à partir d'aujourd'hui (heure de Paris) via `menus/exports/json` ; « Demain » montre le prochain jour avec menu, marqué « Demain » seulement si c'est le lendemain. Glissement horizontal d'au moins 60 px (et 1,5 fois plus horizontal que vertical) : change d'onglet, ou de semaine dans l'onglet Semaine ; `touch-action: pan-y` laisse le défilement vertical au navigateur. Variante A de la maquette, validée par Antoni. 9 tests ajoutés, vus échouer avant ; tests existants passés par l'onglet Semaine. Cache `v6`.
+
+### Règles communes mises à jour — 04/12/2026
+
+Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 654227d), par la propagation automatique.
