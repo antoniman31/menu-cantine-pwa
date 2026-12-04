@@ -399,10 +399,16 @@ const day = s => new Date(s + 'T12:00:00Z');
 const iso = d => d.toISOString().slice(0, 10);
 const addDays = (d, n) => { const r = new Date(d); r.setUTCDate(r.getUTCDate() + n); return r; };
 const fmtDay = (d, opt) => d.toLocaleDateString('fr-FR', { ...opt, timeZone:'UTC' });
+// Bascule du week-end : samedi et dimanche avant 14 h (Paris), on reste sur la semaine qui vient de finir (vendredi) ;
+// à partir de dimanche 14 h, semaine suivante (le menu de lundi se prépare le dimanche après-midi, décision d'Antoni).
+const HEURE_BASCULE = 14;
+const parisHeure = () => Number(new Intl.DateTimeFormat('en-GB', { timeZone:'Europe/Paris', hour:'2-digit', hourCycle:'h23' }).format(new Date()));
+const enWeekend = () => { const j = day(parisToday()).getUTCDay(); return j === 6 || (j === 0 && parisHeure() < HEURE_BASCULE); };
 function monday(off) {
   let d = day(parisToday());
-  if (d.getUTCDay() === 6) d = addDays(d, 2);        // samedi -> semaine suivante
-  else if (d.getUTCDay() === 0) d = addDays(d, 1);   // dimanche -> semaine suivante
+  const j = d.getUTCDay();
+  if (enWeekend()) d = addDays(d, j === 6 ? -1 : -2);   // vendredi de la semaine en cours
+  else if (j === 0) d = addDays(d, 1);                  // dimanche après 14 h -> lundi
   return addDays(d, -((d.getUTCDay() + 6) % 7) + off * 7);
 }
 // Semaine ISO 8601 (celle du calendrier en France) : la semaine 1 contient le 4 janvier ; on part du jeudi de la semaine.
@@ -572,7 +578,9 @@ async function goWeek(off, pick, focus) {
   cur = days;
   const today = parisToday();
   if (pick === 'auto' || (pick === 'keep' && !week.includes(sel)))
-    sel = week.includes(today) ? today : week.find(d => days[d]) || week[0];
+    sel = week.includes(today) ? today
+      : off === 0 && enWeekend() ? [...week].reverse().find(d => days[d]) || week[4]   // week-end : le dernier jour avec menu (vendredi)
+      : week.find(d => days[d]) || week[0];
   if (pick === 'auto' && off === 0) autoSel = sel;   // la vue d'ouverture : c'est elle que « Aujourd'hui » rétablit
   else if (pick === 'premier') sel = week.find(d => days[d]) || week[0];
   else if (pick === 'dernier') sel = [...week].reverse().find(d => days[d]) || week[4];

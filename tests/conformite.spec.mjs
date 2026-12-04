@@ -50,10 +50,16 @@ test('« aujourd’hui » suit l’heure de Paris, même si l’appareil est ail
   await ctx.close();
 });
 
-test('changement d’heure : semaine qui contient le passage à l’heure d’été', async ({ browser }) => {
-  // Samedi 28/03/2026 à 0 h 30 à Paris (vendredi 23 h 30 en UTC) : on affiche déjà la semaine suivante,
-  // qui contient la nuit du 29/03 où Paris passe à l’heure d’été.
-  const { ctx, page } = await inZone(browser, 'UTC', '2026-03-27T23:30:00Z');
+test('changement d’heure : week-end du passage à l’heure d’été, bascule le dimanche à 14 h de Paris', async ({ browser }) => {
+  // Samedi 28/03/2026 à 0 h 30 à Paris (vendredi 23 h 30 en UTC) : on est encore sur la semaine qui vient de finir.
+  let { ctx, page } = await inZone(browser, 'UTC', '2026-03-27T23:30:00Z');
+  await expect(page.locator('#week')).toHaveText('23 mars – 27 mars');
+  await ctx.close();
+  // Dimanche 29/03 à 13 h 59 à Paris (UTC+2 depuis la nuit, soit 11 h 59 UTC) : toujours la semaine finie ; à 14 h 00 : la suivante.
+  ({ ctx, page } = await inZone(browser, 'UTC', '2026-03-29T11:59:00Z'));
+  await expect(page.locator('#week')).toHaveText('23 mars – 27 mars');
+  await ctx.close();
+  ({ ctx, page } = await inZone(browser, 'UTC', '2026-03-29T12:00:00Z'));
   await expect(page.locator('#week')).toHaveText('30 mars – 3 avr.');
   await page.locator('#next').click();
   await expect(page.locator('#week')).toHaveText('6 avr. – 10 avr.');

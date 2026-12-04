@@ -18,3 +18,4 @@
 - **À vérifier sur le S26** : public et « J/S » sur une ligne (taille des boutons au pouce) ; en vue semaine, glisser change de semaine comme de jour.
 - **À vérifier sur le S26** : Réglages › Données : « Illimité » dans la liste, note du plafond lisible ; après quelques jours d'usage, « Gardé : N sem. » dépasse 4 semaines (le plafond de 12 réponses est levé).
 - **À vérifier sur le S26** : vue « Semaine » nouvelle carte : rail jaune lisible, plats et pastilles complets, ⚠ et « Allergènes du midi » visibles, texte agrandi sans débordement, appui sur la carte ouvre le jour.
+- **À vérifier sur le S26** : le week-end avant dimanche 14 h, l'appli ouvre sur vendredi (semaine en cours) ; dimanche après 14 h, sur la semaine suivante ; « Aujourd'hui » ramène sur vendredi le week-end.
