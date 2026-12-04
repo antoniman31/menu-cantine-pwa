@@ -100,4 +100,7 @@ test('formes : puce du public en rectangle arrondi, badge « Aujourd’hui » au
   expect(r.chip).toBe(r.fleche);       // même rayon que les boutons flèches
   expect(r.select).toBe(r.fleche);
   expect(r.badge).toBe(r.tag);         // même rayon que les pastilles d'allergènes et de labels
+  // Aucune forme ronde nulle part sur l'écran principal, le point des jours avec menu compris.
+  const rondes = await page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => !e.closest('dialog') && parseFloat(getComputedStyle(e).borderTopLeftRadius) >= 100).map(e => e.tagName + '.' + e.className));
+  expect(rondes).toEqual([]);
 });

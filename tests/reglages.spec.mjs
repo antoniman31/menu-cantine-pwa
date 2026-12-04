@@ -170,3 +170,19 @@ test('depuis le détail d’un plat : surveiller un allergène, puis Annuler', a
   const dlg = await reglages(page);
   await expect(dlg.getByRole('checkbox', { name: /^Gluten/ })).toBeChecked();
 });
+
+test('formes : plus aucune pilule dans Réglages, interrupteurs et thème compris', async ({ page }) => {
+  await open(page);
+  const dlg = await reglages(page);
+  await dlg.getByRole('checkbox', { name: /^Gluten/ }).check();   // fait apparaître le compteur
+  await expect(dlg.locator('#watch-count')).toBeVisible();
+  const pilules = await dlg.evaluate(d => [...d.querySelectorAll('*')].filter(e => {
+    const r = parseFloat(getComputedStyle(e).borderTopLeftRadius);
+    return r >= 100;                                    // un rayon de pilule, quel que soit l'élément
+  }).map(e => e.tagName + '.' + e.className + '#' + e.id));
+  expect(pilules).toEqual([]);
+  // Le rond de l'interrupteur est un dessin d'arrière-plan : il doit être un carré, pas un cercle.
+  const fonds = await dlg.locator('input[role=switch]').evaluateAll(els => els.map(e => getComputedStyle(e).backgroundImage));
+  expect(fonds).toHaveLength(2);
+  for (const f of fonds) { expect(f).toContain('linear-gradient'); expect(f).not.toContain('radial-gradient'); }
+});
