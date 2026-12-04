@@ -11,7 +11,7 @@ PWA personnelle qui affiche le menu des cantines de la Ville de Toulouse, à par
 - Pastille « Végétarien » déduite du libellé (« veggie », « végé… ») : indicative, la source ne le dit pas ; le volet le précise.
 - Public au choix (maternelle, primaire, adultes maternelle, adultes primaire), mémorisé sur l'appareil.
 - Pastilles sous chaque plat : labels (Bio, Label Rouge, IGP, HVE, MSC…) et 14 allergènes réglementaires ; toucher un plat ouvre le détail par ingrédient.
-- Réglages, en sections : **allergènes à surveiller** (les 14 ; pastilles marquées en rouge foncé et bandeau « Gluten dans 3 plats du jour » sur la carte, indicatif) ; **affichage** (goûter, pastilles bio et labels) ; **apparence** (Système, Clair ou Sombre, sur une ligne) ; **données** (heure du menu chargé, en heure de Paris, et Actualiser) ; **À propos** avec la version déployée. Le volet se ferme aussi en glissant la poignée vers le bas.
+- Réglages, en sections : **allergènes à surveiller** (les 14 ; pastilles marquées en rouge foncé et bandeau « Gluten dans 3 plats du jour » sur la carte, indicatif) ; **affichage** (goûter, pastilles bio et labels) ; **apparence** (Système, Clair ou Sombre, sur une ligne) ; **données** (heure du menu chargé, en heure de Paris, et Actualiser) ; **À propos** centré (logo, mention, version déployée en gris). Le volet se ferme aussi en glissant la poignée vers le bas.
 - Hors ligne : les 4 dernières semaines consultées (menus et allergènes) restent lisibles, avec un bandeau qui dit de quand date la copie ; une semaine jamais vue affiche l'erreur et « Réessayer ».
 - Allergènes indicatifs : la source a des trous, vérifier auprès de la cantine en cas de besoin médical.
 
