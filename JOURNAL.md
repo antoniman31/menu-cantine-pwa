@@ -190,3 +190,7 @@ Demande d'Antoni : en vues jour et semaine, passer de vendredi à lundi le diman
 ### Correction du README (hors ligne) — 04/12/2026
 
 La ligne « Hors ligne » disait « les 4 dernières semaines » : c'était le plafond de 12 réponses, relevé en #29. Elle renvoie maintenant à la durée choisie dans Réglages.
+
+### Rouge et jaune du drapeau de l'Occitanie — 04/12/2026
+
+Demande d'Antoni : utiliser les codes du drapeau de l'Occitanie (flagcolorcodes.com/occitania) : rouge `#C1000A`, jaune `#FFD800` (au lieu de `#D52B1E` et `#FFD100`). Appliqués à `--acc`, `--acc-txt`, `--jaune-app`, `theme-color` (page et manifeste) et aux icônes 192 et 512 px, recolorées par remappage des pixels (fond et jaune, anti-aliasing compris), sans redessin. Ce sont les couleurs du drapeau, pas forcément celles du logo de la Région. Effet : le jaune sur le rouge de l'en-tête passe de 3,4:1 à 4,6:1 (calcul), la dérogation de contraste sur « Toulouse » (`data-derogation`) est supprimée et le test impose zéro dérogation. Le mode sombre n'est pas touché. `CACHE` v40.

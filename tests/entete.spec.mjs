@@ -110,10 +110,9 @@ test('icône de l’appli à gauche du titre, décorative et locale', async ({ p
   expect(externes.filter(u => /icon/.test(u))).toEqual([]);
 });
 
-// « Toulouse » prend le jaune occitan des couverts de l'icône (#FFD100). Ce jaune ne fait que 3,4:1 sur le rouge de
-// l'en-tête, sous le seuil de 4,5:1 : dérogation décidée par Antoni (04/12/2026), seule et écrite ici. Le test impose
-// que la dérogation ne s'étende pas : un seul élément porte data-derogation="contraste", et il garde au moins 3:1.
-test('« Toulouse » a le même jaune que les couverts de l’icône ; seule dérogation de contraste de l’appli', async ({ page }) => {
+// « Toulouse » prend le jaune occitan des couverts de l'icône (#FFD800, drapeau de l'Occitanie). Sur le rouge de l'en-tête (#C1000A),
+// il fait plus de 4,5:1 : plus aucune dérogation de contraste dans l'appli (l'ancien jaune #FFD100 sur #D52B1E n'en faisait que 3,4).
+test('« Toulouse » a le même jaune que les couverts de l’icône, au contraste AA ; aucune dérogation de contraste', async ({ page }) => {
   await open(page);
   const r = await page.evaluate(async () => {
     const img = document.querySelector('header img.logo-app');
@@ -125,11 +124,12 @@ test('« Toulouse » a le même jaune que les couverts de l’icône ; seule dé
     const L = s => s.split(',').map(Number).map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
     const [h, l] = [L(jaune), L(fond)].sort((a, b) => b - a);
     const st = document.querySelector('header .sous-titre');
-    return { jaune, css: getComputedStyle(st).color.match(/\d+/g).slice(0, 3).join(','), ratio: (h + 0.05) / (l + 0.05),
-      derogations: [...document.querySelectorAll('[data-derogation]')].map(e => e.className + ':' + e.dataset.derogation) };
+    return { fond, jaune, css: getComputedStyle(st).color.match(/\d+/g).slice(0, 3).join(','), ratio: (h + 0.05) / (l + 0.05),
+      derogations: document.querySelectorAll('[data-derogation]').length };
   });
-  expect(r.jaune).toBe('255,209,0');
+  expect(r.fond).toBe('193,0,10');       // rouge de l'icône = rouge de l'appli
+  expect(r.jaune).toBe('255,216,0');
   expect(r.css).toBe(r.jaune);
-  expect(r.ratio).toBeGreaterThanOrEqual(3);
-  expect(r.derogations).toEqual(['sous-titre:contraste']);
+  expect(r.ratio).toBeGreaterThanOrEqual(4.5);
+  expect(r.derogations).toBe(0);
 });

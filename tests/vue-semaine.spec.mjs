@@ -124,7 +124,7 @@ test('vue semaine : la carte reprend la fiche jour (rail jaune, plat en vedette,
   const jeudi = page.locator('.wk-day').nth(3);
   await expect(jeudi.locator('.wk-rail')).toHaveText(/jeu\.\s*3/i);
   const fond = await jeudi.locator('.wk-rail').evaluate(e => getComputedStyle(e).backgroundColor);
-  expect(fond).toBe('rgb(255, 209, 0)');                                  // jaune de l'appli (--jaune-app)
+  expect(fond).toBe('rgb(255, 216, 0)');                                  // jaune de l'appli (--jaune-app)
   await expect(jeudi.locator('.wk-svc.feature .svc-title')).toHaveText('Plat · midi');
   await expect(jeudi.locator('.wk-svc.feature .main').first()).toContainText('Roti de veau');
   await expect(jeudi.locator('.wk-svc.feature .side').first()).toContainText('+ ');
