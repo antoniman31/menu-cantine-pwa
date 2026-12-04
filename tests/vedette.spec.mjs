@@ -189,8 +189,8 @@ test('fiche : 16 px entre les jours et la fiche, et entre la fiche et le bas de 
   await expect(page.locator('.day')).toBeVisible();
   const haut = await page.evaluate(() => document.querySelector('.day').getBoundingClientRect().top - Math.max(...[...document.querySelectorAll('#days [role=tab]')].map(e => e.getBoundingClientRect().bottom)));
   expect(haut).toBeGreaterThanOrEqual(16);
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-  const bas = await page.evaluate(() => document.documentElement.scrollHeight - (document.querySelector('.day').getBoundingClientRect().bottom + scrollY));
+  // Mesuré sur le cadre de <main> : scrollHeight est arrondi à l'entier (15,56 vu en CI), ce qui faussait la mesure.
+  const bas = await page.evaluate(() => document.querySelector('main').getBoundingClientRect().bottom - document.querySelector('.day').getBoundingClientRect().bottom);
   expect(bas).toBeGreaterThanOrEqual(16);
 });
 
