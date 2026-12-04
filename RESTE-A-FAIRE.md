@@ -11,3 +11,4 @@
 - **À vérifier sur le S26** : la fiche tient sur l'écran sans défiler pour un jour chargé (le menu de test est un cas moyen), texte lisible, allergènes du midi et mention visibles en bas ; « Toulouse » en jaune occitan lisible sur le rouge (dérogation) ; icône jaune d'origine après mise à jour.
 - **À vérifier sur le S26** : « Semaine N » lisible au-dessus des dates ; bouton « Aujourd'hui » (apparaît en changeant de jour ou de semaine, ne recouvre pas les allergènes, ramène au bon jour).
 - **À vérifier sur le S26** : jours « Lun. 30 » sur une ligne, lisibles ; un appui juste au-dessus ou en dessous d'un jour le sélectionne bien (zone tactile de 48 px).
+- **À vérifier sur le S26** : police de la fiche d'origine : lisible, la fiche défile un peu, allergènes et mention restent visibles en bas.

@@ -30,7 +30,7 @@
     --hit-bg:#8A1A12; --hit-txt:#fff; --warn-bg:#FDE7E5; --warn-txt:#8A1A12;
     --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
     --r-s:4px; --r-m:8px; --r-l:12px; --r-xl:16px;
-    --fs-xs:.7rem; --fs-s:.8rem; --fs-m:1rem; --fs-l:1.1rem; --fs-xl:1.15rem; --fs-xxl:1.4rem; --fs-fiche:.9rem; --fs-fiche-l:1.05rem;
+    --fs-xs:.7rem; --fs-s:.8rem; --fs-m:1rem; --fs-l:1.1rem; --fs-xl:1.15rem; --fs-xxl:1.4rem;
     --tap:48px; --jour-h:40px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px; --bar:4px; --grab-w:32px;
     color-scheme:light;
   }
@@ -124,17 +124,16 @@
   .t.v svg { width:1.2em; height:1.2em; fill:currentColor; }
   /* Fiche du jour : une ligne par service (titre à gauche, plats à droite), séparées par un filet ; le plat est en vedette
      (barre colorée). Compacte pour tenir sur un écran de téléphone sans faire défiler. */
-  .svc { display:grid; font-size:var(--fs-xs); grid-template-columns:minmax(0, 6em) minmax(0, 1fr); column-gap:var(--sp-2); border-top:var(--hair) solid var(--line); padding:var(--gap-xs) 0; margin:0; }
-  .svc-title { font-size:var(--fs-xs); font-weight:700; color:var(--acc-txt); text-transform:uppercase; margin:0; padding-top:var(--sp-2); }
+  .svc { display:grid; grid-template-columns:minmax(0, 5rem) minmax(0, 1fr); column-gap:var(--sp-2); border-top:var(--hair) solid var(--line); padding:var(--gap-xs) 0; margin:0; }
+  .svc-title { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; margin:0; padding-top:var(--sp-2); }
   .svc li { padding:0; }
   .feature { border-top:0; border-left:var(--bar) solid var(--acc); border-radius:var(--r-m); background:var(--bg); padding:var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-3); margin:var(--sp-1) 0; }
   .feature .svc-title { padding-top:var(--sp-1); }
-  .day .dish { font-size:var(--fs-fiche); }   /* texte de la fiche un peu réduit pour voir plus sans défiler, reste lisible sur téléphone */
-  .dish.main .name { font-size:var(--fs-fiche-l); font-weight:700; }
+  .dish.main .name { font-size:var(--fs-xxl); font-weight:700; }
   .dish.item .cat { min-width:0; padding:0; margin-right:var(--sp-1); }
   .dish.item { gap:0; overflow-wrap:anywhere; }
   .dish.item > span:last-child { flex:1; min-width:0; }
-  .feature li.ou { padding:0; color:var(--mut); font-size:var(--fs-xs); font-weight:700; text-transform:uppercase; }
+  .feature li.ou { padding:0; color:var(--mut); font-size:var(--fs-s); font-weight:700; text-transform:uppercase; }
   /* Pied : collé en bas de l'écran, pour que les allergènes restent visibles même si la fiche dépasse (texte agrandi). */
   .foot { margin-top:auto; position:sticky; bottom:0; background:var(--card); padding-top:var(--sp-1); }
   .alg-sum { font-size:var(--fs-s); color:var(--alg-txt); margin:0 0 var(--sp-1); padding:var(--sp-1) var(--sp-2); border:var(--hair) solid var(--line); border-radius:var(--r-m); }

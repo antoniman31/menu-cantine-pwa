@@ -163,11 +163,11 @@ test('fiche : titre du service à gauche, plats à droite (une ligne par service
   for (const x of m) { expect(x.gauche).toBe(true); expect(x.memeHaut).toBe(true); }
 });
 
-test('téléphone 384×832 : la fiche tient sans faire défiler, allergènes et mention visibles', async ({ page }) => {
+test('téléphone 384×832 : allergènes et mention visibles sans défiler (le pied est collé ; la fiche peut défiler depuis le retour à la police d’origine, choix d’Antoni)', async ({ page }) => {
   await open(page);
   await expect(page.locator('.alg-sum')).toBeVisible();
   const m = await page.evaluate(() => ({ page: document.documentElement.scrollHeight, h: innerHeight, mention: document.querySelector('.mention').getBoundingClientRect().bottom, alg: document.querySelector('.alg-sum').getBoundingClientRect().bottom }));
-  expect(m.page).toBeLessThanOrEqual(m.h);
+  // Plus d'exigence « page ≤ écran » : Antoni a repris l'ancienne police (plus grande), la fiche défile un peu ; le pied sticky garde allergènes et mention à l'écran.
   expect(m.alg).toBeLessThanOrEqual(m.h);
   expect(m.mention).toBeLessThanOrEqual(m.h);
 });
