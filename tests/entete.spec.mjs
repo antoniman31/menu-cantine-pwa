@@ -109,3 +109,22 @@ test('icône de l’appli à gauche du titre, décorative et locale', async ({ p
   expect(await img.getAttribute('src')).toBe('icon-192.png');           // celle de l'appli, déjà en cache hors ligne
   expect(externes.filter(u => /icon/.test(u))).toEqual([]);
 });
+
+// « Toulouse » prend le jaune des couverts de l'icône (jaune clair choisi pour tenir 4,5:1 sur le rouge de l'en-tête).
+test('« Toulouse » a le même jaune que les couverts de l’icône, lisible (≥ 4,5:1)', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(async () => {
+    const img = document.querySelector('header img.logo-app');
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data, n = {};
+    for (let i = 0; i < d.length; i += 4) { const k = d[i] + ',' + d[i + 1] + ',' + d[i + 2]; n[k] = (n[k] || 0) + 1; }
+    const [fond, jaune] = Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 2).map(e => e[0]);
+    const L = s => s.split(',').map(Number).map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const [h, l] = [L(jaune), L(fond)].sort((a, b) => b - a);
+    const css = getComputedStyle(document.querySelector('header .sous-titre')).color.match(/\d+/g).slice(0, 3).join(',');
+    return { jaune, css, ratio: (h + 0.05) / (l + 0.05) };
+  });
+  expect(r.css).toBe(r.jaune);
+  expect(r.ratio).toBeGreaterThanOrEqual(4.5);
+});

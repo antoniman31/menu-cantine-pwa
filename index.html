@@ -20,7 +20,7 @@
 <style>
   /* Jetons : toutes les couleurs, tailles et espacements passent par ici. */
   :root {
-    --acc:#D52B1E; --on-acc:#fff; --on-acc-soft:rgba(255,255,255,.2); --acc-txt:#D52B1E;
+    --acc:#D52B1E; --on-acc:#fff; --jaune-app:#FFF7C4; --on-acc-soft:rgba(255,255,255,.2); --acc-txt:#D52B1E;
     --bg:#f6f4f1; --card:#fff; --txt:#212121; --mut:#6b6b6b; --line:rgba(128,128,128,.25);
     --field-bg:#fff; --field-txt:#212121; --scrim:rgba(0,0,0,.45); --shadow:0 1px 3px rgba(0,0,0,.08);
     --logo-contour:#2464c0; --logo-remplissage:#4aabff; /* bleu d'origine du logo AM.31 */
@@ -52,7 +52,7 @@
   .logo-app { flex:none; width:var(--tap); height:var(--tap); border-radius:var(--r-m); }   /* l'icône de l'appli, décorative : le titre dit déjà le nom */
   .titre { flex:1; min-width:0; }
   h1 { margin:0; font-size:var(--fs-xl); }
-  .sous-titre { margin:0; font-size:var(--fs-s); }
+  .sous-titre { margin:0; font-size:var(--fs-s); color:var(--jaune-app); }   /* même jaune que les couverts de l'icône (4,6:1 sur le rouge) */
   .row { display:flex; gap:var(--sp-2); align-items:center; }
   header .row { flex-wrap:wrap; }   /* texte agrandi : la puce passe à la ligne plutôt que de déborder */
   select, button { font:inherit; border:0; border-radius:var(--r-m); padding:var(--sp-2) var(--sp-3); min-height:var(--tap); }

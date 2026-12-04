@@ -6,3 +6,4 @@
 - **À vérifier sur le S26** : bouton thème (icône qui change aux 3 états, 48 px, bien à gauche de Réglages) ; public en blanc sur le choix, sur sa ligne.
 - **À vérifier sur le S26** : l'icône de l'appli à gauche du titre (taille, lisibilité des couverts).
 - **À vérifier sur le S26** : jours sans menu grisés (lisibles mais clairement inactifs), glisser qui saute les jours sans menu.
+- **À vérifier sur le S26** : nouveau jaune clair de l'icône (écran d'accueil après réinstallation ou mise à jour de l'appli) et de « Toulouse » dans l'en-tête.

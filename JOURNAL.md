@@ -115,3 +115,7 @@ Demande d'Antoni : l'icône de l'appli à gauche de « Menu Cantine ». C'est `i
 Demande d'Antoni : plus de points sous les jours ; les jours sans menu sont grisés et non cliquables. Le jour affiché reste actif même sans menu (cas d'aujourd'hui sans cantine), et tant que la semaine n'est pas chargée rien n'est grisé. Flèches du clavier et glisser sautent les jours sans menu ; au bord d'une semaine on arrive sur le premier (ou dernier) jour avec menu de la semaine voisine (avant : lundi ou vendredi même sans menu).
 
 Contraste : l'assistant de test `contrastFailures` ignore désormais les contrôles désactivés (WCAG 1.4.3 exempte les composants inactifs) ; un test dédié impose quand même 3:1 aux jours grisés, pour qu'ils restent lisibles. C'est un assouplissement du contrôle, écrit ici et dans le code, compensé par ce test.
+
+### « Toulouse » et icône en jaune clair — 04/12/2026
+
+Demande d'Antoni : « Toulouse » du même jaune que les couverts de l'icône. Le jaune d'origine (#FFD100) ne fait que 3,4:1 sur le rouge de l'en-tête (calcul), sous le seuil de 4,5:1. Choix d'Antoni (option 2) : jaune plus clair, **et** l'icône change aussi. Premier essai #FFF3B0 : 4,46:1 calculé, refusé ; retenu #FFF7C4 (4,62:1 calculé), jeton `--jaune-app`. `icon-192.png` et `icon-512.png` sont recolorés (les pixels mélangés fond/jaune des bords gardent leur proportion). Un test vérifie que la couleur de « Toulouse » est celle des couverts lue dans l'image et que le contraste tient 4,5:1. Anciennes icônes : dans l'historique git.
