@@ -53,6 +53,13 @@
   .ic { width:var(--icon); height:var(--icon); fill:currentColor; }
   .retry { display:block; margin:0 auto; background:var(--acc); padding:var(--sp-2) var(--sp-5); }
   .retry:focus-visible { outline-color:var(--acc-txt); }
+  .tabs { display:flex; margin:var(--sp-2) 0 var(--sp-1); border:1px solid var(--on-acc); border-radius:var(--r-pill); overflow:hidden; }
+  .tabs [role=tab] { flex:1; background:transparent; color:var(--on-acc); border-radius:0; font-weight:600; padding:0 var(--sp-1); }
+  .tabs [role=tab] + [role=tab] { border-left:1px solid var(--on-acc); }
+  .tabs [role=tab][aria-selected=true] { background:var(--on-acc); color:var(--acc); }
+  .tabs [role=tab]:focus-visible { outline-offset:-6px; outline-color:currentColor; }
+  [hidden] { display:none !important; }
+  main { touch-action:pan-y; }   /* le navigateur garde le défilement vertical, les gestes horizontaux sont pour nous */
   #week { flex:1; text-align:center; font-weight:600; }
   main { padding:var(--sp-3) max(var(--sp-3), env(safe-area-inset-right)) calc(var(--sp-3) + env(safe-area-inset-bottom)) max(var(--sp-3), env(safe-area-inset-left)); max-width:var(--content-max); margin:0 auto; }
   .day { background:var(--card); border-radius:var(--r-l); padding:var(--sp-3) var(--sp-4); margin-bottom:var(--sp-3); box-shadow:var(--shadow); scroll-margin-top:var(--sticky-gap); }
@@ -104,8 +111,13 @@
       <option value="Adultes primaire">Adultes primaire</option>
     </select>
   </div>
+  <div class="tabs" role="tablist" aria-label="Affichage">
+    <button type="button" role="tab" id="tab-today" data-view="today" aria-selected="true" aria-controls="out">Aujourd'hui</button>
+    <button type="button" role="tab" id="tab-tomorrow" data-view="tomorrow" aria-selected="false" aria-controls="out" tabindex="-1">Demain</button>
+    <button type="button" role="tab" id="tab-week" data-view="week" aria-selected="false" aria-controls="out" tabindex="-1">Semaine</button>
+  </div>
 </header>
-<nav class="weeknav row" aria-label="Semaines">
+<nav class="weeknav row" id="weeknav" aria-label="Semaines" hidden>
   <button type="button" id="prev" class="icon-btn" aria-label="Semaine précédente"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="m313-440 196 196q12 12 11.5 28T508-188q-12 11-28 11.5T452-188L188-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l264-264q11-11 27.5-11t28.5 11q12 12 12 28.5T508-715L313-520h447q17 0 28.5 11.5T800-480q0 17-11.5 28.5T760-440H313Z"/></svg></button>
   <div id="week"></div>
   <button type="button" id="next" class="icon-btn" aria-label="Semaine suivante"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M647-440H200q-17 0-28.5-11.5T160-480q0-17 11.5-28.5T200-520h447L451-716q-12-12-11.5-28t12.5-28q12-11 28-11.5t28 11.5l264 264q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L508-188q-11 11-27.5 11T452-188q-12-12-12-28.5t12-28.5l195-195Z"/></svg></button>
@@ -132,7 +144,7 @@
     <p>Version <span id="version">__VERSION__</span></p>
   </section>
 </dialog>
-<main id="out"><p class="msg">Chargement…</p></main>
+<main id="out" role="tabpanel" aria-labelledby="tab-today"><p class="msg">Chargement…</p></main>
 <script>
 const DS = 'https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets/';
 const API = DS + 'menus/records';
@@ -178,74 +190,167 @@ function monday(off) {
 }
 const tidy = s => String(s ?? '').replace(/\s+/g,' ').trim().toLowerCase().replace(/^./, c => c.toUpperCase());
 
+// Vues : « Aujourd'hui », « Demain » (prochain jour avec menu) ou « Semaine ». On ouvre toujours sur « Aujourd'hui ».
+const VIEWS = ['today', 'tomorrow', 'week'];
+let view = 'today';
+const status = t => { $('status').textContent = t; };
+const longDay = d => fmtDay(day(d), { weekday:'long', day:'numeric', month:'long' });
+
+async function fetchMenus(from, to) {
+  // exports/json n'est pas limité à 100 lignes, utile pour la plage de 14 jours des vues jour.
+  const r = await fetch(DS + 'menus/exports/json?' + new URLSearchParams({
+    where: `datemenu>=date'${iso(from)}' and datemenu<date'${iso(to)}' and libelle_population_cible="${pop.value}"`,
+    order_by: 'datemenu,ordre_plat'
+  }));
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+function groupDays(rows) {
+  const days = {};
+  for (const x of rows) {
+    const d = x.datemenu.slice(0, 10), m = x.libelle_repas.includes('GOUTER') ? 'Goûter' : 'Midi';
+    ((days[d] ??= {})[m] ??= []).push(x);
+  }
+  return days;
+}
+function dayCard(d, meals, badge, highlight) {
+  const sec = document.createElement('section');
+  sec.className = 'day' + (highlight ? ' today' : '');
+  const h = document.createElement('h2');
+  h.textContent = longDay(d);
+  if (badge) { const b = document.createElement('span'); b.className = 'badge'; b.textContent = badge; h.append(' ', b); }
+  sec.append(h);
+  for (const m of ['Midi', 'Goûter']) {
+    if (!meals[m]) continue;
+    const t = document.createElement('div'); t.className = 'meal'; t.textContent = m; sec.append(t);
+    const ul = document.createElement('ul');
+    for (const x of meals[m]) {
+      const li = document.createElement('li');
+      const c = document.createElement('span'); c.className = 'cat';
+      c.textContent = m === 'Goûter' ? '' : (CAT[x.libelle_ordre_plat.slice(0, 2)] || '');
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'dish'; btn.dataset.code = x.code_plat;
+      const box = document.createElement('span');
+      const n = document.createElement('span'); n.className = 'name'; n.textContent = tidy(x.libelle_plat);
+      const tg = document.createElement('span'); tg.className = 'tags';
+      box.append(n, tg); btn.append(c, box);
+      btn.onclick = () => openSheet(x, d, c.textContent);
+      li.append(btn); ul.append(li);
+    }
+    sec.append(ul);
+  }
+  return sec;
+}
+const msg = text => { const p = document.createElement('p'); p.className = 'msg'; p.textContent = text; return p; };
+function showError(out) {
+  out.replaceChildren(msg('Impossible de charger le menu : pas de connexion ou serveur de la mairie indisponible. Vérifie ta connexion puis touche « Réessayer ».'));
+  const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'retry'; retry.textContent = 'Réessayer'; retry.onclick = load;
+  out.append(retry);
+  status('Impossible de charger le menu.');
+}
+
 async function load() {
   const id = ++loadId;
+  $('weeknav').hidden = view !== 'week';
+  const out = $('out');
+  out.replaceChildren(msg('Chargement…'));
+  return view === 'week' ? loadWeek(id, out) : loadDay(id, out);
+}
+
+async function loadDay(id, out) {
+  const today = parisToday(), from = day(today);
+  status('Chargement du menu');
+  let rows;
+  try { rows = await fetchMenus(from, addDays(from, 14)); } catch (e) { if (id === loadId) showError(out); return; }
+  if (id !== loadId) return;
+  const days = groupDays(rows), dates = Object.keys(days).sort();
+  const next = dates.find(d => d > today);
+  out.replaceChildren();
+  let shown;
+  if (view === 'today') {
+    if (days[today]) {
+      shown = today;
+      out.append(dayCard(today, days[today], "Aujourd'hui", true));
+      status("Aujourd'hui, " + longDay(today));
+    } else {
+      out.append(msg('Pas de cantine aujourd’hui.' + (next ? ' Prochain menu :' : '')));
+      if (next) { shown = next; out.append(dayCard(next, days[next], iso(addDays(from, 1)) === next ? 'Demain' : '', false)); }
+      status('Pas de cantine aujourd’hui.' + (next ? ' Prochain menu : ' + longDay(next) : ''));
+    }
+  } else if (next) {
+    shown = next;
+    const isTomorrow = iso(addDays(from, 1)) === next;
+    out.append(dayCard(next, days[next], isTomorrow ? 'Demain' : '', false));
+    status((isTomorrow ? 'Demain, ' : 'Prochain menu : ') + longDay(next));
+  }
+  if (!shown) {
+    if (view === 'tomorrow' || !days[today]) {
+      out.append(msg('Aucun menu publié pour les deux prochaines semaines : la mairie ne publie que quelques semaines à l’avance.'));
+      status('Aucun menu publié pour les deux prochaines semaines.');
+    }
+    return;
+  }
+  enrich(Object.values(days[shown]).flat(), id);
+}
+
+async function loadWeek(id, out) {
   const start = monday(offset), end = addDays(start, 7);
   const fmt = { day:'numeric', month:'short' };
   const label = fmtDay(start, fmt) + ' – ' + fmtDay(addDays(start, 4), fmt);
   $('week').textContent = label;
-  const status = t => { $('status').textContent = t; };
   status('Chargement de la semaine du ' + label);
-  const out = $('out');
-  out.innerHTML = '<p class="msg">Chargement…</p>';
-  const p = new URLSearchParams({
-    where: `datemenu>=date'${iso(start)}' and datemenu<date'${iso(end)}' and libelle_population_cible="${pop.value}"`,
-    order_by: 'datemenu,ordre_plat', limit: '100'
-  });
   let rows;
-  try {
-    const r = await fetch(API + '?' + p);
-    if (!r.ok) throw new Error(r.status);
-    rows = (await r.json()).results;
-  } catch (e) {
-    out.innerHTML = '<p class="msg">Impossible de charger le menu : pas de connexion ou serveur de la mairie indisponible. Vérifie ta connexion puis touche « Réessayer ».</p>';
-    const retry = document.createElement('button'); retry.className = 'retry'; retry.textContent = 'Réessayer'; retry.onclick = load;
-    out.append(retry);
-    status('Impossible de charger le menu.');
+  try { rows = await fetchMenus(start, end); } catch (e) { if (id === loadId) showError(out); return; }
+  if (id !== loadId) return;
+  if (!rows.length) {
+    out.replaceChildren(msg('Aucun menu publié pour cette semaine : la mairie ne publie que quelques semaines à l’avance.'));
+    status('Pas de menu publié pour la semaine du ' + label);
     return;
   }
-  if (id !== loadId) return;
-  if (!rows.length) { out.innerHTML = '<p class="msg">Aucun menu publié pour cette semaine : la mairie ne publie que quelques semaines à l’avance.</p>'; status('Pas de menu publié pour la semaine du ' + label); return; }
-
-  const days = {};
-  for (const x of rows) {
-    const d = x.datemenu.slice(0,10), m = x.libelle_repas.includes('GOUTER') ? 'Goûter' : 'Midi';
-    ((days[d] ??= {})[m] ??= []).push(x);
-  }
-  const today = parisToday();
-  out.innerHTML = '';
-  for (const d of Object.keys(days).sort()) {
-    const sec = document.createElement('section');
-    sec.className = 'day' + (d === today ? ' today' : '');
-    const h = document.createElement('h2');
-    h.textContent = fmtDay(day(d), { weekday:'long', day:'numeric', month:'long' });
-    if (d === today) { const b = document.createElement('span'); b.className = 'badge'; b.textContent = "Aujourd'hui"; h.append(' ', b); }
-    sec.append(h);
-    for (const m of ['Midi','Goûter']) {
-      if (!days[d][m]) continue;
-      const t = document.createElement('div'); t.className = 'meal'; t.textContent = m; sec.append(t);
-      const ul = document.createElement('ul');
-      for (const x of days[d][m]) {
-        const li = document.createElement('li');
-        const c = document.createElement('span'); c.className = 'cat';
-        c.textContent = m === 'Goûter' ? '' : (CAT[x.libelle_ordre_plat.slice(0,2)] || '');
-        const btn = document.createElement('button'); btn.className = 'dish'; btn.dataset.code = x.code_plat;
-        const box = document.createElement('span');
-        const n = document.createElement('span'); n.className = 'name'; n.textContent = tidy(x.libelle_plat);
-        const tg = document.createElement('span'); tg.className = 'tags';
-        box.append(n, tg); btn.append(c, box);
-        btn.onclick = () => openSheet(x, d, c.textContent);
-        li.append(btn); ul.append(li);
-      }
-      sec.append(ul);
-    }
-    out.append(sec);
-  }
+  const days = groupDays(rows), today = parisToday();
+  out.replaceChildren(...Object.keys(days).sort().map(d => dayCard(d, days[d], d === today ? "Aujourd'hui" : '', d === today)));
   const n = Object.keys(days).length;
   status('Semaine du ' + label + ', ' + n + (n > 1 ? ' jours' : ' jour'));
   if (offset === 0) out.querySelector('.today')?.scrollIntoView({ block:'start' });
   enrich(rows, id);
 }
+
+// Onglets (motif ARIA « tabs ») : clic, flèches gauche/droite au clavier.
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function setView(v, focus) {
+  view = v;
+  for (const t of tabs) {
+    const on = t.dataset.view === v;
+    t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+    if (on) { $('out').setAttribute('aria-labelledby', t.id); if (focus) t.focus(); }
+  }
+  load();
+}
+for (const t of tabs) {
+  t.onclick = () => setView(t.dataset.view);
+  t.onkeydown = e => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    setView(VIEWS[(VIEWS.indexOf(view) + step + VIEWS.length) % VIEWS.length], true);
+  };
+}
+
+// Glisser au doigt : un geste horizontal net d'au moins 60 px change d'onglet (de semaine dans l'onglet Semaine).
+// Un geste surtout vertical reste un défilement normal.
+let touchStart = null;
+const main = $('out');
+main.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') touchStart = { x: e.clientX, y: e.clientY }; });
+main.addEventListener('pointercancel', () => { touchStart = null; });
+main.addEventListener('pointerup', e => {
+  if (!touchStart) return;
+  const dx = e.clientX - touchStart.x, dy = e.clientY - touchStart.y;
+  touchStart = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+  const dir = dx < 0 ? 1 : -1;
+  if (view === 'week') { offset += dir; load(); return; }
+  const i = VIEWS.indexOf(view) + dir;
+  if (i >= 0 && i < VIEWS.length) setView(VIEWS[i]);
+});
 
 // Composition : menus.code_plat -> plats.code_recette -> denrees (allergènes, labels)
 let comp = {};

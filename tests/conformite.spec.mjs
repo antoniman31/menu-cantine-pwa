@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { open, fakeApi, contrastFailures } from './helpers.mjs';
+import { openWeek as open, fakeApi, contrastFailures } from './helpers.mjs';
 
 test('Réglages › À propos : signature et version non vide', async ({ page }) => {
   await open(page);
@@ -40,6 +40,7 @@ async function inZone(browser, timezoneId, now) {
   await page.clock.setFixedTime(new Date(now));
   await fakeApi(page);
   await page.goto('http://localhost:4173/');
+  await page.getByRole('tab', { name: 'Semaine' }).click();
   return { ctx, page };
 }
 

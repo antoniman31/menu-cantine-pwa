@@ -4,10 +4,11 @@ PWA personnelle qui affiche le menu des cantines de la Ville de Toulouse, à par
 
 ## État actuel
 
-- Menu de la semaine, jour par jour, midi et goûter ; flèches pour changer de semaine ; jour courant mis en avant.
+- Onglets « Aujourd'hui », « Demain » (prochain jour avec menu) et « Semaine » ; ouverture sur Aujourd'hui (heure de Paris), « Pas de cantine aujourd'hui » suivi du prochain menu les jours sans cantine.
+- Semaine jour par jour, midi et goûter ; flèches ou glissement du doigt pour changer de semaine (dans les autres onglets, le glissement change d'onglet).
 - Public au choix (maternelle, primaire, adultes maternelle, adultes primaire), mémorisé sur l'appareil.
 - Pastilles sous chaque plat : labels (Bio, Label Rouge, IGP, HVE, MSC…) et 14 allergènes réglementaires ; toucher un plat ouvre le détail par ingrédient.
-- Thème clair ou sombre selon le système ; dernier menu consulté lisible hors ligne.
+- Réglages : thème Système, Clair ou Sombre ; À propos avec la version déployée ; dernier menu consulté lisible hors ligne.
 - Allergènes indicatifs : la source a des trous, vérifier auprès de la cantine en cas de besoin médical.
 
 ## Installation
