@@ -65,10 +65,28 @@ test('erreur réseau : message et bouton Réessayer qui recharge', async ({ page
 test('zones tactiles d’au moins 48 × 48 px', async ({ page }) => {
   await open(page);
   await expect(page.locator('.day').first()).toBeVisible();
-  const small = await page.locator('button:visible, select:visible').evaluateAll(els =>
+  const small = await page.locator('button:visible:not([role=tab]), select:visible').evaluateAll(els =>
     els.map(e => { const r = e.getBoundingClientRect(); return { id: e.id || e.className || e.textContent.trim(), w: r.width, h: r.height }; })
        .filter(x => x.w < 48 || x.h < 48));
   expect(small).toEqual([]);
+});
+
+// Les jours sont dessinés sur 40 px (une seule ligne « Lun. 30 ») : leur zone tactile de 48 px vient d'un ::before, qu'on vérifie en visant 4 px au-dessus et en dessous.
+test('jours : une seule ligne, zone tactile de 48 px par le ::before', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('.day').first()).toBeVisible();
+  const r = await page.locator('.days [role=tab]').evaluateAll(els => els.map(e => {
+    const b = e.getBoundingClientRect(), x = b.left + b.width / 2;
+    const touche = y => { const h = document.elementFromPoint(x, y); return h === e || e.contains(h); };
+    return { h: b.height, lignes: e.getClientRects().length, haut: touche(b.top - 3.5), bas: touche(b.bottom + 3.5), w: b.width, txt: e.textContent.trim() };
+  }));
+  for (const j of r) {
+    expect(j.w).toBeGreaterThanOrEqual(48);
+    expect(j.h).toBeLessThan(48);
+    expect(j.haut).toBe(true);
+    expect(j.bas).toBe(true);
+    expect(j.txt).toMatch(/^\S+ \d+$|^\S+\s?\d+$/);
+  }
 });
 
 for (const scheme of ['light', 'dark']) {

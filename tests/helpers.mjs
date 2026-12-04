@@ -66,6 +66,8 @@ export function contrastFailures(page, min = 4.5) {
       // Un contrôle désactivé est exempté du contraste (WCAG 1.4.3, composants inactifs) ; le test des jours grisés
       // (vues.spec.mjs) impose quand même 3:1 pour qu'ils restent lisibles.
       if (el.closest(':disabled')) continue;
+      // Seule dérogation : « Toulouse » en jaune occitan (3,4:1), décision d'Antoni ; voir entete.spec.mjs.
+      if (el.closest('[data-derogation=contraste]')) continue;
       const cs = getComputedStyle(el), fg = over(parse(cs.color), bgOf(el));
       const r = ratio(fg, bgOf(el));
       // Un glyphe seul dans un bouton étiqueté est une icône : seuil WCAG 1.4.11 de 3:1.

@@ -20,7 +20,7 @@
 <style>
   /* Jetons : toutes les couleurs, tailles et espacements passent par ici. */
   :root {
-    --acc:#D52B1E; --on-acc:#fff; --jaune-app:#FFF7C4; --on-acc-soft:rgba(255,255,255,.2); --acc-txt:#D52B1E;
+    --acc:#D52B1E; --on-acc:#fff; --jaune-app:#FFD100; --on-acc-soft:rgba(255,255,255,.2); --acc-txt:#D52B1E;
     --bg:#f6f4f1; --card:#fff; --txt:#212121; --mut:#6b6b6b; --line:rgba(128,128,128,.25);
     --field-bg:#fff; --field-txt:#212121; --scrim:rgba(0,0,0,.45); --shadow:0 1px 3px rgba(0,0,0,.08);
     --logo-contour:#2464c0; --logo-remplissage:#4aabff; /* bleu d'origine du logo AM.31 */
@@ -30,8 +30,8 @@
     --hit-bg:#8A1A12; --hit-txt:#fff; --warn-bg:#FDE7E5; --warn-txt:#8A1A12;
     --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
     --r-s:4px; --r-m:8px; --r-l:12px; --r-xl:16px;
-    --fs-xs:.7rem; --fs-s:.8rem; --fs-m:1rem; --fs-l:1.1rem; --fs-xl:1.15rem; --fs-xxl:1.4rem;
-    --tap:48px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px; --bar:4px; --grab-w:32px;
+    --fs-xs:.7rem; --fs-s:.8rem; --fs-m:1rem; --fs-l:1.1rem; --fs-xl:1.15rem; --fs-xxl:1.4rem; --fs-fiche:.9rem; --fs-fiche-l:1.05rem;
+    --tap:48px; --jour-h:40px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px; --bar:4px; --grab-w:32px;
     color-scheme:light;
   }
   :root[data-theme=dark] {
@@ -52,7 +52,7 @@
   .logo-app { flex:none; width:var(--tap); height:var(--tap); border-radius:var(--r-m); }   /* l'icône de l'appli, décorative : le titre dit déjà le nom */
   .titre { flex:1; min-width:0; }
   h1 { margin:0; font-size:var(--fs-xl); }
-  .sous-titre { margin:0; font-size:var(--fs-s); color:var(--jaune-app); }   /* même jaune que les couverts de l'icône (4,6:1 sur le rouge) */
+  .sous-titre { margin:0; font-size:var(--fs-s); color:var(--jaune-app); }   /* jaune occitan des couverts de l'icône : 3,4:1 sur le rouge, dérogation décidée par Antoni (voir data-derogation) */
   .row { display:flex; gap:var(--sp-2); align-items:center; }
   header .row { flex-wrap:wrap; }   /* texte agrandi : la puce passe à la ligne plutôt que de déborder */
   select, button { font:inherit; border:0; border-radius:var(--r-m); padding:var(--sp-2) var(--sp-3); min-height:var(--tap); }
@@ -74,20 +74,30 @@
   .seg.pub .opt:has(:checked) input:focus-visible { outline-color:var(--acc); }
   /* Bande de jours : un jour avec menu est en gras ; sans menu, police normale, grisé et désactivé (sans opacité, pour garder le contraste). */
   .days { display:grid; grid-template-columns:repeat(5, 1fr); gap:var(--sp-1); margin-top:var(--sp-1); }
-  .days [role=tab] { display:flex; flex-direction:column; align-items:center; gap:var(--gap-xs); background:transparent; padding:var(--sp-1) 0; min-width:0; font-weight:400; line-height:1.2; border-radius:var(--r-l); }
+  /* Une seule ligne « Lun. 30 » : le bouton est dessiné plus bas (--jour-h) pour gagner de la place, mais sa zone tactile reste de 48 px grâce au ::before (marge vide au-dessus et en dessous). */
+  .days [role=tab] { position:relative; display:flex; flex-direction:row; justify-content:center; align-items:center; gap:var(--sp-1); background:transparent; padding:0; min-height:var(--jour-h); white-space:nowrap; min-width:0; font-weight:400; line-height:1.2; border-radius:var(--r-l); }
   .days [role=tab].has { font-weight:700; }
+  .days [role=tab]::before { content:''; position:absolute; inset:calc((var(--tap) - var(--jour-h)) / -2) 0; }
   .days .wd { font-size:var(--fs-s); }
   .days [role=tab]:disabled { color:color-mix(in srgb, var(--on-acc) 72%, var(--acc)); cursor:default; }   /* grisé, mais assez clair pour rester lisible */
   .days [role=tab][aria-selected=true] { background:var(--on-acc); color:var(--acc); }
   .days [role=tab]:focus-visible { outline-offset:var(--gap-xs); }
   [hidden] { display:none !important; }
   main { touch-action:pan-y; }   /* le navigateur garde le défilement vertical, les gestes horizontaux sont pour nous */
-  #week { flex:1; text-align:center; font-weight:600; }
-  main { padding:var(--sp-3) max(var(--sp-3), env(safe-area-inset-right)) calc(var(--sp-3) + env(safe-area-inset-bottom)) max(var(--sp-3), env(safe-area-inset-left)); max-width:var(--content-max); margin:0 auto; }
+  .wk-label { flex:1; text-align:center; line-height:1.15; }
+  #semnum { display:block; font-size:var(--fs-xs); }
+  #week { font-weight:600; }
+  /* « Aujourd'hui » : bouton flottant, au-dessus du pied de la fiche (allergènes) pour ne pas le recouvrir. */
+  .fab { position:fixed; z-index:2; right:max(var(--sp-3), env(safe-area-inset-right)); bottom:calc(var(--pied-h, var(--sp-3)) + var(--sp-1)); display:inline-flex; align-items:center; gap:0; padding:0 var(--sp-3); background:var(--card); color:var(--acc-txt); border:var(--hair) solid var(--acc-txt); box-shadow:var(--shadow); font-weight:700; }
+  /* Au défilement : le texte glisse vers la droite (le bouton, ancré à droite, se réduit à l'icône). */
+  .fab span { max-width:12em; overflow:hidden; white-space:nowrap; margin-left:var(--sp-2); opacity:1; transform:translateX(0); transition:max-width .25s ease, margin-left .25s ease, opacity .2s ease, transform .25s ease; }
+  .fab.reduit span { max-width:0; margin-left:0; opacity:0; transform:translateX(100%); }
+  .fab:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); }
+  main { padding:var(--sp-1) max(var(--sp-3), env(safe-area-inset-right)) calc(var(--sp-2) + env(safe-area-inset-bottom)) max(var(--sp-3), env(safe-area-inset-left)); max-width:var(--content-max); margin:0 auto; }
   main { flex:1; display:flex; flex-direction:column; width:100%; }
-  .day { flex:1; display:flex; flex-direction:column; background:var(--card); border-radius:var(--r-l); padding:var(--sp-3) var(--sp-4); margin-bottom:var(--sp-3); box-shadow:var(--shadow); scroll-margin-top:var(--sticky-gap); }
+  .day { flex:1; display:flex; flex-direction:column; background:var(--card); border-radius:var(--r-l); padding:var(--sp-1) var(--sp-3) var(--sp-2); margin-bottom:0; box-shadow:var(--shadow); scroll-margin-top:var(--sticky-gap); }
   .day.today { outline:var(--ring) solid var(--acc-txt); }
-  .day h2 { margin:0 0 var(--sp-2); font-size:var(--fs-m); }
+  .day h2 { margin:0 0 var(--sp-1); font-size:var(--fs-m); }
   .day h2::first-letter { text-transform:uppercase; }
   .badge { font-size:var(--fs-s); font-weight:700; background:var(--acc); color:var(--on-acc); border-radius:var(--r-s); padding:var(--gap-xs) var(--sp-2); vertical-align:middle; }
   ul { margin:0; padding:0; list-style:none; }
@@ -112,19 +122,23 @@
   .t.a.f-sulf { background:var(--f-sulf-bg); color:var(--f-sulf-txt); }
   .t.v { display:inline-flex; align-items:center; gap:var(--gap-xs); background:var(--lbl-bg); color:var(--lbl-txt); }
   .t.v svg { width:1.2em; height:1.2em; fill:currentColor; }
-  /* Fiche du jour : un bloc par service (entrée, plat, dessert, goûter), bien espacés ; le plat est en vedette (barre colorée). */
-  .svc { border:var(--hair) solid var(--line); border-radius:var(--r-m); padding:var(--sp-3) var(--sp-3) var(--sp-2); margin:0 0 var(--sp-4); }
-  .svc-title { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; margin:0 0 var(--sp-1); }
+  /* Fiche du jour : une ligne par service (titre à gauche, plats à droite), séparées par un filet ; le plat est en vedette
+     (barre colorée). Compacte pour tenir sur un écran de téléphone sans faire défiler. */
+  .svc { display:grid; font-size:var(--fs-xs); grid-template-columns:minmax(0, 6em) minmax(0, 1fr); column-gap:var(--sp-2); border-top:var(--hair) solid var(--line); padding:var(--gap-xs) 0; margin:0; }
+  .svc-title { font-size:var(--fs-xs); font-weight:700; color:var(--acc-txt); text-transform:uppercase; margin:0; padding-top:var(--sp-2); }
   .svc li { padding:0; }
-  .feature { border-left:var(--bar) solid var(--acc); background:var(--bg); padding:var(--sp-4) var(--sp-3) var(--sp-3); }
-  .dish.main .name { font-size:var(--fs-xxl); font-weight:700; }
-  .feature li.ou { padding:var(--sp-2) 0; color:var(--mut); font-size:var(--fs-s); font-weight:700; text-transform:uppercase; }
-  .dish.item .cat { min-width:0; padding:0; }
-  .dish.item { flex-direction:column; gap:var(--gap-xs); overflow-wrap:anywhere; }
-  /* Pied : mêmes bloc et filet que le reste ; il colle au bas de la carte quand elle remplit l'écran. */
-  .foot { margin-top:auto; }
-  .alg-sum { font-size:var(--fs-s); color:var(--alg-txt); margin:0 0 var(--sp-2); padding:var(--sp-3); border:var(--hair) solid var(--line); border-radius:var(--r-m); }
-  .mention { font-size:var(--fs-xs); color:var(--mut); margin:0; }
+  .feature { border-top:0; border-left:var(--bar) solid var(--acc); border-radius:var(--r-m); background:var(--bg); padding:var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-3); margin:var(--sp-1) 0; }
+  .feature .svc-title { padding-top:var(--sp-1); }
+  .day .dish { font-size:var(--fs-fiche); }   /* texte de la fiche un peu réduit pour voir plus sans défiler, reste lisible sur téléphone */
+  .dish.main .name { font-size:var(--fs-fiche-l); font-weight:700; }
+  .dish.item .cat { min-width:0; padding:0; margin-right:var(--sp-1); }
+  .dish.item { gap:0; overflow-wrap:anywhere; }
+  .dish.item > span:last-child { flex:1; min-width:0; }
+  .feature li.ou { padding:0; color:var(--mut); font-size:var(--fs-xs); font-weight:700; text-transform:uppercase; }
+  /* Pied : collé en bas de l'écran, pour que les allergènes restent visibles même si la fiche dépasse (texte agrandi). */
+  .foot { margin-top:auto; position:sticky; bottom:0; background:var(--card); padding-top:var(--sp-1); }
+  .alg-sum { font-size:var(--fs-s); color:var(--alg-txt); margin:0 0 var(--sp-1); padding:var(--sp-1) var(--sp-2); border:var(--hair) solid var(--line); border-radius:var(--r-m); }
+  .mention { font-size:var(--fs-xs); color:var(--mut); margin:0; padding-bottom:var(--sp-1); }
   dialog.sheet { margin:auto 0 0; width:100%; max-width:100%; max-height:80vh; border:0; border-radius:var(--r-xl) var(--r-xl) 0 0; padding:var(--sp-4) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom)); background:var(--card); color:var(--txt); }
   @media (min-width:640px) { dialog.sheet { margin:auto; max-width:var(--sheet-max); border-radius:var(--r-xl); } }
   dialog.sheet::backdrop { background:var(--scrim); }
@@ -206,7 +220,7 @@
 <header>
   <div class="row">
     <img class="logo-app" src="icon-192.png" alt="" width="48" height="48">
-    <div class="titre"><h1>Menu Cantine</h1><p class="sous-titre">Toulouse</p></div>
+    <div class="titre"><h1>Menu Cantine</h1><p class="sous-titre" data-derogation="contraste">Toulouse</p></div>
     <div class="seg pub" role="radiogroup" aria-label="Public">
       <label class="opt"><input type="radio" name="pop" value=".Maternelle"><span>Maternelle</span></label>
       <label class="opt"><input type="radio" name="pop" value=".Primaire"><span>Primaire</span></label>
@@ -218,13 +232,14 @@
 <nav class="weeknav" id="weeknav" aria-label="Semaines">
   <div class="row">
   <button type="button" id="prev" class="icon-btn" aria-label="Semaine précédente"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="m313-440 196 196q12 12 11.5 28T508-188q-12 11-28 11.5T452-188L188-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l264-264q11-11 27.5-11t28.5 11q12 12 12 28.5T508-715L313-520h447q17 0 28.5 11.5T800-480q0 17-11.5 28.5T760-440H313Z"/></svg></button>
-  <div id="week"></div>
+  <div class="wk-label"><small id="semnum"></small><div id="week"></div></div>
   <button type="button" id="next" class="icon-btn" aria-label="Semaine suivante"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M647-440H200q-17 0-28.5-11.5T160-480q0-17 11.5-28.5T200-520h447L451-716q-12-12-11.5-28t12.5-28q12-11 28-11.5t28 11.5l264 264q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L508-188q-11 11-27.5 11T452-188q-12-12-12-28.5t12-28.5l195-195Z"/></svg></button>
   </div>
   <div class="days" id="days" role="tablist" aria-label="Jours de la semaine"></div>
 </nav>
 <p id="status" role="status" class="sr-only"></p>
 <p id="banner" class="banner" role="alert" hidden></p>
+<button type="button" id="retour" class="fab" aria-label="Revenir à aujourd’hui" hidden><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M360-300q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29ZM200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-40q0-17 11.5-28.5T280-880q17 0 28.5 11.5T320-840v40h320v-40q0-17 11.5-28.5T680-880q17 0 28.5 11.5T720-840v40h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Z"/></svg><span>Aujourd’hui</span></button>
 <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h3 id="sheet-title">Détail du plat</h3><button type="button" class="icon-btn" data-close aria-label="Fermer"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/></svg></button></div>
@@ -340,6 +355,13 @@ function monday(off) {
   else if (d.getUTCDay() === 0) d = addDays(d, 1);   // dimanche -> semaine suivante
   return addDays(d, -((d.getUTCDay() + 6) % 7) + off * 7);
 }
+// Semaine ISO 8601 (celle du calendrier en France) : la semaine 1 contient le 4 janvier ; on part du jeudi de la semaine.
+function semaineISO(lundi) {
+  const jours = d => Math.floor(d.getTime() / 864e5);
+  const jeudi = addDays(lundi, 3), an = jeudi.getUTCFullYear();
+  const j4 = new Date(Date.UTC(an, 0, 4)), lundi1 = jours(j4) - ((j4.getUTCDay() + 6) % 7);
+  return Math.floor((jours(jeudi) - lundi1) / 7) + 1;
+}
 const tidy = s => String(s ?? '').replace(/\s+/g,' ').trim().toLowerCase().replace(/^./, c => c.toUpperCase());
 
 // Bande de jours : on affiche un seul jour (sel) de la semaine courante (offset), choisi dans la bande lun. … ven.
@@ -442,7 +464,7 @@ function dayCard(d, meals, badge, highlight) {
       if (i) { const ou = document.createElement('li'); ou.className = 'ou'; ou.textContent = 'ou'; lis.push(ou); }
       lis.push(dish(x, d, 'Plat', 'main'), ...sides.map(s => dish(s, d, 'Légumes', 'side', '+ ')));
     });
-    bloc('midi feature', 'Plat · midi', [...lis, ...pains.map(item)]);
+    bloc('midi feature', 'Plat', [...lis, ...pains.map(item)]);
   }
   if (desserts.length || laitages.length) bloc('midi dessert', 'Dessert', [...desserts, ...laitages].map(item));
   if (autres.length) bloc('midi', mains.length ? 'Autres' : 'Midi', autres.map(item));
@@ -456,6 +478,7 @@ function dayCard(d, meals, badge, highlight) {
 }
 const msg = text => { const p = document.createElement('p'); p.className = 'msg'; p.textContent = text; return p; };
 function showError(out) {
+  razPied();
   out.replaceChildren(msg('Impossible de charger le menu : pas de connexion ou serveur de la mairie indisponible. Vérifie ta connexion puis touche « Réessayer ».'));
   const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'retry'; retry.textContent = 'Réessayer'; retry.onclick = () => goWeek(offset, 'keep');
   out.append(retry);
@@ -485,6 +508,7 @@ async function goWeek(off, pick, focus) {
   week = [0, 1, 2, 3, 4].map(i => iso(addDays(start, i)));
   const fmt = { day:'numeric', month:'short' };
   $('week').textContent = fmtDay(start, fmt) + ' – ' + fmtDay(addDays(start, 4), fmt);
+  $('semnum').textContent = 'Semaine ' + semaineISO(start);
   if (typeof pick === 'number') sel = week[pick];
   cur = {};
   drawStrip(focus);
@@ -498,13 +522,39 @@ async function goWeek(off, pick, focus) {
   const today = parisToday();
   if (pick === 'auto' || (pick === 'keep' && !week.includes(sel)))
     sel = week.includes(today) ? today : week.find(d => days[d]) || week[0];
+  if (pick === 'auto' && off === 0) autoSel = sel;   // la vue d'ouverture : c'est elle que « Aujourd'hui » rétablit
   else if (pick === 'premier') sel = week.find(d => days[d]) || week[0];
   else if (pick === 'dernier') sel = [...week].reverse().find(d => days[d]) || week[4];
   drawStrip(focus);
   render();
 }
 
+// « Aujourd'hui » : visible dès qu'on n'est plus sur la vue d'ouverture (semaine et jour choisis à l'ouverture).
+let autoSel = null;
+function majRetour() { $('retour').hidden = !(offset !== 0 || (autoSel && sel !== autoSel)); }
+$('retour').onclick = () => goWeek(0, 'auto', true);
+// Le bouton se pose au-dessus du pied de la fiche : on suit sa hauteur (elle change quand les allergènes arrivent).
+const suiviPied = new ResizeObserver(() => poserBouton());
+// Position : juste au-dessus du pied (4 px), la plus basse possible sans le recouvrir ; distance mesurée depuis le bas de l'écran.
+function poserBouton() {
+  const f = document.querySelector('.foot');
+  if (f) document.documentElement.style.setProperty('--pied-h', Math.max(0, innerHeight - f.getBoundingClientRect().top) + 'px');
+  else document.documentElement.style.removeProperty('--pied-h');
+}
+let rafBouton = 0;
+const planifierBouton = () => { cancelAnimationFrame(rafBouton); rafBouton = requestAnimationFrame(poserBouton); };
+addEventListener('resize', planifierBouton);
+// Défiler réduit le bouton à son icône ; revenu en haut de page, le texte réapparaît.
+addEventListener('scroll', () => { $('retour').classList.toggle('reduit', scrollY > 8); planifierBouton(); }, { passive: true });
+const razPied = () => { suiviPied.disconnect(); document.documentElement.style.removeProperty('--pied-h'); };   // plus de fiche : le bouton redescend
+function suivrePied() {
+  suiviPied.disconnect();
+  const f = document.querySelector('.foot');
+  poserBouton();
+  if (f) suiviPied.observe(f);
+}
 function drawStrip(focus) {
+  majRetour();
   const strip = $('days');
   strip.replaceChildren(...week.map((d, i) => {
     const b = document.createElement('button');
@@ -543,6 +593,7 @@ function step(dir, focus) {
 }
 
 function render() {
+  razPied();
   const out = $('out'), today = parisToday(), meals = cur[sel];
   if (!Object.keys(cur).length) {
     out.replaceChildren(msg('Aucun menu publié pour cette semaine : la mairie ne publie que quelques semaines à l’avance.'));
@@ -559,6 +610,7 @@ function render() {
   const badge = sel === today ? "Aujourd'hui" : sel === iso(addDays(day(today), 1)) ? 'Demain' : '';
   out.replaceChildren(dayCard(sel, meals, badge, sel === today));
   decorate(out);
+  suivrePied();
   status((badge ? badge + ', ' : '') + longDay(sel) + ', menu publié');
 }
 

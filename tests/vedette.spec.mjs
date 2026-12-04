@@ -7,7 +7,7 @@ import { open, pickDay, fakeApi, NOW, contrastFailures } from './helpers.mjs';
 test('plat en vedette : deux plats séparés par « ou », légumes répétés sous chacun', async ({ page }) => {
   await open(page);
   const f = page.locator('.feature');
-  await expect(f.locator('.svc-title')).toHaveText('Plat · midi');
+  await expect(f.locator('.svc-title')).toHaveText('Plat');
   const mains = f.locator('.dish.main');
   await expect(mains).toHaveCount(2);
   await expect(mains.nth(0)).toContainText('Roti de veau');
@@ -31,10 +31,12 @@ test('un seul plat : pas de « ou », légumes une seule fois', async ({ page })
 
 test('fiche : un bloc par service, dans l’ordre entrée, plat, dessert, goûter', async ({ page }) => {
   await open(page);
-  await expect(page.locator('.day .svc-title')).toHaveText(['Entrée', 'Plat · midi', 'Dessert', 'Goûter']);
+  await expect(page.locator('.day .svc-title')).toHaveText(['Entrée', 'Plat', 'Dessert', 'Goûter']);
   const blocs = await page.locator('.day .svc').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; }));
   expect(blocs).toHaveLength(4);
-  for (let i = 1; i < blocs.length; i++) expect(blocs[i].top - blocs[i - 1].bottom).toBeGreaterThanOrEqual(12);   // bien espacés
+  for (let i = 1; i < blocs.length; i++) expect(blocs[i].top).toBeGreaterThanOrEqual(blocs[i - 1].bottom - 1);   // ni chevauchés
+  const seps = await page.locator('.day .svc').evaluateAll(els => els.slice(1).map(e => { const s = getComputedStyle(e); return parseFloat(s.borderTopWidth) > 0 || parseFloat(s.marginTop) >= 4; }));
+  expect(seps).toEqual([true, true, true]);                                       // séparés par un filet ou une marge
   await expect(page.locator('.svc').nth(0).locator('.dish')).toHaveText([/Tarte au fromage/]);
 });
 
@@ -73,11 +75,12 @@ test('carte du jour pleine hauteur : remplit l’écran, plat en grand, allergè
     pied: document.querySelector('.alg-sum').getBoundingClientRect().top,
     dernierBloc: Math.max(...[...document.querySelectorAll('.day .svc')].map(e => e.getBoundingClientRect().bottom)),
     nom: parseFloat(getComputedStyle(document.querySelector('.dish.main .name')).fontSize),
-    base: parseFloat(getComputedStyle(document.body).fontSize)
+    item: parseFloat(getComputedStyle(document.querySelector('.dish.item .name')).fontSize)
   }));
   expect(m.carte).toBeGreaterThanOrEqual(m.haut - 24);          // la carte va jusqu'en bas de l'écran
   expect(m.pied).toBeGreaterThanOrEqual(m.dernierBloc);         // le pied (allergènes, mention) est sous les blocs
-  expect(m.nom).toBeGreaterThan(m.base * 1.25);                 // nom du plat plus grand
+  expect(m.nom).toBeGreaterThan(m.item);                        // nom du plat plus grand que le reste
+  expect(m.item).toBeGreaterThanOrEqual(14);                    // mais tout reste lisible sur téléphone (14 px au moins)
 });
 
 test('texte à 200 % : la fiche grandit et la page défile au lieu de couper', async ({ page }) => {
@@ -152,4 +155,28 @@ test('pastilles d’allergènes : une couleur par famille, trois allergènes de 
   expect(cl['Soja']).toBe(cl['Lupin']);
   expect(cl['Céleri']).toBe(cl['Moutarde']);
   expect(new Set(['Arachide', 'Poisson', 'Soja', 'Céleri', 'Gluten', 'Lait', 'Œuf', 'Sulfites'].map(v => cl[v])).size).toBe(8);
+});
+
+test('fiche : titre du service à gauche, plats à droite (une ligne par service)', async ({ page }) => {
+  await open(page);
+  const m = await page.locator('.day .svc').evaluateAll(els => els.map(e => { const t = e.querySelector('.svc-title').getBoundingClientRect(), d = e.querySelector('.dish').getBoundingClientRect(); return { gauche: t.right <= d.left + 1, memeHaut: Math.abs(t.top - d.top) < 24 }; }));
+  for (const x of m) { expect(x.gauche).toBe(true); expect(x.memeHaut).toBe(true); }
+});
+
+test('téléphone 384×832 : la fiche tient sans faire défiler, allergènes et mention visibles', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('.alg-sum')).toBeVisible();
+  const m = await page.evaluate(() => ({ page: document.documentElement.scrollHeight, h: innerHeight, mention: document.querySelector('.mention').getBoundingClientRect().bottom, alg: document.querySelector('.alg-sum').getBoundingClientRect().bottom }));
+  expect(m.page).toBeLessThanOrEqual(m.h);
+  expect(m.alg).toBeLessThanOrEqual(m.h);
+  expect(m.mention).toBeLessThanOrEqual(m.h);
+});
+
+test('pied collé en bas : allergènes et mention restent visibles quand la fiche dépasse l’écran (texte à 200 %)', async ({ page }) => {
+  await open(page);
+  await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+  expect(await page.locator('.foot').evaluate(e => getComputedStyle(e).position)).toBe('sticky');
+  const m = await page.evaluate(() => ({ scroll: document.documentElement.scrollHeight, h: innerHeight, bas: document.querySelector('.foot').getBoundingClientRect().bottom }));
+  expect(m.scroll).toBeGreaterThan(m.h);          // la page défile bien
+  expect(m.bas).toBeLessThanOrEqual(m.h + 1);     // mais le pied est à l'écran sans défiler
 });
