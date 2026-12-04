@@ -6,7 +6,7 @@ PWA personnelle qui affiche le menu des cantines de la Ville de Toulouse, à par
 
 - Bande de jours lun.–ven. sous les flèches de semaine : un jour affiché à la fois (midi et goûter), point sous les jours qui ont un menu ; ouverture sur aujourd'hui (heure de Paris), le week-end sur le premier jour avec menu de la semaine suivante. Un jour sans menu affiche « Pas de cantine ce jour-là » et le prochain menu de la semaine.
 - Glisser du doigt (ou flèches ← → du clavier sur la bande) : jour suivant ou précédent, avec passage à la semaine voisine après vendredi ou avant lundi. Les flèches de l'en-tête changent de semaine. Une seule requête par semaine et par public, gardée pendant la session.
-- Public (Maternelle, Primaire, Adultes) dans une puce de la barre du haut.
+- Public (Maternelle, Primaire, Adultes) dans une puce rectangulaire (coins arrondis de 8 px, comme les boutons) de la barre du haut.
 - Carte du jour : encadré « Plat · midi » avec le ou les plats en grand (empilés s'il y en a deux) et les légumes en « + … » ; entrée, laitage, dessert et pain en tuiles sur deux colonnes ; ligne « Allergènes du midi » une fois la composition chargée ; goûter en bas.
 - Pastille « Végétarien » déduite du libellé (« veggie », « végé… ») : indicative, la source ne le dit pas ; le volet le précise.
 - Public au choix (maternelle, primaire, adultes maternelle, adultes primaire), mémorisé sur l'appareil.

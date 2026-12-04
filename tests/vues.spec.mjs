@@ -89,3 +89,15 @@ for (const scheme of ['light', 'dark']) {
     expect(await contrastFailures(page)).toEqual([]);
   });
 }
+
+test('formes : puce du public en rectangle arrondi, badge « Aujourd’hui » aux coins des pastilles', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('.badge')).toBeVisible();
+  const r = await page.evaluate(() => {
+    const px = (sel) => parseFloat(getComputedStyle(document.querySelector(sel)).borderTopLeftRadius);
+    return { chip: px('.chip'), select: px('.chip select'), badge: px('.badge'), tag: px('.t'), fleche: px('#prev') };
+  });
+  expect(r.chip).toBe(r.fleche);       // même rayon que les boutons flèches
+  expect(r.select).toBe(r.fleche);
+  expect(r.badge).toBe(r.tag);         // même rayon que les pastilles d'allergènes et de labels
+});
