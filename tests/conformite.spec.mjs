@@ -87,3 +87,66 @@ test('stockage en échec : le choix s’applique et un message le signale', asyn
   await expect(page.locator('#banner')).toContainText('Choix non mémorisé');
   await expect(page.locator('main li')).toHaveText(/Poisson pane/);
 });
+
+test('Réglages › À propos : logo AM.31 en bouton de 48 px, double appui alterne couleur de l’appli / bleu d’origine, sans réseau', async ({ page }) => {
+  const requetes = [];
+  page.on('request', r => requetes.push(r.url()));
+  await open(page);
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  const logo = page.locator('#about button#logo-am31');
+  await expect(logo).toBeVisible();
+  const box = await logo.boundingBox();
+  expect(box.width).toBeGreaterThanOrEqual(48);
+  expect(box.height).toBeGreaterThanOrEqual(48);
+  await expect(logo).toHaveAttribute('data-couleur', 'app');
+  await logo.click();
+  await expect(logo).toHaveAttribute('data-couleur', 'app'); // un seul appui ne change rien
+  await page.waitForTimeout(450);
+  await logo.click(); await logo.click();
+  await expect(logo).toHaveAttribute('data-couleur', 'origine');
+  await page.waitForTimeout(450);
+  await logo.click(); await logo.click();
+  await expect(logo).toHaveAttribute('data-couleur', 'app');
+  expect(requetes.filter(u => /am31|logo/.test(u) && !u.startsWith('http://localhost')).length).toBe(0);
+  await expect(page.locator('#about a')).toHaveCount(0);
+});
+
+test('mention d’allergènes permanente sous les onglets', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('header .allergies')).toContainText('Allergènes indicatifs : en cas de doute, demande à la cantine.');
+});
+
+test('grand écran : en-tête borné et semaine sur deux colonnes', async ({ browser }) => {
+  const ctx = await browser.newContext({ locale: 'fr-FR', serviceWorkers: 'block', viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  await fakeApi(page);
+  await page.goto('http://localhost:4173/');
+  await page.getByRole('tab', { name: 'Semaine' }).click();
+  await expect(page.locator('.day').first()).toBeVisible();
+  const cols = await page.evaluate(() => getComputedStyle(document.getElementById('out')).gridTemplateColumns.split(' ').length);
+  expect(cols).toBe(2);
+  const larg = await page.evaluate(() => document.querySelector('header .row').getBoundingClientRect().width);
+  expect(larg).toBeLessThanOrEqual(960);
+  await ctx.close();
+});
+
+test('service worker : cache limité à la coque et au dernier menu', async () => {
+  const sw = (await import('node:fs')).readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  expect(sw).not.toMatch(/put\(e\.request/);
+  expect(sw).toMatch(/am31-masque-contour\.png/);
+});
+
+test('manifeste : icônes any et maskable séparées, id et description', async () => {
+  const m = JSON.parse((await import('node:fs')).readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
+  expect(m.id).toBeTruthy();
+  expect(m.description).toBeTruthy();
+  expect(m.icons.some(i => i.purpose === 'any')).toBe(true);
+  expect(m.icons.some(i => i.purpose === 'maskable')).toBe(true);
+  expect(m.icons.some(i => /any maskable/.test(i.purpose))).toBe(false);
+});
+
+test('styles : plus de 1px / 2px écrits en dur hors jetons', async () => {
+  const html = (await import('node:fs')).readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1].split('\n').filter(l => !/^\s*--[\w-]+:|^\s*:root|^\s*\/\*/.test(l) && !/--[\w-]+:\s*[\d.]+px/.test(l)).join('\n');
+  expect(css.match(/(^|[^\d.-])[12]px/g) || []).toEqual([]);
+});

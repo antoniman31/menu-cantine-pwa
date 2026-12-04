@@ -23,11 +23,12 @@
     --acc:#D52B1E; --on-acc:#fff; --on-acc-soft:rgba(255,255,255,.2); --acc-txt:#D52B1E;
     --bg:#f6f4f1; --card:#fff; --txt:#212121; --mut:#6b6b6b; --line:rgba(128,128,128,.25);
     --field-bg:#fff; --field-txt:#212121; --scrim:rgba(0,0,0,.45); --shadow:0 1px 3px rgba(0,0,0,.08);
+    --logo-contour:#2464c0; --logo-remplissage:#4aabff; /* bleu d'origine du logo AM.31 */
     --lbl-bg:#E3F1E1; --lbl-txt:#1E5D1A; --alg-bg:#EFECE8; --alg-txt:#4a4a4a;
     --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
     --r-s:4px; --r-m:8px; --r-l:12px; --r-xl:16px; --r-pill:999px;
     --fs-xs:.7rem; --fs-s:.8rem; --fs-m:1rem; --fs-l:1.1rem; --fs-xl:1.15rem;
-    --tap:48px; --icon:24px; --focus:3px; --content-max:640px; --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px;
+    --tap:48px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px;
     color-scheme:light;
   }
   :root[data-theme=dark] {
@@ -35,17 +36,19 @@
     --lbl-bg:#1E3A1C; --lbl-txt:#B9E4B3; --alg-bg:#333; --alg-txt:#ddd;
     color-scheme:dark;
   }
+  /* Un media query ne lit pas les variables : 840px reste écrit ici, même seuil que le tableau de la règle « Standards UI/UX ». */
+  @media (min-width:840px) { :root { --col-max:var(--content-wide); } }
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--txt); }
-  header, .weeknav { background:var(--acc); color:var(--on-acc); padding-left:max(var(--sp-3), env(safe-area-inset-left)); padding-right:max(var(--sp-3), env(safe-area-inset-right)); }
+  header, .weeknav { background:var(--acc); color:var(--on-acc); padding-left:max(var(--sp-3), env(safe-area-inset-left), calc((100% - var(--col-max)) / 2)); padding-right:max(var(--sp-3), env(safe-area-inset-right), calc((100% - var(--col-max)) / 2)); }
   header { padding-top:calc(env(safe-area-inset-top) + var(--sp-2)); padding-bottom:var(--sp-1); }
   .weeknav { position:sticky; top:0; z-index:1; padding-top:var(--sp-1); padding-bottom:var(--sp-2); }
   h1 { flex:1; margin:0; font-size:var(--fs-xl); }
   .row { display:flex; gap:var(--sp-2); align-items:center; }
   header .row + .row { margin-top:var(--sp-1); }
   select, button { font:inherit; border:0; border-radius:var(--r-m); padding:var(--sp-2) var(--sp-3); min-height:var(--tap); }
-  button:focus-visible, select:focus-visible { outline:var(--focus) solid var(--on-acc); outline-offset:2px; }
+  button:focus-visible, select:focus-visible { outline:var(--focus) solid var(--on-acc); outline-offset:var(--ring); }
   select { flex:1; background:var(--field-bg); color:var(--field-txt); }
   button { background:var(--on-acc-soft); color:var(--on-acc); min-width:var(--tap); }
   .icon-btn { display:inline-grid; place-items:center; padding:0; }
@@ -53,47 +56,60 @@
   .ic { width:var(--icon); height:var(--icon); fill:currentColor; }
   .retry { display:block; margin:0 auto; background:var(--acc); padding:var(--sp-2) var(--sp-5); }
   .retry:focus-visible { outline-color:var(--acc-txt); }
-  .tabs { display:flex; margin:var(--sp-2) 0 var(--sp-1); border:1px solid var(--on-acc); border-radius:var(--r-pill); overflow:hidden; }
+  .tabs { display:flex; margin:var(--sp-2) 0 var(--sp-1); border:var(--hair) solid var(--on-acc); border-radius:var(--r-pill); overflow:hidden; }
   .tabs [role=tab] { flex:1; background:transparent; color:var(--on-acc); border-radius:0; font-weight:600; padding:0 var(--sp-1); }
-  .tabs [role=tab] + [role=tab] { border-left:1px solid var(--on-acc); }
+  .tabs [role=tab] + [role=tab] { border-left:var(--hair) solid var(--on-acc); }
   .tabs [role=tab][aria-selected=true] { background:var(--on-acc); color:var(--acc); }
   .tabs [role=tab]:focus-visible { outline-offset:-6px; outline-color:currentColor; }
   [hidden] { display:none !important; }
   main { touch-action:pan-y; }   /* le navigateur garde le défilement vertical, les gestes horizontaux sont pour nous */
   #week { flex:1; text-align:center; font-weight:600; }
-  main { padding:var(--sp-3) max(var(--sp-3), env(safe-area-inset-right)) calc(var(--sp-3) + env(safe-area-inset-bottom)) max(var(--sp-3), env(safe-area-inset-left)); max-width:var(--content-max); margin:0 auto; }
+  main { padding:var(--sp-3) max(var(--sp-3), env(safe-area-inset-right)) calc(var(--sp-3) + env(safe-area-inset-bottom)) max(var(--sp-3), env(safe-area-inset-left)); max-width:var(--col-max); margin:0 auto; }
+  /* Semaine seulement (plusieurs jours) : deux colonnes dès 840 px ; un message ou une erreur reste pleine largeur. */
+  @media (min-width:840px) { #out:has(.day + .day) { display:grid; grid-template-columns:1fr 1fr; column-gap:var(--sp-3); align-items:start; } #out > :not(.day) { grid-column:1 / -1; } }
   .day { background:var(--card); border-radius:var(--r-l); padding:var(--sp-3) var(--sp-4); margin-bottom:var(--sp-3); box-shadow:var(--shadow); scroll-margin-top:var(--sticky-gap); }
-  .day.today { outline:2px solid var(--acc-txt); }
+  .day.today { outline:var(--ring) solid var(--acc-txt); }
   .day h2 { margin:0 0 var(--sp-2); font-size:var(--fs-m); }
   .day h2::first-letter { text-transform:uppercase; }
-  .badge { font-size:var(--fs-s); font-weight:700; background:var(--acc); color:var(--on-acc); border-radius:var(--r-pill); padding:2px var(--sp-2); vertical-align:middle; }
-  .meal { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; margin:var(--sp-2) 0 2px; }
+  .badge { font-size:var(--fs-s); font-weight:700; background:var(--acc); color:var(--on-acc); border-radius:var(--r-pill); padding:var(--gap-xs) var(--sp-2); vertical-align:middle; }
+  .meal { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; margin:var(--sp-2) 0 var(--gap-xs); }
   ul { margin:0; padding:0; list-style:none; }
   li { padding:var(--sp-1) 0; display:flex; gap:var(--sp-2); }
-  li .cat { color:var(--mut); font-size:var(--fs-s); min-width:var(--cat-w); padding-top:2px; }
+  li .cat { color:var(--mut); font-size:var(--fs-s); min-width:var(--cat-w); padding-top:var(--gap-xs); }
   .dish { all:unset; box-sizing:border-box; display:flex; gap:var(--sp-2); width:100%; min-height:var(--tap); padding:var(--sp-1) 0; cursor:pointer; border-radius:var(--r-m); }
-  .dish:focus-visible { outline:2px solid var(--acc-txt); outline-offset:2px; }
+  .dish:focus-visible { outline:var(--ring) solid var(--acc-txt); outline-offset:var(--ring); }
   .tags { display:flex; flex-wrap:wrap; gap:var(--sp-1); margin-top:var(--sp-1); }
-  .t { font-size:var(--fs-xs); border-radius:var(--r-s); padding:1px var(--sp-2); }
+  .t { font-size:var(--fs-xs); border-radius:var(--r-s); padding:var(--hair) var(--sp-2); }
   .t.l { background:var(--lbl-bg); color:var(--lbl-txt); }
   .t.a { background:var(--alg-bg); color:var(--alg-txt); }
   dialog.sheet { margin:auto 0 0; width:100%; max-width:100%; max-height:80vh; border:0; border-radius:var(--r-xl) var(--r-xl) 0 0; padding:var(--sp-4) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom)); background:var(--card); color:var(--txt); }
   @media (min-width:640px) { dialog.sheet { margin:auto; max-width:var(--sheet-max); border-radius:var(--r-xl); } }
   dialog.sheet::backdrop { background:var(--scrim); }
   .sheet-head { display:flex; align-items:flex-start; gap:var(--sp-2); }
-  .sheet-head h3 { flex:1; margin:var(--sp-1) 0 2px; font-size:var(--fs-l); }
+  .sheet-head h3 { flex:1; margin:var(--sp-1) 0 var(--gap-xs); font-size:var(--fs-l); }
   .sheet .icon-btn { background:transparent; color:var(--txt); }
-  .sheet button:focus-visible, .sheet input:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:2px; }
+  .sheet button:focus-visible, .sheet input:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); }
   .sheet .sub, .sheet .note { color:var(--mut); font-size:var(--fs-s); margin:0 0 var(--sp-2); }
   .ing { list-style:none; margin:0; padding:0; }
-  .ing li { display:block; padding:var(--sp-2) 0; border-top:1px solid var(--line); }
+  .ing li { display:block; padding:var(--sp-2) 0; border-top:var(--hair) solid var(--line); }
   fieldset { border:0; margin:0 0 var(--sp-4); padding:0; }
   legend, .sheet h4 { font-weight:700; margin:var(--sp-2) 0; padding:0; font-size:var(--fs-m); }
-  .opt { display:flex; align-items:center; gap:var(--sp-3); min-height:var(--tap); border-top:1px solid var(--line); cursor:pointer; }
+  .opt { display:flex; align-items:center; gap:var(--sp-3); min-height:var(--tap); border-top:var(--hair) solid var(--line); cursor:pointer; }
   .opt input { width:var(--icon); height:var(--icon); margin:0; accent-color:var(--acc); }
   #about p { margin:var(--sp-1) 0; }
-  .banner { margin:var(--sp-3) auto 0; max-width:var(--content-max); padding:var(--sp-2) var(--sp-3); border-radius:var(--r-m); background:var(--alg-bg); color:var(--alg-txt); font-size:var(--fs-s); }
-  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .allergies { margin:var(--sp-1) 0 0; font-size:var(--fs-xs); opacity:.9; }
+  /* Logo AM.31 : trois masques PNG teintés en direct (couleur de l'appli, ou bleu d'origine après un double appui). */
+  .signature { display:flex; align-items:center; gap:var(--sp-3); flex-wrap:wrap; }
+  .signature p { margin:0; }
+  .am31 { --am31-contour:color-mix(in srgb, var(--acc) 58%, black); --am31-remplissage:color-mix(in srgb, var(--acc) 72%, white); background:transparent; padding:0 var(--sp-2); min-width:var(--tap); min-height:var(--tap); }
+  .am31[data-couleur=origine] { --am31-contour:var(--logo-contour); --am31-remplissage:var(--logo-remplissage); }
+  .am31__logo { position:relative; display:block; width:106px; height:34px; }
+  .am31__logo i { position:absolute; inset:0; -webkit-mask-size:100% 100%; mask-size:100% 100%; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; }
+  .am31__c { background:var(--am31-contour); -webkit-mask-image:url("logo/am31-masque-contour.png"); mask-image:url("logo/am31-masque-contour.png"); }
+  .am31__r { background:var(--am31-remplissage); -webkit-mask-image:url("logo/am31-masque-remplissage.png"); mask-image:url("logo/am31-masque-remplissage.png"); }
+  .am31__l { background:color-mix(in srgb, var(--am31-remplissage) 30%, white); -webkit-mask-image:url("logo/am31-masque-reflets.png"); mask-image:url("logo/am31-masque-reflets.png"); }
+  .banner { margin:var(--sp-3) auto 0; max-width:var(--col-max); padding:var(--sp-2) var(--sp-3); border-radius:var(--r-m); background:var(--alg-bg); color:var(--alg-txt); font-size:var(--fs-s); }
+  .sr-only { position:absolute; width:var(--hair); height:var(--hair); overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   .msg { text-align:center; color:var(--mut); padding:var(--sp-5) 0; }
 </style>
 </head>
@@ -116,6 +132,7 @@
     <button type="button" role="tab" id="tab-tomorrow" data-view="tomorrow" aria-selected="false" aria-controls="out" tabindex="-1">Demain</button>
     <button type="button" role="tab" id="tab-week" data-view="week" aria-selected="false" aria-controls="out" tabindex="-1">Semaine</button>
   </div>
+  <p class="allergies">Allergènes indicatifs : en cas de doute, demande à la cantine.</p>
 </header>
 <nav class="weeknav row" id="weeknav" aria-label="Semaines" hidden>
   <button type="button" id="prev" class="icon-btn" aria-label="Semaine précédente"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="m313-440 196 196q12 12 11.5 28T508-188q-12 11-28 11.5T452-188L188-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l264-264q11-11 27.5-11t28.5 11q12 12 12 28.5T508-715L313-520h447q17 0 28.5 11.5T800-480q0 17-11.5 28.5T760-440H313Z"/></svg></button>
@@ -140,8 +157,13 @@
   </fieldset>
   <section id="about" aria-labelledby="about-title">
     <h4 id="about-title">À propos</h4>
-    <p>Fait par AntoniMan31/Claude Code</p>
-    <p>Version <span id="version">__VERSION__</span></p>
+    <div class="signature">
+      <button type="button" class="am31" data-couleur="app" id="logo-am31" aria-label="Logo AM.31. Double appui : alterner la couleur de l'appli et le bleu d'origine."><span class="am31__logo" aria-hidden="true"><i class="am31__c"></i><i class="am31__r"></i><i class="am31__l"></i></span></button>
+      <div>
+        <p>Fait par AntoniMan31/Claude Code</p>
+        <p>Version <span id="version">__VERSION__</span></p>
+      </div>
+    </div>
   </section>
 </dialog>
 <main id="out" role="tabpanel" aria-labelledby="tab-today"><p class="msg">Chargement…</p></main>
@@ -441,6 +463,16 @@ for (const r of document.querySelectorAll('input[name=theme]')) r.onchange = () 
 applyTheme();
 
 // Version : remplacée au déploiement par la CI (commit court et date du build, heure de Paris).
+// Double appui compté à la main (deux appuis à moins de 350 ms) : rien n'est mémorisé, le logo repart à la couleur de l'appli.
+const logoAm31 = $('logo-am31');
+let dernierAppui = 0;
+logoAm31.addEventListener('click', () => {
+  const maintenant = Date.now();
+  if (dernierAppui > 0 && maintenant - dernierAppui < 350) {
+    logoAm31.dataset.couleur = logoAm31.dataset.couleur === 'app' ? 'origine' : 'app';
+    dernierAppui = 0;
+  } else dernierAppui = maintenant;
+});
 const version = $('version');
 if (version.textContent.startsWith('__')) version.textContent = 'de développement (non déployée par la CI)';
 $('open-settings').onclick = () => openModal($('settings'));
