@@ -193,3 +193,10 @@ test('fiche : 16 px entre les jours et la fiche, et entre la fiche et le bas de 
   const bas = await page.evaluate(() => document.documentElement.scrollHeight - (document.querySelector('.day').getBoundingClientRect().bottom + scrollY));
   expect(bas).toBeGreaterThanOrEqual(16);
 });
+
+test('semaine sans menu : la mention « Allergènes indicatifs » reste affichée sous le message', async ({ page }) => {
+  await open(page);
+  for (let i = 0; i < 4; i++) await page.locator('#next').click();   // bien au-delà des semaines de la fausse API
+  await expect(page.locator('main .msg')).toContainText('Aucun menu publié');
+  await expect(page.locator('main .mention')).toHaveText('Allergènes indicatifs : en cas de doute, demande à la cantine.');
+});

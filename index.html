@@ -282,7 +282,7 @@
         <option value="7">1 semaine</option><option value="14">2 semaines</option><option value="21">3 semaines</option><option value="30">1 mois</option><option value="60">2 mois</option>
       </select><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-362q-8 0-15-2.5t-13-8.5L268-557q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-373q-6 6-13 8.5t-15 2.5Z"/></svg></span>
     </div>
-    <div class="row-data"><p id="stock" role="status">Enregistré : calcul…</p><button type="button" id="vider">Vider l’historique</button></div>
+    <div class="row-data"><p id="stock" role="status">Gardé : calcul…</p><button type="button" id="vider">Vider l’historique</button></div>
     <p class="note">Source : Toulouse Métropole open data. Les menus passés ne sont plus publiés par la mairie : seul cet appareil les garde.</p>
   </section>
   <section id="about" aria-labelledby="about-title">
@@ -380,10 +380,11 @@ async function fetchMenus(from, to) {
 }
 // Hors ligne, le service worker sert la dernière copie avec son heure d'enregistrement (en-tête x-sauve-le) : on la dit à l'écran.
 // « jeudi 3 décembre à 18 h 42 », en heure de Paris.
-function quandParis(t) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('fr-FR', { timeZone:'Europe/Paris', weekday:'long', day:'numeric', month:'long', hour:'numeric', minute:'2-digit', hourCycle:'h23' })
+function quandParis(t, court) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('fr-FR', { timeZone:'Europe/Paris', weekday:'long', day:'numeric', month: court ? 'short' : 'long', hour:'numeric', minute:'2-digit', hourCycle:'h23' })
     .formatToParts(t).map(x => [x.type, x.value]));
-  return `${p.weekday} ${p.day} ${p.month} à ${p.hour} h ${p.minute}`;
+  // Version courte (Réglages) : tient sur une ligne à côté du bouton.
+  return court ? `${p.day} ${p.month}, ${p.hour} h ${p.minute}` : `${p.weekday} ${p.day} ${p.month} à ${p.hour} h ${p.minute}`;
 }
 function horsLigne(sauve) {
   const b = $('banner'), t = sauve ? new Date(sauve) : null;
@@ -469,10 +470,10 @@ function dayCard(d, meals, badge, highlight) {
   // Pied de fiche : allergènes du midi (rempli une fois la composition connue) puis mention permanente.
   const pied = document.createElement('div'); pied.className = 'foot';
   if (midi.length) { const p = document.createElement('p'); p.className = 'alg-sum'; p.hidden = true; pied.append(p); }
-  const m = document.createElement('p'); m.className = 'mention'; m.textContent = 'Allergènes indicatifs : en cas de doute, demande à la cantine.';
-  pied.append(m); sec.append(pied);
+  pied.append(mention()); sec.append(pied);
   return sec;
 }
+const mention = () => { const p = document.createElement('p'); p.className = 'mention'; p.textContent = 'Allergènes indicatifs : en cas de doute, demande à la cantine.'; return p; };
 const msg = text => { const p = document.createElement('p'); p.className = 'msg'; p.textContent = text; return p; };
 function showError(out) {
   razPied();
@@ -492,7 +493,7 @@ async function weekData(start) {
     enrich(rows);
   }
   const w = weeks.get(key);
-  $('maj').textContent = 'Menu chargé le ' + quandParis(w.at);
+  $('maj').textContent = 'Chargé : ' + quandParis(w.at, true);
   return w.days;
 }
 
@@ -593,7 +594,7 @@ function render() {
   razPied();
   const out = $('out'), today = parisToday(), meals = cur[sel];
   if (!Object.keys(cur).length) {
-    out.replaceChildren(msg('Aucun menu publié pour cette semaine : la mairie ne publie que quelques semaines à l’avance.'));
+    out.replaceChildren(msg('Aucun menu publié pour cette semaine : la mairie ne publie que quelques semaines à l’avance.'), mention());   // la mention reste là même sans menu (demande d'Antoni)
     status('Pas de menu publié pour la semaine du ' + $('week').textContent);
     return;
   }
@@ -863,7 +864,7 @@ async function afficherStock() {
     if (d) semaines.add(d[1]);
   }
   const taille = octets < 1024 ? octets + ' o' : (octets / 1024).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' Ko';
-  stock.textContent = 'Enregistré : ' + semaines.size + (semaines.size > 1 ? ' semaines, ' : ' semaine, ') + taille;
+  stock.textContent = 'Gardé : ' + semaines.size + ' sem., ' + taille;
 }
 hist.onchange = () => { save('historique', hist.value); elaguer(); };
 let confirmerVider = 0;

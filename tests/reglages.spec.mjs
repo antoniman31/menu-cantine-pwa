@@ -101,7 +101,7 @@ test('données : heure du chargement (Paris) et Actualiser qui recharge', async 
   await open(page);
   await expect(page.locator('.day')).toBeVisible();
   const dlg = await reglages(page);
-  await expect(dlg.locator('#maj')).toHaveText('Menu chargé le jeudi 3 décembre à 10 h 00');
+  await expect(dlg.locator('#maj')).toHaveText('Chargé : 3 déc., 10 h 00');
   const avant = n;
   await dlg.getByRole('button', { name: 'Actualiser' }).click();
   await expect.poll(() => n).toBeGreaterThan(avant);
@@ -257,4 +257,13 @@ test('historique : valeur stockée invalide ignorée (retour à 1 mois)', async 
   await page.addInitScript(() => localStorage.setItem('historique', '9999'));
   await open(page);
   await expect((await reglages(page)).getByRole('combobox', { name: 'Garder les anciens menus' })).toHaveValue('30');
+});
+
+// Antoni : « Chargé » et « Gardé » tenaient sur 2 lignes à côté de leur bouton (mesuré à 384 px) ; une ligne suffit.
+test('Réglages › Données : les lignes « Chargé » et « Gardé » tiennent sur une ligne', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await page.locator('#stock').waitFor();
+  const lignes = await page.evaluate(() => ['maj', 'stock'].map(id => { const r = document.createRange(); r.selectNodeContents(document.getElementById(id)); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size; }));
+  expect(lignes).toEqual([1, 1]);
 });
