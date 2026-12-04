@@ -10,32 +10,40 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root { --acc:#D52B1E; --bg:#f6f4f1; --card:#fff; --txt:#212121; --mut:#6b6b6b; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#141414; --card:#1f1f1f; --txt:#eee; --mut:#9a9a9a; } }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141414; --card:#1f1f1f; --txt:#eee; --mut:#9a9a9a; --acc-txt:#FF8A80; } }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--txt); }
-  header { position:sticky; top:0; z-index:1; background:var(--acc); color:#fff; padding:calc(env(safe-area-inset-top) + 10px) 12px 10px; }
+  header, .weeknav { background:var(--acc); color:#fff; padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(12px, env(safe-area-inset-right)); }
+  header { padding-top:calc(env(safe-area-inset-top) + 10px); padding-bottom:4px; }
+  .weeknav { position:sticky; top:0; z-index:1; padding-top:4px; padding-bottom:8px; }
   h1 { margin:0 0 8px; font-size:1.15rem; }
   .row { display:flex; gap:8px; align-items:center; }
-  select, button { font:inherit; border:0; border-radius:8px; padding:8px 10px; }
+  select, button { font:inherit; border:0; border-radius:8px; padding:8px 10px; min-height:48px; }
+  button:focus-visible, select:focus-visible { outline:3px solid #fff; outline-offset:2px; }
   select { flex:1; background:#fff; color:#212121; }
-  button { background:rgba(255,255,255,.2); color:#fff; min-width:44px; }
+  button { background:rgba(255,255,255,.2); color:#fff; min-width:48px; font-size:1.25rem; }
+  .retry { display:block; margin:0 auto; background:var(--acc); padding:8px 20px; font-size:1rem; }
+  .retry:focus-visible { outline-color:var(--acc-txt, var(--acc)); }
   #week { flex:1; text-align:center; font-weight:600; }
-  main { padding:12px; max-width:640px; margin:0 auto; }
+  main { padding:12px max(12px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); max-width:640px; margin:0 auto; }
   .day { background:var(--card); border-radius:12px; padding:12px 14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
-  .day { scroll-margin-top:130px; }
-  .day.today { outline:2px solid var(--acc); }
-  .day h2 { margin:0 0 6px; font-size:1rem; text-transform:capitalize; }
-  .meal { font-size:.75rem; font-weight:700; color:var(--acc); text-transform:uppercase; margin:8px 0 2px; }
+  .day { scroll-margin-top:80px; }
+  .day.today { outline:2px solid var(--acc-txt, var(--acc)); }
+  .day h2 { margin:0 0 6px; font-size:1rem; }
+  .day h2::first-letter { text-transform:uppercase; }
+  .badge { font-size:.75rem; font-weight:700; background:var(--acc); color:#fff; border-radius:999px; padding:2px 8px; vertical-align:middle; }
+  .meal { font-size:.75rem; font-weight:700; color:var(--acc-txt, var(--acc)); text-transform:uppercase; margin:8px 0 2px; }
   ul { margin:0; padding:0; list-style:none; }
   li { padding:3px 0; display:flex; gap:8px; }
-  li .cat { color:var(--mut); font-size:.8rem; min-width:70px; padding-top:2px; }
+  li .cat { color:var(--mut); font-size:.8rem; min-width:5.5em; padding-top:2px; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   .msg { text-align:center; color:var(--mut); padding:24px 0; }
 </style>
 </head>
 <body>
 <header>
   <h1>Menu cantine Toulouse</h1>
-  <div class="row" style="margin-bottom:8px">
+  <div class="row">
     <select id="pop" aria-label="Public">
       <option value=".Maternelle">Maternelle</option>
       <option value=".Primaire">Primaire</option>
@@ -43,12 +51,13 @@
       <option value="Adultes primaire">Adultes primaire</option>
     </select>
   </div>
-  <div class="row">
+</header>
+<nav class="weeknav row" aria-label="Semaines">
     <button id="prev" aria-label="Semaine précédente">&#8592;</button>
     <div id="week"></div>
     <button id="next" aria-label="Semaine suivante">&#8594;</button>
-  </div>
-</header>
+</nav>
+<p id="status" role="status" class="sr-only"></p>
 <main id="out"><p class="msg">Chargement…</p></main>
 <script>
 const API = 'https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets/menus/records';
@@ -76,7 +85,10 @@ async function load() {
   const start = monday(offset), end = new Date(start); end.setDate(end.getDate()+7);
   const fmt = { day:'numeric', month:'short' };
   const last = new Date(end); last.setDate(last.getDate()-3);
-  $('week').textContent = start.toLocaleDateString('fr-FR', fmt) + ' – ' + last.toLocaleDateString('fr-FR', fmt);
+  const label = start.toLocaleDateString('fr-FR', fmt) + ' – ' + last.toLocaleDateString('fr-FR', fmt);
+  $('week').textContent = label;
+  const status = t => { $('status').textContent = t; };
+  status('Chargement de la semaine du ' + label);
   const out = $('out');
   out.innerHTML = '<p class="msg">Chargement…</p>';
   const p = new URLSearchParams({
@@ -90,9 +102,12 @@ async function load() {
     rows = (await r.json()).results;
   } catch (e) {
     out.innerHTML = '<p class="msg">Impossible de charger le menu (hors ligne ?).</p>';
+    const retry = document.createElement('button'); retry.className = 'retry'; retry.textContent = 'Réessayer'; retry.onclick = load;
+    out.append(retry);
+    status('Impossible de charger le menu.');
     return;
   }
-  if (!rows.length) { out.innerHTML = '<p class="msg">Pas de menu publié pour cette semaine.</p>'; return; }
+  if (!rows.length) { out.innerHTML = '<p class="msg">Pas de menu publié pour cette semaine.</p>'; status('Pas de menu publié pour la semaine du ' + label); return; }
 
   const days = {};
   for (const x of rows) {
@@ -106,6 +121,7 @@ async function load() {
     sec.className = 'day' + (d === today ? ' today' : '');
     const h = document.createElement('h2');
     h.textContent = new Date(d + 'T12:00').toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+    if (d === today) { const b = document.createElement('span'); b.className = 'badge'; b.textContent = "Aujourd'hui"; h.append(' ', b); }
     sec.append(h);
     for (const m of ['Midi','Goûter']) {
       if (!days[d][m]) continue;
@@ -122,6 +138,8 @@ async function load() {
     }
     out.append(sec);
   }
+  const n = Object.keys(days).length;
+  status('Semaine du ' + label + ', ' + n + (n > 1 ? ' jours' : ' jour'));
   if (offset === 0) out.querySelector('.today')?.scrollIntoView({ block:'start' });
 }
 load();
