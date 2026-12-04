@@ -235,3 +235,26 @@ test('allergènes à surveiller : au clavier, Entrée déplie et replie', async 
   await page.keyboard.press('Enter');
   await expect(dlg.locator('#watch')).toBeHidden();
 });
+
+test('historique : liste « Garder les anciens menus », 1 mois par défaut, choix gardé, flèche Material', async ({ page }) => {
+  const ref = JSON.parse((await import('node:fs')).readFileSync(new URL('./icones-material.json', import.meta.url), 'utf8'));
+  await open(page);
+  const dlg = await reglages(page);
+  const sel = dlg.getByRole('combobox', { name: 'Garder les anciens menus' });
+  await expect(sel.locator('option')).toHaveText(['1 semaine', '2 semaines', '3 semaines', '1 mois', '2 mois']);
+  await expect(sel).toHaveValue('30');
+  expect((await sel.boundingBox()).height).toBeGreaterThanOrEqual(48);
+  expect(await sel.evaluate(e => getComputedStyle(e).appearance)).toBe('none');             // pas la flèche du navigateur
+  expect(await dlg.locator('.sel-wrap svg path').getAttribute('d')).toBe(ref.expand_more);   // la flèche Material
+  await sel.selectOption('14');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('historique'))).toBe('14');
+  await fermer(page);
+  await page.reload();
+  await expect((await reglages(page)).getByRole('combobox', { name: 'Garder les anciens menus' })).toHaveValue('14');
+});
+
+test('historique : valeur stockée invalide ignorée (retour à 1 mois)', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('historique', '9999'));
+  await open(page);
+  await expect((await reglages(page)).getByRole('combobox', { name: 'Garder les anciens menus' })).toHaveValue('30');
+});

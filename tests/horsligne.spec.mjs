@@ -40,12 +40,51 @@ test('hors ligne : une semaine jamais vue donne le message d’erreur, pas une p
   await ctx.close();
 });
 
-test('cache des données borné : au plus 12 réponses (4 semaines × menus, plats, denrées)', async ({ browser }) => {
+test('cache des données : borné par un plafond de sécurité (la durée de garde se règle dans Réglages)', async ({ browser }) => {
   const { ctx, page } = await withSW(browser);
   for (let i = 0; i < 6; i++) { await page.locator('#next').click(); await expect(page.locator('main .msg, .day').first()).toBeVisible(); await page.waitForTimeout(150); }
   await page.waitForTimeout(500);
   const n = await page.evaluate(async () => (await (await caches.open('cantine-donnees')).keys()).length);
   expect(n).toBeGreaterThan(0);
-  expect(n).toBeLessThanOrEqual(12);
+  expect(n).toBeLessThanOrEqual(200);
+  await ctx.close();
+});
+
+// Entrées de menus enregistrées il y a N jours (en-tête x-sauve-le), pour tester la durée de garde.
+const URL_MENUS = d => `https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets/menus/exports/json?where=datemenu%3E%3Ddate%27${d}%27`;
+async function semer(page, entrees) {
+  await page.evaluate(async ([liste, base]) => {
+    const c = await caches.open('cantine-donnees');
+    for (const [d, jours] of liste) await c.put(base + d + '%27', new Response('[]', { headers: { 'content-type': 'application/json', 'x-sauve-le': new Date(Date.now() - jours * 864e5).toISOString() } }));
+  }, [entrees, URL_MENUS('').slice(0, -3)]);
+}
+const gardees = page => page.evaluate(async () => (await (await caches.open('cantine-donnees')).keys()).map(k => decodeURIComponent(k.url).match(/date'(\d{4}-\d\d-\d\d)/)?.[1]).filter(Boolean));
+
+test('historique : les menus plus vieux que la durée choisie sont supprimés, les autres gardés', async ({ browser }) => {
+  const { ctx, page } = await withSW(browser);
+  await semer(page, [['2026-10-19', 40], ['2026-11-23', 10]]);
+  await page.reload();                                                   // 1 mois par défaut : 40 jours part, 10 jours reste
+  await expect.poll(() => gardees(page)).not.toContain('2026-10-19');
+  expect(await gardees(page)).toContain('2026-11-23');
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await page.getByRole('combobox', { name: 'Garder les anciens menus' }).selectOption('7');   // 1 semaine : 10 jours part aussi
+  await expect.poll(() => gardees(page)).not.toContain('2026-11-23');
+  await ctx.close();
+});
+
+test('historique : « Enregistré » dit combien de semaines et quelle taille, « Vider » demande confirmation', async ({ browser }) => {
+  const { ctx, page } = await withSW(browser);
+  await semer(page, [['2026-11-23', 10], ['2026-11-16', 17]]);
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await expect(page.locator('#stock')).toHaveText(/Enregistré : \d+ semaines?, \d+(,\d)? (Ko|o)/);
+  const avant = await gardees(page);
+  expect(avant).toContain('2026-11-16');
+  const vider = page.locator('#vider');
+  await vider.click();
+  await expect(vider).toHaveText('Confirmer : tout effacer ?');           // un seul appui n'efface rien
+  expect(await gardees(page)).toEqual(avant);
+  await vider.click();
+  await expect.poll(() => gardees(page)).not.toContain('2026-11-16');
+  await expect(vider).toHaveText('Vider l’historique');
   await ctx.close();
 });

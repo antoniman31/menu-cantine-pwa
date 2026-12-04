@@ -174,7 +174,14 @@
   .snack span { flex:1; }
   .sheet .snack button { background:transparent; color:var(--card); font-weight:700; text-decoration:underline; }
   .row-data { display:flex; align-items:center; gap:var(--sp-3); border-top:var(--hair) solid var(--line); min-height:var(--tap); }
-  .row-data p { flex:1; margin:0; }
+  .ck-grid + .note { margin-top:var(--sp-2); }   /* la note ne colle plus à la dernière rangée de cases */
+  .row-data p, .row-data label { flex:1; margin:0; }
+  /* Liste de durée : le select natif garde son menu système, mais sa flèche est l'icône Material (plus celle du navigateur). */
+  .sel-wrap { position:relative; display:inline-flex; }
+  .sheet .sel-wrap select { flex:none; appearance:none; background:transparent; color:var(--txt); border:var(--hair) solid var(--mut); padding:0 calc(var(--icon) + var(--sp-4)) 0 var(--sp-3); cursor:pointer; }
+  .sheet .sel-wrap select:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); }
+  .sel-wrap svg { position:absolute; right:var(--sp-2); top:50%; transform:translateY(-50%); color:var(--txt); pointer-events:none; }
+  .sheet .sel-wrap option { background:var(--card); color:var(--txt); }
   .sheet .row-data button { background:transparent; color:var(--acc-txt); font-weight:700; }
   #about p { margin:var(--sp-1) 0; }
   /* Logo AM.31 : trois masques PNG teintés en direct (couleur de l'appli, ou bleu d'origine après un double appui). */
@@ -257,7 +264,14 @@
   <section aria-labelledby="data-title">
     <h4 id="data-title">Données</h4>
     <div class="row-data"><p id="maj">Menu pas encore chargé</p><button type="button" id="refresh">Actualiser</button></div>
-    <p class="note">Source : Toulouse Métropole open data.</p>
+    <div class="row-data">
+      <label for="hist">Garder les anciens menus</label>
+      <span class="sel-wrap"><select id="hist">
+        <option value="7">1 semaine</option><option value="14">2 semaines</option><option value="21">3 semaines</option><option value="30">1 mois</option><option value="60">2 mois</option>
+      </select><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-362q-8 0-15-2.5t-13-8.5L268-557q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-373q-6 6-13 8.5t-15 2.5Z"/></svg></span>
+    </div>
+    <div class="row-data"><p id="stock" role="status">Enregistré : calcul…</p><button type="button" id="vider">Vider l’historique</button></div>
+    <p class="note">Source : Toulouse Métropole open data. Les menus passés ne sont plus publiés par la mairie : seul cet appareil les garde.</p>
   </section>
   <section id="about" aria-labelledby="about-title">
     <h4 id="about-title">À propos</h4>
@@ -729,7 +743,7 @@ logoAm31.addEventListener('click', () => {
 });
 const version = $('version');
 if (version.textContent.startsWith('__')) version.textContent = 'de développement (non déployée par la CI)';
-$('open-settings').onclick = () => openModal($('settings'));
+$('open-settings').onclick = () => { openModal($('settings')); if (typeof afficherStock === 'function' && 'caches' in window) afficherStock().catch(() => {}); };   // chiffres à jour à chaque ouverture
 
 // Allergènes surveillés : clés de ALL, stockées en JSON. Valeur stockée non fiable : on ne garde que les clés connues.
 let watched = new Set();
@@ -773,6 +787,49 @@ for (const k of ['gouter', 'labels']) {
   c.checked = opts[k];
   c.onchange = () => { opts[k] = c.checked; save('opt-' + k, c.checked ? '1' : '0'); if (week.length) render(); };
 }
+
+// Garder les anciens menus : durée en jours, comptée depuis le dernier enregistrement d'une semaine par le service worker.
+// Les menus plus vieux sont supprimés du cache « cantine-donnees » (ils ne sont plus publiés par la mairie : plus de retour possible).
+const DUREES = ['7', '14', '21', '30', '60'];
+const hist = $('hist');
+hist.value = DUREES.includes(read('historique')) ? read('historique') : '30';   // valeur stockée non fiable : retour à 1 mois
+const stock = $('stock');
+async function elaguer() {
+  if (!('caches' in window)) { stock.textContent = 'Historique indisponible : ce navigateur ne garde pas de données hors ligne.'; return; }
+  try {
+    const c = await caches.open('cantine-donnees'), limite = Date.now() - Number(hist.value) * 864e5;
+    for (const req of await c.keys()) {
+      const t = Date.parse((await c.match(req))?.headers.get('x-sauve-le') || '');
+      if (!(t >= limite)) await c.delete(req);   // sans date lisible, on supprime aussi (la semaine sera rechargée)
+    }
+    await afficherStock();
+  } catch (e) { stock.textContent = 'Historique indisponible : le stockage du navigateur a refusé. Réessaie plus tard ou libère de la place.'; }
+}
+async function afficherStock() {
+  const c = await caches.open('cantine-donnees');
+  let octets = 0; const semaines = new Set();
+  for (const req of await c.keys()) {
+    octets += (await (await c.match(req)).blob()).size;
+    const d = decodeURIComponent(req.url).match(/datemenu>=date'(\d{4}-\d\d-\d\d)/);
+    if (d) semaines.add(d[1]);
+  }
+  const taille = octets < 1024 ? octets + ' o' : (octets / 1024).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' Ko';
+  stock.textContent = 'Enregistré : ' + semaines.size + (semaines.size > 1 ? ' semaines, ' : ' semaine, ') + taille;
+}
+hist.onchange = () => { save('historique', hist.value); elaguer(); };
+let confirmerVider = 0;
+$('vider').onclick = async () => {
+  const b = $('vider');
+  if (!confirmerVider) {   // opération destructive : un second appui est nécessaire
+    b.textContent = 'Confirmer : tout effacer ?';
+    confirmerVider = setTimeout(() => { b.textContent = 'Vider l’historique'; confirmerVider = 0; }, 6000);
+    return;
+  }
+  clearTimeout(confirmerVider); confirmerVider = 0; b.textContent = 'Vider l’historique';
+  try { await caches.delete('cantine-donnees'); weeks.clear(); goWeek(offset, 'keep'); await afficherStock(); }
+  catch (e) { stock.textContent = 'Impossible de vider : le stockage du navigateur a refusé. Réessaie.'; }
+};
+elaguer();
 
 // Actualiser : on oublie les semaines gardées en mémoire et on recharge (le service worker passe par le réseau d'abord).
 $('refresh').onclick = () => { weeks.clear(); goWeek(offset, 'keep'); };
