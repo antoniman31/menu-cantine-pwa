@@ -94,3 +94,18 @@ test('écran large : public sur la même ligne, entre le titre et les boutons', 
   expect(Math.abs((r.pub.top + r.pub.height / 2) - (r.titre.top + r.titre.height / 2))).toBeLessThan(30);   // même ligne
   await ctx.close();
 });
+
+test('icône de l’appli à gauche du titre, décorative et locale', async ({ page }) => {
+  const externes = [];
+  page.on('request', r => { if (!r.url().startsWith('http://localhost')) externes.push(r.url()); });
+  await open(page);
+  const img = page.locator('header img.logo-app');
+  await expect(img).toBeVisible();
+  await expect(img).toHaveAttribute('alt', '');
+  expect(await img.evaluate(i => i.naturalWidth)).toBeGreaterThan(0);   // l'image se charge vraiment
+  const [i, h] = [await img.boundingBox(), await page.locator('header h1').boundingBox()];
+  expect(i.x + i.width).toBeLessThanOrEqual(h.x + 1);                   // à gauche du titre
+  expect(i.width).toBeGreaterThanOrEqual(40);
+  expect(await img.getAttribute('src')).toBe('icon-192.png');           // celle de l'appli, déjà en cache hors ligne
+  expect(externes.filter(u => /icon/.test(u))).toEqual([]);
+});

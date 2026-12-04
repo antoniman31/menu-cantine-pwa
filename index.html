@@ -49,6 +49,7 @@
   header, .weeknav { background:var(--acc); color:var(--on-acc); padding-left:max(var(--sp-3), env(safe-area-inset-left), calc((100% - var(--col-max)) / 2)); padding-right:max(var(--sp-3), env(safe-area-inset-right), calc((100% - var(--col-max)) / 2)); }
   header { padding-top:calc(env(safe-area-inset-top) + var(--sp-2)); padding-bottom:var(--sp-1); }
   .weeknav { position:sticky; top:0; z-index:1; padding-top:var(--sp-1); padding-bottom:var(--sp-2); }
+  .logo-app { flex:none; width:var(--tap); height:var(--tap); border-radius:var(--r-m); }   /* l'icône de l'appli, décorative : le titre dit déjà le nom */
   .titre { flex:1; min-width:0; }
   h1 { margin:0; font-size:var(--fs-xl); }
   .sous-titre { margin:0; font-size:var(--fs-s); }
@@ -197,6 +198,7 @@
 <body>
 <header>
   <div class="row">
+    <img class="logo-app" src="icon-192.png" alt="" width="48" height="48">
     <div class="titre"><h1>Menu Cantine</h1><p class="sous-titre">Toulouse</p></div>
     <div class="seg pub" role="radiogroup" aria-label="Public">
       <label class="opt"><input type="radio" name="pop" value=".Maternelle"><span>Maternelle</span></label>

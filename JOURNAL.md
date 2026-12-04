@@ -105,3 +105,7 @@ Deux plats : « ou » entre eux et légumes répétés sous chacun ; le bandeau 
 Bouton de thème à gauche de Réglages (brightness_auto, light_mode, dark_mode ; nom accessible « Thème : … », annoncé au changement ; d'accord avec les boutons radio de Réglages). Public : une ligne à lui sur 384 px (une ligne unique ne tient pas : titre, sélecteur et deux boutons de 48 px dépassent 352 px), entre le titre et les boutons dès 640 px. Demande d'Antoni : l'icône « check » du public est retirée, le choix est en blanc.
 
 Défaut trouvé par le nouveau test : le choix du public n'était pas en blanc, la règle des boutons de thème l'emportait (même spécificité, écrite plus bas) ; il n'était distingué que par le gras et le check. Corrigé.
+
+### Icône de l'appli dans l'en-tête — 04/12/2026
+
+Demande d'Antoni : l'icône de l'appli à gauche de « Menu Cantine ». C'est `icon-192.png` (déjà dans le cache hors ligne), 48 px, décorative (`alt` vide : le titre dit le nom), aucune requête externe. Son fond rouge se confond avec celui de l'en-tête : seuls les couverts jaunes se voient.
