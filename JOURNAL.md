@@ -150,3 +150,7 @@ Demande d'Antoni : revenir à l'ancienne taille de police, « tout l'ancien » (
 ### Pastille « Suite ↓ » — 04/12/2026
 
 Demande d'Antoni : une indication qu'il faut défiler pour voir toute la fiche (idée 3 de la maquette : pastille avec texte). Bouton « Suite » + chevron Material (`expand_more`), 48 px, en bas à gauche juste au-dessus du pied collé (« Aujourd'hui » reste à droite : pas de chevauchement). Visible seulement si la page dépasse l'écran et que le bas n'est pas atteint ; un appui défile jusqu'en bas (sans animation si le système demande de réduire les animations), puis elle disparaît. Pas de rebond (maquette) : rien ne bouge en continu. Tests : position, icône, appui, absence quand tout tient, contraste en clair et en sombre. `CACHE` passe à v30.
+
+### Fiche remise comme en PR #20 — 04/12/2026
+
+Demande d'Antoni (capture « fit-trio » : un bloc par service, titre au-dessus, « Pain » au-dessus de « Baguette », grands espaces), choix « la fiche seulement ». Retour aux règles CSS de la PR #20 pour `.svc`, `.svc-title`, `.feature`, `.dish.item`, `li.ou`, `.alg-sum`, `.day` (marges et rembourrage), et au titre « Plat · midi ». Gardés : jours sur une ligne, n° de semaine, « Aujourd'hui », pastille « Suite », pied collé, police d'origine. Tests : titres au-dessus (au lieu de « à gauche »), « Plat · midi » ; les tests « pied sous les blocs » se mesurent en bas de page (le pied collé est alors à sa place naturelle). `CACHE` passe à v31.

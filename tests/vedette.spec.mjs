@@ -7,7 +7,7 @@ import { open, pickDay, fakeApi, NOW, contrastFailures } from './helpers.mjs';
 test('plat en vedette : deux plats séparés par « ou », légumes répétés sous chacun', async ({ page }) => {
   await open(page);
   const f = page.locator('.feature');
-  await expect(f.locator('.svc-title')).toHaveText('Plat');
+  await expect(f.locator('.svc-title')).toHaveText('Plat · midi');
   const mains = f.locator('.dish.main');
   await expect(mains).toHaveCount(2);
   await expect(mains.nth(0)).toContainText('Roti de veau');
@@ -31,7 +31,7 @@ test('un seul plat : pas de « ou », légumes une seule fois', async ({ page })
 
 test('fiche : un bloc par service, dans l’ordre entrée, plat, dessert, goûter', async ({ page }) => {
   await open(page);
-  await expect(page.locator('.day .svc-title')).toHaveText(['Entrée', 'Plat', 'Dessert', 'Goûter']);
+  await expect(page.locator('.day .svc-title')).toHaveText(['Entrée', 'Plat · midi', 'Dessert', 'Goûter']);
   const blocs = await page.locator('.day .svc').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; }));
   expect(blocs).toHaveLength(4);
   for (let i = 1; i < blocs.length; i++) expect(blocs[i].top).toBeGreaterThanOrEqual(blocs[i - 1].bottom - 1);   // ni chevauchés
@@ -57,6 +57,7 @@ test('mention « Allergènes indicatifs » en bas de la fiche, en permanence, pl
   await expect(page.locator('header')).not.toContainText('Allergènes indicatifs');
   const m = page.locator('.day .mention');
   await expect(m).toHaveText('Allergènes indicatifs : en cas de doute, demande à la cantine.');
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));   // en bas de page, le pied collé est à sa place naturelle, sous les blocs
   const bas = await page.locator('.day').evaluate(d => {
     const r = s => d.querySelector(s).getBoundingClientRect().bottom;
     return { mention: r('.mention'), carte: d.getBoundingClientRect().bottom, dernier: Math.max(...[...d.querySelectorAll('.svc, .alg-sum')].map(e => e.getBoundingClientRect().bottom)) };
@@ -69,6 +70,7 @@ test('mention « Allergènes indicatifs » en bas de la fiche, en permanence, pl
 test('carte du jour pleine hauteur : remplit l’écran, plat en grand, allergènes du midi au pied', async ({ page }) => {
   await open(page);
   await expect(page.locator('.alg-sum')).toBeVisible();
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));   // en bas de page, le pied collé est à sa place naturelle, sous les blocs
   const m = await page.evaluate(() => ({
     carte: document.querySelector('.day').getBoundingClientRect().bottom,
     haut: innerHeight,
@@ -157,10 +159,10 @@ test('pastilles d’allergènes : une couleur par famille, trois allergènes de 
   expect(new Set(['Arachide', 'Poisson', 'Soja', 'Céleri', 'Gluten', 'Lait', 'Œuf', 'Sulfites'].map(v => cl[v])).size).toBe(8);
 });
 
-test('fiche : titre du service à gauche, plats à droite (une ligne par service)', async ({ page }) => {
+test('fiche : titre du service au-dessus, plats dessous (un bloc par service)', async ({ page }) => {
   await open(page);
-  const m = await page.locator('.day .svc').evaluateAll(els => els.map(e => { const t = e.querySelector('.svc-title').getBoundingClientRect(), d = e.querySelector('.dish').getBoundingClientRect(); return { gauche: t.right <= d.left + 1, memeHaut: Math.abs(t.top - d.top) < 24 }; }));
-  for (const x of m) { expect(x.gauche).toBe(true); expect(x.memeHaut).toBe(true); }
+  const x = await page.locator('.day .svc').evaluateAll(els => els.map(e => { const t = e.querySelector('.svc-title').getBoundingClientRect(), d = e.querySelector('.dish').getBoundingClientRect(); return t.bottom <= d.top + 1; }));
+  for (const v of x) expect(v).toBe(true);
 });
 
 test('téléphone 384×832 : allergènes et mention visibles sans défiler (le pied est collé ; la fiche peut défiler depuis le retour à la police d’origine, choix d’Antoni)', async ({ page }) => {
