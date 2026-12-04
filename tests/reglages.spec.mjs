@@ -111,3 +111,20 @@ test('volet : glisser la poignée vers le bas le ferme', async ({ page }) => {
   }, { x: r.x + r.width / 2, y: r.y + r.height / 2 });
   await expect(dlg).toBeHidden();
 });
+
+test('À propos centré : titre, logo, mention et version sur l’axe du volet', async ({ page }) => {
+  await open(page);
+  const dlg = await reglages(page);
+  const about = dlg.locator('#about');
+  await about.scrollIntoViewIfNeeded();
+  const centres = await about.evaluate(sec => {
+    const axe = (r => r.left + r.width / 2)(sec.getBoundingClientRect());
+    const texte = el => { const g = document.createRange(); g.selectNodeContents(el); const r = g.getBoundingClientRect(); return r.left + r.width / 2; };
+    return [texte(sec.querySelector('h4')), (r => r.left + r.width / 2)(sec.querySelector('#logo-am31').getBoundingClientRect()),
+      ...[...sec.querySelectorAll('.signature p')].map(texte)].map(x => Math.abs(x - axe));
+  });
+  expect(centres).toHaveLength(4);
+  for (const d of centres) expect(d).toBeLessThan(2);
+  const logo = await dlg.locator('#logo-am31').boundingBox();
+  expect(logo.height).toBeGreaterThanOrEqual(48);
+});
