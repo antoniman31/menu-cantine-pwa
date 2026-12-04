@@ -67,7 +67,7 @@
   /* Public : deux boutons radio natifs côte à côte (même mécanique que le thème) ; le choix est en blanc (fond clair, texte de l'accent). */
   .pub { order:1; flex:1 0 100%; border-color:var(--on-acc); }   /* téléphone : sur sa propre ligne, sous le titre et les boutons */
   /* Public et bouton de vue « J/S » sur une seule ligne (le bouton bascule Jour <-> Semaine ; la lettre de la vue active est en blanc). */
-  .ctrl { order:1; flex:1 0 100%; display:flex; flex-wrap:wrap; gap:var(--sp-2); }   /* texte agrandi : le bouton J/S passe sous le public plutôt que de déborder */
+  .ctrl { order:1; flex:1 0 100%; min-width:0; display:flex; flex-wrap:wrap; gap:var(--sp-2); }   /* texte agrandi : le bouton J/S passe sous le public plutôt que de déborder */
   .ctrl .pub { order:0; flex:1 1 0; min-width:min(100%, 16rem); margin:0; }   /* base 0 : la largeur ne dépend plus du texte (il serait rogné par le cadre, comme avant) ; 16 rem : au-delà, le bouton passe à la ligne */
   #vue-btn { flex:none; display:inline-flex; align-items:center; gap:var(--gap-xs); padding:0 var(--sp-2); background:transparent; color:var(--on-acc); border:var(--hair) solid var(--on-acc); font-weight:700; }
   #vue-btn span { padding:var(--gap-xs) var(--sp-2); border-radius:var(--r-s); }

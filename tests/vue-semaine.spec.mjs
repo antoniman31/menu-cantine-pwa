@@ -24,9 +24,10 @@ test('vue semaine : bouton « J/S » sur la même ligne que le public, 48 px, ba
   await expect(page.locator('.day')).toBeVisible();
 });
 
-test('vue semaine : la ligne public + « J/S » tient à 384 px et à 200 %', async ({ page }) => {
+test('vue semaine : la ligne public + « J/S » tient à 384 px et à 200 %, même avec une police plus large', async ({ page }) => {
   await open(page);
-  await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+  // L'interligne élargi imite les polices plus larges de la CI (140 px de plus y débordaient alors que le test local passait).
+  await page.addStyleTag({ content: 'html { font-size: 200% !important; } * { letter-spacing: .06em !important; }' });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
