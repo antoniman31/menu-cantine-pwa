@@ -8,57 +8,94 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script>
+  // Thème appliqué avant l'affichage pour éviter un flash de la mauvaise couleur.
+  (function () {
+    var pref = 'system';
+    try { pref = localStorage.getItem('theme') || 'system'; } catch (e) { /* stockage indisponible : thème du système */ }
+    var dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
 <style>
-  :root { --acc:#D52B1E; --bg:#f6f4f1; --card:#fff; --txt:#212121; --mut:#6b6b6b; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#141414; --card:#1f1f1f; --txt:#eee; --mut:#9a9a9a; --acc-txt:#FF8A80; } }
+  /* Jetons : toutes les couleurs, tailles et espacements passent par ici. */
+  :root {
+    --acc:#D52B1E; --on-acc:#fff; --on-acc-soft:rgba(255,255,255,.2); --acc-txt:#D52B1E;
+    --bg:#f6f4f1; --card:#fff; --txt:#212121; --mut:#6b6b6b; --line:rgba(128,128,128,.25);
+    --field-bg:#fff; --field-txt:#212121; --scrim:rgba(0,0,0,.45); --shadow:0 1px 3px rgba(0,0,0,.08);
+    --lbl-bg:#E3F1E1; --lbl-txt:#1E5D1A; --alg-bg:#EFECE8; --alg-txt:#4a4a4a;
+    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
+    --r-s:4px; --r-m:8px; --r-l:12px; --r-xl:16px; --r-pill:999px;
+    --fs-xs:.7rem; --fs-s:.8rem; --fs-m:1rem; --fs-l:1.1rem; --fs-xl:1.15rem;
+    --tap:48px; --icon:24px; --focus:3px; --content-max:640px; --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px;
+    color-scheme:light;
+  }
+  :root[data-theme=dark] {
+    --bg:#141414; --card:#1f1f1f; --txt:#eee; --mut:#9a9a9a; --acc-txt:#FF8A80;
+    --lbl-bg:#1E3A1C; --lbl-txt:#B9E4B3; --alg-bg:#333; --alg-txt:#ddd;
+    color-scheme:dark;
+  }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--txt); }
-  header, .weeknav { background:var(--acc); color:#fff; padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(12px, env(safe-area-inset-right)); }
-  header { padding-top:calc(env(safe-area-inset-top) + 10px); padding-bottom:4px; }
-  .weeknav { position:sticky; top:0; z-index:1; padding-top:4px; padding-bottom:8px; }
-  h1 { margin:0 0 8px; font-size:1.15rem; }
-  .row { display:flex; gap:8px; align-items:center; }
-  select, button { font:inherit; border:0; border-radius:8px; padding:8px 10px; min-height:48px; }
-  button:focus-visible, select:focus-visible { outline:3px solid #fff; outline-offset:2px; }
-  select { flex:1; background:#fff; color:#212121; }
-  button { background:rgba(255,255,255,.2); color:#fff; min-width:48px; font-size:1.25rem; }
-  .retry { display:block; margin:0 auto; background:var(--acc); padding:8px 20px; font-size:1rem; }
-  .retry:focus-visible { outline-color:var(--acc-txt, var(--acc)); }
+  header, .weeknav { background:var(--acc); color:var(--on-acc); padding-left:max(var(--sp-3), env(safe-area-inset-left)); padding-right:max(var(--sp-3), env(safe-area-inset-right)); }
+  header { padding-top:calc(env(safe-area-inset-top) + var(--sp-2)); padding-bottom:var(--sp-1); }
+  .weeknav { position:sticky; top:0; z-index:1; padding-top:var(--sp-1); padding-bottom:var(--sp-2); }
+  h1 { flex:1; margin:0; font-size:var(--fs-xl); }
+  .row { display:flex; gap:var(--sp-2); align-items:center; }
+  header .row + .row { margin-top:var(--sp-1); }
+  select, button { font:inherit; border:0; border-radius:var(--r-m); padding:var(--sp-2) var(--sp-3); min-height:var(--tap); }
+  button:focus-visible, select:focus-visible { outline:var(--focus) solid var(--on-acc); outline-offset:2px; }
+  select { flex:1; background:var(--field-bg); color:var(--field-txt); }
+  button { background:var(--on-acc-soft); color:var(--on-acc); min-width:var(--tap); }
+  .icon-btn { display:inline-grid; place-items:center; padding:0; }
+  header .icon-btn { background:transparent; }
+  .ic { width:var(--icon); height:var(--icon); fill:currentColor; }
+  .retry { display:block; margin:0 auto; background:var(--acc); padding:var(--sp-2) var(--sp-5); }
+  .retry:focus-visible { outline-color:var(--acc-txt); }
   #week { flex:1; text-align:center; font-weight:600; }
-  main { padding:12px max(12px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); max-width:640px; margin:0 auto; }
-  .day { background:var(--card); border-radius:12px; padding:12px 14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
-  .day { scroll-margin-top:80px; }
-  .day.today { outline:2px solid var(--acc-txt, var(--acc)); }
-  .day h2 { margin:0 0 6px; font-size:1rem; }
+  main { padding:var(--sp-3) max(var(--sp-3), env(safe-area-inset-right)) calc(var(--sp-3) + env(safe-area-inset-bottom)) max(var(--sp-3), env(safe-area-inset-left)); max-width:var(--content-max); margin:0 auto; }
+  .day { background:var(--card); border-radius:var(--r-l); padding:var(--sp-3) var(--sp-4); margin-bottom:var(--sp-3); box-shadow:var(--shadow); scroll-margin-top:var(--sticky-gap); }
+  .day.today { outline:2px solid var(--acc-txt); }
+  .day h2 { margin:0 0 var(--sp-2); font-size:var(--fs-m); }
   .day h2::first-letter { text-transform:uppercase; }
-  .badge { font-size:.75rem; font-weight:700; background:var(--acc); color:#fff; border-radius:999px; padding:2px 8px; vertical-align:middle; }
-  .meal { font-size:.75rem; font-weight:700; color:var(--acc-txt, var(--acc)); text-transform:uppercase; margin:8px 0 2px; }
+  .badge { font-size:var(--fs-s); font-weight:700; background:var(--acc); color:var(--on-acc); border-radius:var(--r-pill); padding:2px var(--sp-2); vertical-align:middle; }
+  .meal { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; margin:var(--sp-2) 0 2px; }
   ul { margin:0; padding:0; list-style:none; }
-  li { padding:3px 0; display:flex; gap:8px; }
-  li .cat { color:var(--mut); font-size:.8rem; min-width:5.5em; padding-top:2px; }
-  .dish { all:unset; box-sizing:border-box; display:flex; gap:8px; width:100%; min-height:48px; padding:4px 0; cursor:pointer; border-radius:6px; }
-  .dish:focus-visible { outline:2px solid var(--acc-txt, var(--acc)); outline-offset:2px; }
-  .tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:3px; }
-  .t { font-size:.7rem; border-radius:4px; padding:1px 6px; }
-  .t.l { background:#E3F1E1; color:#1E5D1A; }
-  .t.a { background:#EFECE8; color:#4a4a4a; }
-  @media (prefers-color-scheme: dark) { .t.l { background:#1E3A1C; color:#B9E4B3; } .t.a { background:#333; color:#ddd; } }
-  dialog.sheet { margin:auto 0 0; width:100%; max-width:100%; max-height:80vh; border:0; border-radius:16px 16px 0 0; padding:16px 16px calc(16px + env(safe-area-inset-bottom)); background:var(--card); color:var(--txt); }
-  @media (min-width:640px) { dialog.sheet { margin:auto; max-width:560px; border-radius:16px; } }
-  dialog.sheet::backdrop { background:rgba(0,0,0,.45); }
-  .sheet-head { display:flex; align-items:flex-start; gap:8px; }
-  .sheet-head h3 { flex:1; margin:4px 0 2px; font-size:1.1rem; }
-  .sheet .close { background:transparent; color:var(--txt); font-size:1.5rem; line-height:1; }
-  .sheet .sub, .sheet .note { color:var(--mut); font-size:.85rem; margin:0 0 8px; }
+  li { padding:var(--sp-1) 0; display:flex; gap:var(--sp-2); }
+  li .cat { color:var(--mut); font-size:var(--fs-s); min-width:var(--cat-w); padding-top:2px; }
+  .dish { all:unset; box-sizing:border-box; display:flex; gap:var(--sp-2); width:100%; min-height:var(--tap); padding:var(--sp-1) 0; cursor:pointer; border-radius:var(--r-m); }
+  .dish:focus-visible { outline:2px solid var(--acc-txt); outline-offset:2px; }
+  .tags { display:flex; flex-wrap:wrap; gap:var(--sp-1); margin-top:var(--sp-1); }
+  .t { font-size:var(--fs-xs); border-radius:var(--r-s); padding:1px var(--sp-2); }
+  .t.l { background:var(--lbl-bg); color:var(--lbl-txt); }
+  .t.a { background:var(--alg-bg); color:var(--alg-txt); }
+  dialog.sheet { margin:auto 0 0; width:100%; max-width:100%; max-height:80vh; border:0; border-radius:var(--r-xl) var(--r-xl) 0 0; padding:var(--sp-4) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom)); background:var(--card); color:var(--txt); }
+  @media (min-width:640px) { dialog.sheet { margin:auto; max-width:var(--sheet-max); border-radius:var(--r-xl); } }
+  dialog.sheet::backdrop { background:var(--scrim); }
+  .sheet-head { display:flex; align-items:flex-start; gap:var(--sp-2); }
+  .sheet-head h3 { flex:1; margin:var(--sp-1) 0 2px; font-size:var(--fs-l); }
+  .sheet .icon-btn { background:transparent; color:var(--txt); }
+  .sheet button:focus-visible, .sheet input:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:2px; }
+  .sheet .sub, .sheet .note { color:var(--mut); font-size:var(--fs-s); margin:0 0 var(--sp-2); }
   .ing { list-style:none; margin:0; padding:0; }
-  .ing li { display:block; padding:8px 0; border-top:1px solid rgba(128,128,128,.25); }
+  .ing li { display:block; padding:var(--sp-2) 0; border-top:1px solid var(--line); }
+  fieldset { border:0; margin:0 0 var(--sp-4); padding:0; }
+  legend, .sheet h4 { font-weight:700; margin:var(--sp-2) 0; padding:0; font-size:var(--fs-m); }
+  .opt { display:flex; align-items:center; gap:var(--sp-3); min-height:var(--tap); border-top:1px solid var(--line); cursor:pointer; }
+  .opt input { width:var(--icon); height:var(--icon); margin:0; accent-color:var(--acc); }
+  #about p { margin:var(--sp-1) 0; }
+  .banner { margin:var(--sp-3) auto 0; max-width:var(--content-max); padding:var(--sp-2) var(--sp-3); border-radius:var(--r-m); background:var(--alg-bg); color:var(--alg-txt); font-size:var(--fs-s); }
   .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-  .msg { text-align:center; color:var(--mut); padding:24px 0; }
+  .msg { text-align:center; color:var(--mut); padding:var(--sp-5) 0; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Menu cantine Toulouse</h1>
+  <div class="row">
+    <h1>Menu cantine Toulouse</h1>
+    <button type="button" id="open-settings" class="icon-btn" aria-label="Réglages"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M433-80q-27 0-46.5-18T363-142l-9-66q-13-5-24.5-12T307-235l-62 26q-25 11-50 2t-39-32l-47-82q-14-23-8-49t27-43l53-40q-1-7-1-13.5v-27q0-6.5 1-13.5l-53-40q-21-17-27-43t8-49l47-82q14-23 39-32t50 2l62 26q11-8 23-15t24-12l9-66q4-26 23.5-44t46.5-18h94q27 0 46.5 18t23.5 44l9 66q13 5 24.5 12t22.5 15l62-26q25-11 50-2t39 32l47 82q14 23 8 49t-27 43l-53 40q1 7 1 13.5v27q0 6.5-2 13.5l53 40q21 17 27 43t-8 49l-48 82q-14 23-39 32t-50-2l-60-26q-11 8-23 15t-24 12l-9 66q-4 26-23.5 44T527-80h-94Zm7-80h79l14-106q31-8 57.5-23.5T639-327l99 41 39-68-86-65q5-14 7-29.5t2-31.5q0-16-2-31.5t-7-29.5l86-65-39-68-99 42q-22-23-48.5-38.5T533-694l-13-106h-79l-14 106q-31 8-57.5 23.5T321-633l-99-41-39 68 86 64q-5 15-7 30t-2 32q0 16 2 31t7 30l-86 65 39 68 99-42q22 23 48.5 38.5T427-266l13 106Zm42-180q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Zm-2-140Z"/></svg></button>
+  </div>
   <div class="row">
     <select id="pop" aria-label="Public">
       <option value=".Maternelle">Maternelle</option>
@@ -69,16 +106,31 @@
   </div>
 </header>
 <nav class="weeknav row" aria-label="Semaines">
-    <button type="button" id="prev" aria-label="Semaine précédente">&#8592;</button>
-    <div id="week"></div>
-    <button type="button" id="next" aria-label="Semaine suivante">&#8594;</button>
+  <button type="button" id="prev" class="icon-btn" aria-label="Semaine précédente"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="m313-440 196 196q12 12 11.5 28T508-188q-12 11-28 11.5T452-188L188-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l264-264q11-11 27.5-11t28.5 11q12 12 12 28.5T508-715L313-520h447q17 0 28.5 11.5T800-480q0 17-11.5 28.5T760-440H313Z"/></svg></button>
+  <div id="week"></div>
+  <button type="button" id="next" class="icon-btn" aria-label="Semaine suivante"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M647-440H200q-17 0-28.5-11.5T160-480q0-17 11.5-28.5T200-520h447L451-716q-12-12-11.5-28t12.5-28q12-11 28-11.5t28 11.5l264 264q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L508-188q-11 11-27.5 11T452-188q-12-12-12-28.5t12-28.5l195-195Z"/></svg></button>
 </nav>
 <p id="status" role="status" class="sr-only"></p>
+<p id="banner" class="banner" role="alert" hidden></p>
 <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
-  <div class="sheet-head"><h3 id="sheet-title">Détail du plat</h3><button type="button" class="close" id="sheet-close" aria-label="Fermer">&#215;</button></div>
+  <div class="sheet-head"><h3 id="sheet-title">Détail du plat</h3><button type="button" class="icon-btn" data-close aria-label="Fermer"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/></svg></button></div>
   <p class="sub" id="sheet-sub"></p>
   <ul class="ing" id="sheet-ing"></ul>
   <p class="note">Source : Toulouse Métropole open data. Allergènes et labels déduits des ingrédients de la recette.</p>
+</dialog>
+<dialog id="settings" class="sheet" aria-labelledby="settings-title">
+  <div class="sheet-head"><h3 id="settings-title">Réglages</h3><button type="button" class="icon-btn" data-close aria-label="Fermer"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/></svg></button></div>
+  <fieldset>
+    <legend>Thème</legend>
+    <label class="opt"><input type="radio" name="theme" value="system"> Système</label>
+    <label class="opt"><input type="radio" name="theme" value="light"> Clair</label>
+    <label class="opt"><input type="radio" name="theme" value="dark"> Sombre</label>
+  </fieldset>
+  <section id="about" aria-labelledby="about-title">
+    <h4 id="about-title">À propos</h4>
+    <p>Fait par AntoniMan31/Claude Code</p>
+    <p>Version <span id="version">__VERSION__</span></p>
+  </section>
 </dialog>
 <main id="out"><p class="msg">Chargement…</p></main>
 <script>
@@ -93,28 +145,44 @@ const CAT = { '01':'Entrée','02':'Plat','03':'Légumes','04':'Laitage','05':'De
 const $ = id => document.getElementById(id);
 let offset = 0;
 
+// Stockage : une écriture peut échouer (navigation privée, quota) ; on le dit à l'écran.
+const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+function save(k, v) {
+  try { localStorage.setItem(k, v); }
+  catch (e) {
+    const b = $('banner');
+    b.textContent = 'Choix non mémorisé : le stockage du navigateur est indisponible ou plein. Il sera perdu à la fermeture de l’appli.';
+    b.hidden = false;
+  }
+}
+
 const pop = $('pop');
-pop.value = localStorage.getItem('pop') || '.Maternelle';
-pop.onchange = () => { localStorage.setItem('pop', pop.value); load(); };
+pop.value = read('pop') || '.Maternelle';
+if (!pop.value) pop.value = '.Maternelle';   // valeur stockée inconnue : on revient au défaut
+pop.onchange = () => { save('pop', pop.value); load(); };
 $('prev').onclick = () => { offset--; load(); };
 $('next').onclick = () => { offset++; load(); };
 
-const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+// Dates : « aujourd'hui » est calculé en heure de Paris, quel que soit le fuseau de l'appareil.
+// Les jours sont ensuite manipulés à midi UTC, ce qui rend les calculs insensibles aux changements d'heure.
+const parisToday = () => new Intl.DateTimeFormat('en-CA', { timeZone:'Europe/Paris', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date());
+const day = s => new Date(s + 'T12:00:00Z');
+const iso = d => d.toISOString().slice(0, 10);
+const addDays = (d, n) => { const r = new Date(d); r.setUTCDate(r.getUTCDate() + n); return r; };
+const fmtDay = (d, opt) => d.toLocaleDateString('fr-FR', { ...opt, timeZone:'UTC' });
 function monday(off) {
-  const d = new Date(); d.setHours(0,0,0,0);
-  if (d.getDay() === 6) d.setDate(d.getDate()+2);        // samedi -> semaine suivante
-  else if (d.getDay() === 0) d.setDate(d.getDate()+1);   // dimanche -> semaine suivante
-  d.setDate(d.getDate() - ((d.getDay()+6)%7) + off*7);
-  return d;
+  let d = day(parisToday());
+  if (d.getUTCDay() === 6) d = addDays(d, 2);        // samedi -> semaine suivante
+  else if (d.getUTCDay() === 0) d = addDays(d, 1);   // dimanche -> semaine suivante
+  return addDays(d, -((d.getUTCDay() + 6) % 7) + off * 7);
 }
 const tidy = s => String(s ?? '').replace(/\s+/g,' ').trim().toLowerCase().replace(/^./, c => c.toUpperCase());
 
 async function load() {
   const id = ++loadId;
-  const start = monday(offset), end = new Date(start); end.setDate(end.getDate()+7);
+  const start = monday(offset), end = addDays(start, 7);
   const fmt = { day:'numeric', month:'short' };
-  const last = new Date(end); last.setDate(last.getDate()-3);
-  const label = start.toLocaleDateString('fr-FR', fmt) + ' – ' + last.toLocaleDateString('fr-FR', fmt);
+  const label = fmtDay(start, fmt) + ' – ' + fmtDay(addDays(start, 4), fmt);
   $('week').textContent = label;
   const status = t => { $('status').textContent = t; };
   status('Chargement de la semaine du ' + label);
@@ -130,27 +198,27 @@ async function load() {
     if (!r.ok) throw new Error(r.status);
     rows = (await r.json()).results;
   } catch (e) {
-    out.innerHTML = '<p class="msg">Impossible de charger le menu (hors ligne ?).</p>';
+    out.innerHTML = '<p class="msg">Impossible de charger le menu : pas de connexion ou serveur de la mairie indisponible. Vérifie ta connexion puis touche « Réessayer ».</p>';
     const retry = document.createElement('button'); retry.className = 'retry'; retry.textContent = 'Réessayer'; retry.onclick = load;
     out.append(retry);
     status('Impossible de charger le menu.');
     return;
   }
   if (id !== loadId) return;
-  if (!rows.length) { out.innerHTML = '<p class="msg">Pas de menu publié pour cette semaine.</p>'; status('Pas de menu publié pour la semaine du ' + label); return; }
+  if (!rows.length) { out.innerHTML = '<p class="msg">Aucun menu publié pour cette semaine : la mairie ne publie que quelques semaines à l’avance.</p>'; status('Pas de menu publié pour la semaine du ' + label); return; }
 
   const days = {};
   for (const x of rows) {
     const d = x.datemenu.slice(0,10), m = x.libelle_repas.includes('GOUTER') ? 'Goûter' : 'Midi';
     ((days[d] ??= {})[m] ??= []).push(x);
   }
-  const today = iso(new Date());
+  const today = parisToday();
   out.innerHTML = '';
   for (const d of Object.keys(days).sort()) {
     const sec = document.createElement('section');
     sec.className = 'day' + (d === today ? ' today' : '');
     const h = document.createElement('h2');
-    h.textContent = new Date(d + 'T12:00').toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+    h.textContent = fmtDay(day(d), { weekday:'long', day:'numeric', month:'long' });
     if (d === today) { const b = document.createElement('span'); b.className = 'badge'; b.textContent = "Aujourd'hui"; h.append(' ', b); }
     sec.append(h);
     for (const m of ['Midi','Goûter']) {
@@ -224,8 +292,7 @@ const tag = (txt, k) => { const s = document.createElement('span'); s.className 
 const sheet = $('sheet');
 function openSheet(x, d, cat) {
   $('sheet-title').textContent = tidy(x.libelle_plat);
-  const day = new Date(d + 'T12:00').toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
-  $('sheet-sub').textContent = (cat ? cat + ' · ' : '') + day;
+  $('sheet-sub').textContent = (cat ? cat + ' · ' : '') + fmtDay(day(d), { weekday:'long', day:'numeric', month:'long' });
   const ul = $('sheet-ing'); ul.innerHTML = '';
   const c = comp[x.code_plat];
   if (!c || !c.ing.length) {
@@ -238,16 +305,41 @@ function openSheet(x, d, cat) {
     i.a.forEach(v => tg.append(tag(v, 'a')));
     li.append(n, tg); ul.append(li);
   }
-  sheet.showModal();
-  history.pushState({ sheet: 1 }, '');
+  openModal(sheet);
 }
-$('sheet-close').onclick = () => sheet.close();
-sheet.addEventListener('click', e => {                                              // toucher hors du volet
-  const r = sheet.getBoundingClientRect();
-  if (e.target === sheet && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right)) sheet.close();
-});
-sheet.addEventListener('close', () => { if (history.state?.sheet) history.back(); });
-addEventListener('popstate', () => { if (sheet.open) sheet.close(); });            // geste retour Android
+
+// Volets modaux (détail, réglages) : une entrée d'historique par volet pour que le geste retour d'Android le ferme.
+function openModal(dlg) {
+  dlg.showModal();
+  history.pushState({ modal: dlg.id }, '');
+}
+for (const dlg of document.querySelectorAll('dialog')) {
+  dlg.querySelector('[data-close]').onclick = () => dlg.close();
+  dlg.addEventListener('click', e => {                                              // toucher hors du volet
+    const r = dlg.getBoundingClientRect();
+    if (e.target === dlg && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right)) dlg.close();
+  });
+  dlg.addEventListener('close', () => { if (history.state?.modal === dlg.id) history.back(); });
+}
+addEventListener('popstate', () => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
+
+// Thème : système, clair ou sombre ; le choix de l'appli l'emporte sur celui du système.
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+let pref = read('theme') || 'system';   // gardé en mémoire : le choix s'applique même si le stockage échoue
+function applyTheme() {
+  const dark = pref === 'dark' || (pref === 'system' && darkQuery.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  for (const r of document.querySelectorAll('input[name=theme]')) r.checked = r.value === pref;
+}
+darkQuery.addEventListener('change', applyTheme);
+for (const r of document.querySelectorAll('input[name=theme]')) r.onchange = () => { pref = r.value; save('theme', pref); applyTheme(); };
+applyTheme();
+
+// Version : remplacée au déploiement par la CI (commit court et date du build, heure de Paris).
+const version = $('version');
+if (version.textContent.startsWith('__')) version.textContent = 'de développement (non déployée par la CI)';
+$('open-settings').onclick = () => openModal($('settings'));
+
 load();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>

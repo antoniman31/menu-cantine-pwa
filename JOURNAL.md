@@ -25,3 +25,7 @@ Antoni revient sur la demande de départ (« ne pas respecter les règles commun
 ### Tests et CI — 04/12/2026
 
 Lint `html-validate` (règles recommandées, sans exception) + `node --check` sur `sw.js` et le script embarqué ; 4 erreurs HTML corrigées (`type="button"`, titre du volet vide). Tests `@playwright/test` 1.65.2 avec fausse API et heure figée : affichage, pastilles, volet, semaines et public, erreur réseau, zones tactiles 48 px, contraste 4,5:1 (3:1 pour un glyphe d'icône) en clair et sombre, texte à 200 %. Vus échouer sur le code d'avant l'audit (cibles de 36-38 px, contraste sombre 3,29:1). CI : jobs `rapide` et `lourd` (sauté si seuls des `.md` changent).
+
+### Conformité « Design » — 04/12/2026
+
+Jetons CSS pour couleurs, tailles et espacements ; thème Système/Clair/Sombre choisi dans Réglages (appliqué avant l'affichage, mémorisé) ; Réglages › À propos « Fait par AntoniMan31/Claude Code » + version injectée au déploiement ; icônes Material Symbols arrondies en SVG embarqué (flèches, fermer, réglages) ; dates en heure de Paris quel que soit le fuseau de l'appareil, jours calculés à midi UTC ; messages d'erreur qui disent quoi faire ; échec du stockage signalé à l'écran ; animations coupées si le système le demande ; déploiement Pages par la CI après tests verts. 9 tests ajoutés, vus échouer sur le code d'avant. Cache `v5`.

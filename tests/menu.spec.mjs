@@ -28,7 +28,7 @@ test('volet de détail par ingrédient : ouverture, fermeture bouton, retour et 
   await expect(sheet).toBeVisible();
   await expect(sheet.locator('#sheet-ing li')).toHaveCount(3);
   await expect(sheet.locator('#sheet-ing li').first()).toContainText('Lentilles vertes');
-  await page.locator('#sheet-close').click();
+  await page.locator('#sheet [data-close]').click();
   await expect(sheet).toBeHidden();
   await expect.poll(() => page.evaluate(() => history.state)).toBeNull();   // history.back() est asynchrone
   await dahl.click(); await page.goBack();
