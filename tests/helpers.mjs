@@ -63,6 +63,9 @@ export function contrastFailures(page, min = 4.5) {
     for (const el of document.querySelectorAll('body *')) {
       const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
       if (!own || !el.checkVisibility() || el.closest('.sr-only')) continue;
+      // Un contrôle désactivé est exempté du contraste (WCAG 1.4.3, composants inactifs) ; le test des jours grisés
+      // (vues.spec.mjs) impose quand même 3:1 pour qu'ils restent lisibles.
+      if (el.closest(':disabled')) continue;
       const cs = getComputedStyle(el), fg = over(parse(cs.color), bgOf(el));
       const r = ratio(fg, bgOf(el));
       // Un glyphe seul dans un bouton étiqueté est une icône : seuil WCAG 1.4.11 de 3:1.

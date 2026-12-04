@@ -5,3 +5,4 @@
 - **À vérifier sur le S26** (en-tête et fiche) : « Menu Cantine / Toulouse » lisible, deux boutons du public faciles à toucher, fiche qui descend jusqu'en bas de l'écran sans vide choquant, blocs bien espacés, goûter harmonisé, chevron des allergènes dans Réglages (replié, compteur, état gardé), mention « Allergènes indicatifs » en pied de fiche.
 - **À vérifier sur le S26** : bouton thème (icône qui change aux 3 états, 48 px, bien à gauche de Réglages) ; public en blanc sur le choix, sur sa ligne.
 - **À vérifier sur le S26** : l'icône de l'appli à gauche du titre (taille, lisibilité des couverts).
+- **À vérifier sur le S26** : jours sans menu grisés (lisibles mais clairement inactifs), glisser qui saute les jours sans menu.

@@ -31,7 +31,7 @@
     --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
     --r-s:4px; --r-m:8px; --r-l:12px; --r-xl:16px;
     --fs-xs:.7rem; --fs-s:.8rem; --fs-m:1rem; --fs-l:1.1rem; --fs-xl:1.15rem; --fs-xxl:1.4rem;
-    --tap:48px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px; --dot:6px; --bar:4px; --grab-w:32px;
+    --tap:48px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px; --bar:4px; --grab-w:32px;
     color-scheme:light;
   }
   :root[data-theme=dark] {
@@ -72,12 +72,12 @@
   .seg.pub .opt:has(:checked) { background:var(--on-acc); color:var(--acc); }
   .seg.pub input:focus-visible { outline-color:var(--on-acc); }
   .seg.pub .opt:has(:checked) input:focus-visible { outline-color:var(--acc); }
-  /* Bande de jours : un jour avec menu est en gras avec un point ; sans menu, police normale et pas de point (sans opacité, pour garder le contraste). */
+  /* Bande de jours : un jour avec menu est en gras ; sans menu, police normale, grisé et désactivé (sans opacité, pour garder le contraste). */
   .days { display:grid; grid-template-columns:repeat(5, 1fr); gap:var(--sp-1); margin-top:var(--sp-1); }
   .days [role=tab] { display:flex; flex-direction:column; align-items:center; gap:var(--gap-xs); background:transparent; padding:var(--sp-1) 0; min-width:0; font-weight:400; line-height:1.2; border-radius:var(--r-l); }
   .days [role=tab].has { font-weight:700; }
   .days .wd { font-size:var(--fs-s); }
-  .days .dot { width:var(--dot); height:var(--dot); border-radius:var(--r-s); background:currentColor; }
+  .days [role=tab]:disabled { color:color-mix(in srgb, var(--on-acc) 72%, var(--acc)); cursor:default; }   /* grisé, mais assez clair pour rester lisible */
   .days [role=tab][aria-selected=true] { background:var(--on-acc); color:var(--acc); }
   .days [role=tab]:focus-visible { outline-offset:var(--gap-xs); }
   [hidden] { display:none !important; }
@@ -484,6 +484,8 @@ async function goWeek(off, pick, focus) {
   const today = parisToday();
   if (pick === 'auto' || (pick === 'keep' && !week.includes(sel)))
     sel = week.includes(today) ? today : week.find(d => days[d]) || week[0];
+  else if (pick === 'premier') sel = week.find(d => days[d]) || week[0];
+  else if (pick === 'dernier') sel = [...week].reverse().find(d => days[d]) || week[4];
   drawStrip(focus);
   render();
 }
@@ -497,12 +499,13 @@ function drawStrip(focus) {
     const on = d === sel, has = !!cur[d];
     b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
     b.className = has ? 'has' : '';
-    // Le nom accessible dit la date complète et s'il y a un menu, ce que le point ne dit qu'à l'œil.
+    // Jour sans menu : grisé et non cliquable (sauf s'il est déjà affiché, ou tant que la semaine n'est pas chargée).
+    b.disabled = !!Object.keys(cur).length && !has && !on;
+    // Le nom accessible dit la date complète et s'il y a un menu, ce que le gras et le gris ne disent qu'à l'œil.
     b.setAttribute('aria-label', longDay(d) + (Object.keys(cur).length ? (has ? ', menu publié' : ', pas de menu') : ''));
     const wd = document.createElement('span'); wd.className = 'wd'; wd.textContent = fmtDay(day(d), { weekday:'short' });
     const dn = document.createElement('span'); dn.textContent = day(d).getUTCDate();
     b.append(wd, dn);
-    if (has) { const dot = document.createElement('span'); dot.className = 'dot'; b.append(dot); }
     b.onclick = () => select(i);
     b.onkeydown = e => {
       const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
@@ -518,9 +521,11 @@ function select(i, focus) { sel = week[i]; drawStrip(focus); render(); }
 
 // Jour suivant ou précédent ; après vendredi (ou avant lundi), on passe à la semaine voisine.
 function step(dir, focus) {
-  const i = week.indexOf(sel) + dir;
+  let i = week.indexOf(sel) + dir;
+  const chargee = !!Object.keys(cur).length;
+  while (chargee && i >= 0 && i < week.length && !cur[week[i]]) i += dir;   // on saute les jours sans menu
   if (i >= 0 && i < week.length) select(i, focus);
-  else goWeek(offset + dir, dir > 0 ? 0 : 4, focus);
+  else goWeek(offset + dir, dir > 0 ? 'premier' : 'dernier', focus);
 }
 
 function render() {

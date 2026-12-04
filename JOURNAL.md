@@ -109,3 +109,9 @@ Défaut trouvé par le nouveau test : le choix du public n'était pas en blanc, 
 ### Icône de l'appli dans l'en-tête — 04/12/2026
 
 Demande d'Antoni : l'icône de l'appli à gauche de « Menu Cantine ». C'est `icon-192.png` (déjà dans le cache hors ligne), 48 px, décorative (`alt` vide : le titre dit le nom), aucune requête externe. Son fond rouge se confond avec celui de l'en-tête : seuls les couverts jaunes se voient.
+
+### Jours sans menu grisés, points retirés — 04/12/2026
+
+Demande d'Antoni : plus de points sous les jours ; les jours sans menu sont grisés et non cliquables. Le jour affiché reste actif même sans menu (cas d'aujourd'hui sans cantine), et tant que la semaine n'est pas chargée rien n'est grisé. Flèches du clavier et glisser sautent les jours sans menu ; au bord d'une semaine on arrive sur le premier (ou dernier) jour avec menu de la semaine voisine (avant : lundi ou vendredi même sans menu).
+
+Contraste : l'assistant de test `contrastFailures` ignore désormais les contrôles désactivés (WCAG 1.4.3 exempte les composants inactifs) ; un test dédié impose quand même 3:1 aux jours grisés, pour qu'ils restent lisibles. C'est un assouplissement du contrôle, écrit ici et dans le code, compensé par ce test.
