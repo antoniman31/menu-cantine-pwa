@@ -17,3 +17,4 @@
 - **À vérifier sur le S26** : recherche : la loupe entre thème et Réglages, le volet s'ouvre en bas avec le clavier, un plat connu est trouvé sans accent, un appui ouvre le bon jour.
 - **À vérifier sur le S26** : public et « J/S » sur une ligne (taille des boutons au pouce) ; en vue semaine, glisser change de semaine comme de jour.
 - **À vérifier sur le S26** : Réglages › Données : « Illimité » dans la liste, note du plafond lisible ; après quelques jours d'usage, « Gardé : N sem. » dépasse 4 semaines (le plafond de 12 réponses est levé).
+- **À vérifier sur le S26** : vue « Semaine » nouvelle carte : rail jaune lisible, plats et pastilles complets, ⚠ et « Allergènes du midi » visibles, texte agrandi sans débordement, appui sur la carte ouvre le jour.

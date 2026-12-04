@@ -44,7 +44,7 @@ test('vue semaine : une carte par jour avec entrée, plat, dessert, goûter et p
   const jeudi = cartes.nth(3);
   await expect(jeudi).toHaveClass(/today/);
   await expect(jeudi).toContainText("Aujourd'hui");
-  await expect(jeudi.locator('.wk-t')).toHaveText(['Entrée', 'Plat', 'Dessert', 'Goûter']);
+  await expect(jeudi.locator('.svc-title')).toHaveText(['Entrée', 'Plat · midi', 'Dessert', 'Goûter']);
   await expect(jeudi.locator('.wk-ou')).toHaveText('ou');
   await expect(jeudi).toContainText('Tarte au fromage');
   await expect(jeudi.locator('.t.a')).toContainText(['Œuf', 'Lait', 'Gluten']);   // pastilles une fois la composition chargée
@@ -115,4 +115,21 @@ test('vue semaine : glisser vers la gauche donne la semaine suivante, vers la dr
   await expect(bascule(page)).toHaveAttribute('aria-pressed', 'true');   // on reste en vue semaine
   await glisser(100, 300);
   await expect(page.locator('#week')).toHaveText('30 nov. – 4 déc.');
+});
+
+test('vue semaine : la carte reprend la fiche jour (rail jaune, plat en vedette, légumes, pain, allergènes du midi, ⚠ surveillés)', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('surveilles', '["gluten"]'));
+  await open(page);
+  await versSemaine(page);
+  const jeudi = page.locator('.wk-day').nth(3);
+  await expect(jeudi.locator('.wk-rail')).toHaveText(/jeu\.\s*3/i);
+  const fond = await jeudi.locator('.wk-rail').evaluate(e => getComputedStyle(e).backgroundColor);
+  expect(fond).toBe('rgb(255, 209, 0)');                                  // jaune de l'appli (--jaune-app)
+  await expect(jeudi.locator('.wk-svc.feature .svc-title')).toHaveText('Plat · midi');
+  await expect(jeudi.locator('.wk-svc.feature .main').first()).toContainText('Roti de veau');
+  await expect(jeudi.locator('.wk-svc.feature .side').first()).toContainText('+ ');
+  await expect(jeudi.locator('.wk-svc .wl', { hasText: 'Baguette' })).toBeVisible();   // pain dans le bloc plat
+  await expect(jeudi.locator('.watch-alert')).toHaveText('Gluten dans 3 plats du jour');
+  await expect(jeudi.locator('.alg-sum')).toHaveText('Allergènes du midi : Œuf, Lait, Gluten');
+  await expect(jeudi.locator('.sr-only')).toHaveText(/jeudi 3 décembre/i);   // nom complet pour lecteur d'écran
 });

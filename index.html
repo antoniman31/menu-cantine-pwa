@@ -31,7 +31,7 @@
     --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
     --r-s:4px; --r-m:8px; --r-l:12px; --r-xl:16px;
     --fs-xs:.7rem; --fs-s:.8rem; --fs-m:1rem; --fs-l:1.1rem; --fs-xl:1.15rem; --fs-xxl:1.4rem;
-    --tap:48px; --jour-h:40px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px; --bar:4px; --grab-w:32px;
+    --tap:48px; --rail:3.5rem; --on-jaune:#212121; --jour-h:40px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px; --bar:4px; --grab-w:32px;
     color-scheme:light;
   }
   :root[data-theme=dark] {
@@ -111,17 +111,26 @@
   .hit-d { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); padding-top:var(--gap-xs); }
   .hit-n { display:block; overflow-wrap:anywhere; }
   .days[hidden] { display:none; }
-  /* Vue semaine : une carte-bouton par jour (toute la carte ouvre le jour) ; jour sans menu : bouton désactivé, grisé. */
-  .wk-day { all:unset; box-sizing:border-box; display:block; width:100%; background:var(--card); color:var(--txt); border-radius:var(--r-l); padding:var(--sp-2) var(--sp-3); margin-bottom:var(--sp-2); box-shadow:var(--shadow); cursor:pointer; }
+  /* Vue semaine : une carte-bouton par jour (toute la carte ouvre le jour), même contenu et même style que la fiche jour en plus petit :
+     rail de date jaune à gauche, blocs par service, allergènes en pied. Jour sans menu : bouton désactivé, grisé. */
+  .wk-day { all:unset; box-sizing:border-box; display:grid; grid-template-columns:var(--rail) minmax(0, 1fr); column-gap:var(--sp-2); width:100%; background:var(--card); color:var(--txt); border-radius:var(--r-l); padding:var(--sp-3); margin-bottom:var(--sp-2); box-shadow:var(--shadow); cursor:pointer; }
   .wk-day:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); }
   .wk-day.today { outline:var(--ring) solid var(--acc-txt); }
   .wk-day:disabled { cursor:default; opacity:.6; }
-  .wk-h { display:block; font-weight:700; margin-bottom:var(--sp-1); }
-  .wk-h::first-letter { text-transform:uppercase; }
-  .wk-l { display:grid; grid-template-columns:minmax(0, 4.5rem) minmax(0, 1fr); column-gap:var(--sp-2); padding:var(--gap-xs) 0; border-top:var(--hair) solid var(--line); }
-  .wk-t { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; padding-top:var(--gap-xs); }
-  .wk-p { display:block; overflow-wrap:anywhere; }
+  .wk-rail { align-self:start; text-align:center; background:var(--jaune-app); color:var(--on-jaune); border-radius:var(--r-m); padding:var(--sp-2) 0; font-weight:700; }
+  .wk-rd { display:block; font-size:var(--fs-s); }
+  .wk-rd::first-letter { text-transform:uppercase; }
+  .wk-rn { display:block; font-size:var(--fs-xxl); line-height:1.1; }
+  .wk-c { display:block; min-width:0; }
+  .wk-top { display:inline-block; margin:0 0 var(--sp-2); }
+  .wk-svc { display:block; margin:0 0 var(--sp-2); padding:var(--sp-2) var(--sp-3); }
+  .wk-svc .svc-title { display:block; }
+  .wk-svc.feature { padding:var(--sp-2) var(--sp-3); }
+  .wk-p { display:block; padding:var(--gap-xs) 0; overflow-wrap:anywhere; }
+  .wk-p.main { font-weight:700; }
+  .wk-p.side { color:var(--mut); }
   .wk-ou { display:block; font-size:var(--fs-s); font-weight:700; color:var(--mut); text-transform:uppercase; }
+  .wk-day .alg-sum:not([hidden]) { display:block; margin:0; }
   .day.today { outline:var(--ring) solid var(--acc-txt); }
   .day h2 { margin:0 0 var(--sp-2); font-size:var(--fs-m); }
   .day h2::first-letter { text-transform:uppercase; }
@@ -663,28 +672,42 @@ function semaineVue(out, today) {
   const cartes = week.map(d => {
     const meals = cur[d];
     const b = document.createElement('button'); b.type = 'button'; b.className = 'wk-day' + (d === today ? ' today' : '');
-    const h = document.createElement('span'); h.className = 'wk-h'; h.textContent = longDay(d);
+    // Rail de date (décoratif : le nom complet du jour est lu par le lecteur d'écran dans le contenu).
+    const rail = document.createElement('span'); rail.className = 'wk-rail'; rail.setAttribute('aria-hidden', 'true');
+    const rd = document.createElement('span'); rd.className = 'wk-rd'; rd.textContent = fmtDay(day(d), { weekday:'short' });
+    const rn = document.createElement('span'); rn.className = 'wk-rn'; rn.textContent = day(d).getUTCDate();
+    rail.append(rd, rn);
+    const c = document.createElement('span'); c.className = 'wk-c';
+    const nom = document.createElement('span'); nom.className = 'sr-only'; nom.textContent = longDay(d) + '. ';
+    c.append(nom);
     const badge = d === today ? "Aujourd'hui" : d === demain ? 'Demain' : '';
-    if (badge) { const s = document.createElement('span'); s.className = 'badge'; s.textContent = badge; h.append(' ', s); }
-    b.append(h);
+    if (badge) { const s = document.createElement('span'); s.className = 'badge wk-top'; s.textContent = badge; c.append(s); }
+    b.append(rail, c);
     if (!meals) {
       b.disabled = true;
-      const t = document.createElement('span'); t.className = 'wk-p'; t.textContent = 'Pas de menu ce jour-là'; b.append(t);
+      const t = document.createElement('span'); t.className = 'wk-p'; t.textContent = 'Pas de menu ce jour-là'; c.append(t);
       return b;
     }
     const midi = meals.Midi || [];
     const de = (...cats) => midi.filter(x => cats.includes(catOf(x)));
-    const plat = x => { const e = document.createElement('span'); e.className = 'wk-p wl'; e.dataset.code = x.code_plat;
-      const n = document.createElement('span'); n.className = 'name'; n.textContent = tidy(x.libelle_plat);
+    const plat = (x, kind = '', prefix = '') => { const e = document.createElement('span'); e.className = 'wk-p wl ' + kind; e.dataset.code = x.code_plat;
+      const n = document.createElement('span'); n.className = 'name'; n.textContent = prefix + tidy(x.libelle_plat);
       const tg = document.createElement('span'); tg.className = 'tags'; if (isVeg(x)) tg.append(vegTag());
       e.append(n, tg); return e; };
-    const ligne = (titre, nodes) => { if (!nodes.length) return; const l = document.createElement('span'); l.className = 'wk-l';
-      const t = document.createElement('span'); t.className = 'wk-t'; t.textContent = titre;
-      const v = document.createElement('span'); v.append(...nodes); l.append(t, v); b.append(l); };
-    ligne('Entrée', de('01').map(plat));
-    ligne('Plat', de('02').flatMap((x, i) => i ? [Object.assign(document.createElement('span'), { className: 'wk-ou', textContent: 'ou' }), plat(x)] : [plat(x)]));
-    ligne('Dessert', [...de('05'), ...de('04')].map(plat));
-    if (meals['Goûter'] && opts.gouter) ligne('Goûter', meals['Goûter'].map(plat));
+    const ou = () => Object.assign(document.createElement('span'), { className: 'wk-ou', textContent: 'ou' });
+    const bloc = (cls, titre, nodes) => { if (!nodes.length) return;
+      const s = document.createElement('span'); s.className = 'svc wk-svc ' + cls;
+      const t = document.createElement('span'); t.className = 'svc-title'; t.textContent = titre;
+      s.append(t, ...nodes); c.append(s); };
+    // Même découpage que la fiche jour : entrée, plat (+ légumes, pain), dessert (+ laitage), le reste inconnu, goûter.
+    const mains = de('02'), sides = mains.length ? de('03') : [], pains = de('06');
+    const autres = midi.filter(x => !mains.includes(x) && !sides.includes(x) && !['01', '04', '05', '06'].includes(catOf(x)));
+    bloc('midi', 'Entrée', de('01').map(x => plat(x)));
+    bloc('midi feature', 'Plat · midi', [...mains.flatMap((x, i) => [...(i ? [ou()] : []), plat(x, 'main'), ...sides.map(v => plat(v, 'side', '+ '))]), ...pains.map(x => plat(x))]);
+    bloc('midi', 'Dessert', [...de('05'), ...de('04')].map(x => plat(x)));
+    bloc('midi', mains.length ? 'Autres' : 'Midi', autres.map(x => plat(x)));
+    if (meals['Goûter'] && opts.gouter) bloc('gouter', 'Goûter', meals['Goûter'].map(x => plat(x)));
+    if (midi.length) { const p = document.createElement('span'); p.className = 'alg-sum'; p.hidden = true; c.append(p); }
     b.onclick = () => { save('vue', 'jour'); setVue('jour'); sel = d; drawStrip(true); majRetour(); render(); };
     return b;
   });
@@ -749,21 +772,22 @@ function decorate(root) {
   }
   // Bandeau des allergènes surveillés : seulement si un plat du jour en contient, d'après la composition connue.
   const w = watchedLabels();
-  for (const card of root.querySelectorAll('.day')) {
+  for (const card of root.querySelectorAll('.day, .wk-day')) {
     card.querySelector('.watch-alert')?.remove();
     if (!w.size) continue;
-    const codes = [...new Set([...card.querySelectorAll('.dish')].map(b => b.dataset.code))];   // un plat répété sous deux plats ne compte qu'une fois
+    const codes = [...new Set([...card.querySelectorAll('.dish, .wl')].map(b => b.dataset.code))];   // un plat répété sous deux plats ne compte qu'une fois
     const hits = codes.map(k => comp[k]).filter(c => c && [...c.a].some(v => w.has(v)));
     if (!hits.length) continue;
     const noms = Object.values(ALL).filter(v => w.has(v) && hits.some(c => c.a.has(v)));
     const p = document.createElement('p'); p.className = 'watch-alert';
     p.append(icon(WARN), new Intl.ListFormat('fr', { type:'conjunction' }).format(noms) + ' dans ' + hits.length + (hits.length > 1 ? ' plats' : ' plat') + ' du jour');
-    card.querySelector('h2').after(p);
+    const haut = card.querySelector('h2, .wk-top');   // fiche jour : sous le titre ; vue semaine : sous l'étiquette, sinon en tête de la carte
+    if (haut) haut.after(p); else card.querySelector('.wk-c').prepend(p);
   }
   // Allergènes du midi : seulement quand la composition d'au moins un plat est connue, sinon on ne dit rien
   // (une ligne vide laisserait croire « aucun allergène »).
   for (const p of root.querySelectorAll('.alg-sum')) {
-    const cs = [...p.closest('.day').querySelectorAll('.midi .dish')].map(b => comp[b.dataset.code]).filter(Boolean);
+    const cs = [...p.closest('.day, .wk-day').querySelectorAll('.midi .dish, .midi .wl')].map(b => comp[b.dataset.code]).filter(Boolean);
     if (!cs.length) continue;
     const a = Object.values(ALL).filter(v => cs.some(c => c.a.has(v)));
     p.textContent = 'Allergènes du midi : ' + (a.length ? a.join(', ') : 'aucun signalé par la source');
