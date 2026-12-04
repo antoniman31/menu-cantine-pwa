@@ -65,10 +65,10 @@ test('valeur stockée invalide : ignorée sans planter', async ({ page }) => {
   await expect(dlg.locator('#watch label:has(:checked) .ck-nom')).toHaveText(['Gluten', 'Lait']);
 });
 
-test('afficher le goûter : interrupteur mémorisé', async ({ page }) => {
+test('afficher le goûter : case à cocher mémorisée', async ({ page }) => {
   await open(page);
   const dlg = await reglages(page);
-  const sw = dlg.getByRole('switch', { name: 'Afficher le goûter' });
+  const sw = dlg.getByRole('checkbox', { name: 'Afficher le goûter' });
   await expect(sw).toBeChecked();
   await sw.uncheck();
   await fermer(page);
@@ -82,7 +82,7 @@ test('pastilles bio et labels : masquées, allergènes et Végétarien gardés',
   await open(page);
   await expect(page.locator('.t.l').first()).toBeVisible();
   const dlg = await reglages(page);
-  await dlg.getByRole('switch', { name: 'Pastilles bio et labels' }).uncheck();
+  await dlg.getByRole('checkbox', { name: 'Pastilles bio et labels' }).uncheck();
   await fermer(page);
   await expect(page.locator('main .t.l')).toHaveCount(0);
   await expect(page.locator('main .t.v')).toHaveCount(1);
@@ -169,4 +169,25 @@ test('depuis le détail d’un plat : surveiller un allergène, puis Annuler', a
   await expect(page.locator('.watch-alert')).toHaveText('Gluten dans 3 plats du jour');
   const dlg = await reglages(page);
   await expect(dlg.getByRole('checkbox', { name: /^Gluten/ })).toBeChecked();
+});
+
+test('formes : plus aucune pilule dans Réglages, thème compris ; goûter et labels en cases à cocher', async ({ page }) => {
+  await open(page);
+  const dlg = await reglages(page);
+  await dlg.getByRole('checkbox', { name: /^Gluten/ }).check();   // fait apparaître le compteur
+  await expect(dlg.locator('#watch-count')).toBeVisible();
+  const pilules = await dlg.evaluate(d => [...d.querySelectorAll('*')].filter(e => {
+    const r = parseFloat(getComputedStyle(e).borderTopLeftRadius);
+    return r >= 100;                                    // un rayon de pilule, quel que soit l'élément
+  }).map(e => e.tagName + '.' + e.className + '#' + e.id));
+  expect(pilules).toEqual([]);
+  // Goûter et labels sont des cases à cocher natives, comme les allergènes (plus d'interrupteurs).
+  await expect(dlg.locator('input[role=switch]')).toHaveCount(0);
+  for (const nom of ['Afficher le goûter', 'Pastilles bio et labels']) {
+    const c = dlg.getByRole('checkbox', { name: nom });
+    await expect(c).toHaveAttribute('type', 'checkbox');
+    const r = await c.evaluate(e => { const b = e.closest('label').getBoundingClientRect(); return { h: b.height, appearance: getComputedStyle(e).appearance }; });
+    expect(r.h).toBeGreaterThanOrEqual(48);
+    expect(r.appearance).not.toBe('none');   // case native, pas redessinée
+  }
 });

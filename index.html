@@ -27,9 +27,9 @@
     --lbl-bg:#E3F1E1; --lbl-txt:#1E5D1A; --alg-bg:#EFECE8; --alg-txt:#4a4a4a;
     --hit-bg:#8A1A12; --hit-txt:#fff; --warn-bg:#FDE7E5; --warn-txt:#8A1A12;
     --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
-    --r-s:4px; --r-m:8px; --r-l:12px; --r-xl:16px; --r-pill:999px;
+    --r-s:4px; --r-m:8px; --r-l:12px; --r-xl:16px;
     --fs-xs:.7rem; --fs-s:.8rem; --fs-m:1rem; --fs-l:1.1rem; --fs-xl:1.15rem;
-    --tap:48px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px; --dot:6px; --bar:4px; --sw-w:44px; --sw-h:24px; --thumb:18px; --grab-w:32px;
+    --tap:48px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px; --dot:6px; --bar:4px; --grab-w:32px;
     color-scheme:light;
   }
   :root[data-theme=dark] {
@@ -69,7 +69,7 @@
   .days [role=tab] { display:flex; flex-direction:column; align-items:center; gap:var(--gap-xs); background:transparent; padding:var(--sp-1) 0; min-width:0; font-weight:400; line-height:1.2; border-radius:var(--r-l); }
   .days [role=tab].has { font-weight:700; }
   .days .wd { font-size:var(--fs-s); }
-  .days .dot { width:var(--dot); height:var(--dot); border-radius:var(--r-pill); background:currentColor; }
+  .days .dot { width:var(--dot); height:var(--dot); border-radius:var(--r-s); background:currentColor; }
   .days [role=tab][aria-selected=true] { background:var(--on-acc); color:var(--acc); }
   .days [role=tab]:focus-visible { outline-offset:var(--gap-xs); }
   [hidden] { display:none !important; }
@@ -118,15 +118,13 @@
   .ing { list-style:none; margin:0; padding:0; }
   .ing li { display:block; padding:var(--sp-2) 0; border-top:var(--hair) solid var(--line); }
   .sheet h4 { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; margin:var(--sp-4) 0 var(--sp-2); }
-  .grab { width:var(--grab-w); height:var(--sp-1); border-radius:var(--r-pill); background:var(--line); margin:0 auto var(--sp-2); }
+  .grab { width:var(--grab-w); height:var(--sp-1); border-radius:var(--r-s); background:var(--line); margin:0 auto var(--sp-2); }
   .opt { display:flex; align-items:center; gap:var(--sp-3); min-height:var(--tap); border-top:var(--hair) solid var(--line); cursor:pointer; }
   .opt span { flex:1; }
-  /* Interrupteur : une case à cocher native (role=switch), redessinée ; le rond est un dégradé, sans pseudo-élément. */
-  .opt input[role=switch] { appearance:none; flex:none; width:var(--sw-w); height:var(--sw-h); margin:0; border-radius:var(--r-pill); cursor:pointer;
-    background:radial-gradient(circle at calc(var(--sw-h) / 2) 50%, var(--on-acc) calc(var(--thumb) / 2), transparent calc(var(--thumb) / 2 + var(--hair))), var(--mut); }
-  .opt input[role=switch]:checked { background:radial-gradient(circle at calc(var(--sw-w) - var(--sw-h) / 2) 50%, var(--on-acc) calc(var(--thumb) / 2), transparent calc(var(--thumb) / 2 + var(--hair))), var(--acc); }
+  /* Goûter et labels : cases à cocher natives, comme les allergènes. */
+  .opt input[type=checkbox] { flex:none; width:var(--icon); height:var(--icon); margin:0; accent-color:var(--acc); cursor:pointer; }
   /* Thème : trois boutons radio natifs côte à côte ; l'input couvre son libellé pour rester la cible du toucher et du focus. */
-  .seg { display:flex; border:var(--hair) solid var(--mut); border-radius:var(--r-pill); overflow:hidden; }
+  .seg { display:flex; border:var(--hair) solid var(--mut); border-radius:var(--r-m); overflow:hidden; }
   .seg .opt { position:relative; flex:1; justify-content:center; border-top:0; }
   .seg .opt + .opt { border-left:var(--hair) solid var(--mut); }
   .seg input { appearance:none; position:absolute; inset:0; margin:0; border-radius:0; cursor:pointer; }
@@ -135,7 +133,7 @@
   .seg input:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:calc(-1 * var(--focus)); }
   /* Allergènes surveillés : cases à cocher natives sur deux colonnes, ordre fixe (cocher ne déplace rien). */
   .sec-head { display:flex; align-items:center; gap:var(--sp-2); }
-  .cnt { font-size:var(--fs-xs); font-weight:700; background:var(--acc); color:var(--on-acc); border-radius:var(--r-pill); padding:var(--gap-xs) var(--sp-2); }
+  .cnt { font-size:var(--fs-xs); font-weight:700; background:var(--acc); color:var(--on-acc); border-radius:var(--r-s); padding:var(--gap-xs) var(--sp-2); }
   .ck-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--sp-2); }
   .ck { display:flex; align-items:center; gap:var(--sp-2); min-height:var(--tap); padding:var(--sp-1) var(--sp-2); border:var(--hair) solid var(--mut); border-radius:var(--r-m); cursor:pointer; overflow-wrap:anywhere; }
   .ck input { flex:none; width:var(--icon); height:var(--icon); margin:0; accent-color:var(--acc); }
@@ -223,8 +221,8 @@
   </section>
   <section aria-labelledby="aff-title">
     <h4 id="aff-title">Affichage</h4>
-    <label class="opt"><span>Afficher le goûter</span><input type="checkbox" role="switch" id="opt-gouter"></label>
-    <label class="opt"><span>Pastilles bio et labels</span><input type="checkbox" role="switch" id="opt-labels"></label>
+    <label class="opt"><input type="checkbox" id="opt-gouter"><span>Afficher le goûter</span></label>
+    <label class="opt"><input type="checkbox" id="opt-labels"><span>Pastilles bio et labels</span></label>
   </section>
   <section aria-labelledby="theme-title">
     <h4 id="theme-title">Apparence</h4>

@@ -73,3 +73,7 @@ Maquettes A et C validées par Antoni. Dans Réglages, les 14 pastilles devienne
 ### Formes rectangulaires — 04/12/2026
 
 Retour d'Antoni sur son S26 : la puce du public était une pilule alors que le reste est rectangulaire. Elle prend le rayon des boutons (`--r-m`, 8 px) ; le badge « Aujourd'hui » prend celui des pastilles du menu (`--r-s`, 4 px). Restent en pilule, sans avoir été demandés : le sélecteur de thème (Réglages) et le compteur d'allergènes. `CACHE` passe à `cantine-v14`. Qualité : 1 test (rayons comparés à ceux des boutons et des pastilles), vu échouer sur l'ancien code (999 au lieu de 8) ; 59 tests verts, lint vert.
+
+### Toutes les formes en rectangle — 04/12/2026
+
+Suite du retour d'Antoni (« tout en rectangle pour être harmonieux, boutons on/off compris »). Dans Réglages : le sélecteur de thème prend le rayon des boutons (8 px), le compteur d'allergènes et la poignée celui des pastilles (4 px), les interrupteurs goûter et labels sont remplacés, à la demande d'Antoni, par des cases à cocher natives comme celles des allergènes (rectangulaires par nature, plus de rond à dessiner). Sur l'écran principal, le point sous les jours avec menu devient un petit carré. Le jeton `--r-pill` n'est plus utilisé : retiré. `CACHE` passe à `cantine-v15`. Qualité : un test dans Réglages (aucun rayon ≥ 100 px, goûter et labels en cases natives de 48 px) et une assertion sur l'écran principal, vus échouer sur l'ancien code ; 60 tests verts, lint vert.
