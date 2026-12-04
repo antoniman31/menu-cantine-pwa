@@ -55,14 +55,15 @@ test('« Aujourd’hui » : aussi quand on change de jour dans la semaine en cou
   await expect(page.locator('#retour')).toBeHidden();
 });
 
-test('« Aujourd’hui » : le week-end, la vue d’ouverture (semaine suivante) compte comme « aujourd’hui »', async ({ page }) => {
+test('« Aujourd’hui » : le week-end, la vue d’ouverture (vendredi de la semaine en cours) compte comme « aujourd’hui »', async ({ page }) => {
   await open(page, { now: '2026-12-05T10:00:00+01:00' });          // samedi
-  await expect(page.locator('#week')).toHaveText('7 déc. – 11 déc.');
+  await expect(page.locator('#week')).toHaveText('30 nov. – 4 déc.');
   await expect(page.locator('#retour')).toBeHidden();
   await page.locator('#next').click();
   await expect(page.locator('#retour')).toBeVisible();
   await page.locator('#retour').click();
-  await expect(page.locator('#week')).toHaveText('7 déc. – 11 déc.');
+  await expect(page.locator('#week')).toHaveText('30 nov. – 4 déc.');
+  await expect(page.getByRole('tab', { selected: true })).toHaveAccessibleName(/vendredi 4/);
 });
 
 test('« Aujourd’hui » : au défilement le texte glisse vers la droite et il ne reste que l’icône, texte de retour en haut', async ({ page }) => {

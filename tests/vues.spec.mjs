@@ -42,11 +42,21 @@ test('appui sur ven. : menu du lendemain marqué « Demain »', async ({ page })
   await expect(page.locator('.day .badge')).toHaveText('Demain');
 });
 
-test('le week-end : semaine suivante, premier jour avec menu', async ({ page }) => {
-  await open(page, { now: '2026-12-05T10:00:00+01:00' });   // samedi
-  await expect(page.locator('#week')).toHaveText('7 déc. – 11 déc.');
-  await expect(selected(page)).toHaveAccessibleName(/mardi 8 décembre/);
-});
+// Bascule du week-end : vendredi (semaine en cours) jusqu'à dimanche 14 h, Paris ; ensuite semaine suivante. Les trois instants encadrent la limite,
+// et le 25/10/2026 (dimanche du passage à l'heure d'hiver, 14 h = UTC+1) vérifie que l'heure lue est bien celle de Paris.
+for (const [quand, now, semaine, jour] of [
+  ['samedi 10 h', '2026-12-05T10:00:00+01:00', '30 nov. – 4 déc.', /vendredi 4/],
+  ['dimanche 13 h 59', '2026-12-06T13:59:00+01:00', '30 nov. – 4 déc.', /vendredi 4/],
+  ['dimanche 14 h 00', '2026-12-06T14:00:00+01:00', '7 déc. – 11 déc.', /mardi 8 décembre/],
+  ['dimanche 14 h 00 (passage à l’heure d’hiver)', '2026-10-25T14:00:00+01:00', '26 oct. – 30 oct.', null],
+  ['dimanche 13 h 59 (passage à l’heure d’hiver)', '2026-10-25T13:59:00+01:00', '19 oct. – 23 oct.', null],
+]) {
+  test(`le week-end : ${quand}`, async ({ page }) => {
+    await open(page, { now });
+    await expect(page.locator('#week')).toHaveText(semaine);
+    if (jour) await expect(selected(page)).toHaveAccessibleName(jour);
+  });
+}
 
 test('glisser : jour suivant / précédent, en changeant de semaine aux bords', async ({ page }) => {
   await open(page);
