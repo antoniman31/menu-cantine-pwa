@@ -82,7 +82,12 @@
   .days [role=tab]:focus-visible { outline-offset:var(--gap-xs); }
   [hidden] { display:none !important; }
   main { touch-action:pan-y; }   /* le navigateur garde le défilement vertical, les gestes horizontaux sont pour nous */
-  #week { flex:1; text-align:center; font-weight:600; }
+  .wk-label { flex:1; text-align:center; line-height:1.15; }
+  #semnum { display:block; font-size:var(--fs-xs); }
+  #week { font-weight:600; }
+  /* « Aujourd'hui » : bouton flottant, au-dessus du pied de la fiche (allergènes) pour ne pas le recouvrir. */
+  .fab { position:fixed; z-index:2; right:max(var(--sp-3), env(safe-area-inset-right)); bottom:calc(var(--pied-h, 0px) + var(--sp-2) + var(--sp-3) + env(safe-area-inset-bottom)); display:inline-flex; align-items:center; gap:var(--sp-2); background:var(--card); color:var(--acc-txt); border:var(--hair) solid var(--acc-txt); box-shadow:var(--shadow); font-weight:700; }
+  .fab:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); }
   main { padding:var(--sp-1) max(var(--sp-3), env(safe-area-inset-right)) calc(var(--sp-2) + env(safe-area-inset-bottom)) max(var(--sp-3), env(safe-area-inset-left)); max-width:var(--content-max); margin:0 auto; }
   main { flex:1; display:flex; flex-direction:column; width:100%; }
   .day { flex:1; display:flex; flex-direction:column; background:var(--card); border-radius:var(--r-l); padding:var(--sp-1) var(--sp-3) var(--sp-2); margin-bottom:0; box-shadow:var(--shadow); scroll-margin-top:var(--sticky-gap); }
@@ -222,13 +227,14 @@
 <nav class="weeknav" id="weeknav" aria-label="Semaines">
   <div class="row">
   <button type="button" id="prev" class="icon-btn" aria-label="Semaine précédente"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="m313-440 196 196q12 12 11.5 28T508-188q-12 11-28 11.5T452-188L188-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l264-264q11-11 27.5-11t28.5 11q12 12 12 28.5T508-715L313-520h447q17 0 28.5 11.5T800-480q0 17-11.5 28.5T760-440H313Z"/></svg></button>
-  <div id="week"></div>
+  <div class="wk-label"><small id="semnum"></small><div id="week"></div></div>
   <button type="button" id="next" class="icon-btn" aria-label="Semaine suivante"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M647-440H200q-17 0-28.5-11.5T160-480q0-17 11.5-28.5T200-520h447L451-716q-12-12-11.5-28t12.5-28q12-11 28-11.5t28 11.5l264 264q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L508-188q-11 11-27.5 11T452-188q-12-12-12-28.5t12-28.5l195-195Z"/></svg></button>
   </div>
   <div class="days" id="days" role="tablist" aria-label="Jours de la semaine"></div>
 </nav>
 <p id="status" role="status" class="sr-only"></p>
 <p id="banner" class="banner" role="alert" hidden></p>
+<button type="button" id="retour" class="fab" aria-label="Revenir à aujourd’hui" hidden><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M360-300q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29ZM200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-40q0-17 11.5-28.5T280-880q17 0 28.5 11.5T320-840v40h320v-40q0-17 11.5-28.5T680-880q17 0 28.5 11.5T720-840v40h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Z"/></svg><span>Aujourd’hui</span></button>
 <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h3 id="sheet-title">Détail du plat</h3><button type="button" class="icon-btn" data-close aria-label="Fermer"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/></svg></button></div>
@@ -343,6 +349,13 @@ function monday(off) {
   if (d.getUTCDay() === 6) d = addDays(d, 2);        // samedi -> semaine suivante
   else if (d.getUTCDay() === 0) d = addDays(d, 1);   // dimanche -> semaine suivante
   return addDays(d, -((d.getUTCDay() + 6) % 7) + off * 7);
+}
+// Semaine ISO 8601 (celle du calendrier en France) : la semaine 1 contient le 4 janvier ; on part du jeudi de la semaine.
+function semaineISO(lundi) {
+  const jours = d => Math.floor(d.getTime() / 864e5);
+  const jeudi = addDays(lundi, 3), an = jeudi.getUTCFullYear();
+  const j4 = new Date(Date.UTC(an, 0, 4)), lundi1 = jours(j4) - ((j4.getUTCDay() + 6) % 7);
+  return Math.floor((jours(jeudi) - lundi1) / 7) + 1;
 }
 const tidy = s => String(s ?? '').replace(/\s+/g,' ').trim().toLowerCase().replace(/^./, c => c.toUpperCase());
 
@@ -460,6 +473,7 @@ function dayCard(d, meals, badge, highlight) {
 }
 const msg = text => { const p = document.createElement('p'); p.className = 'msg'; p.textContent = text; return p; };
 function showError(out) {
+  razPied();
   out.replaceChildren(msg('Impossible de charger le menu : pas de connexion ou serveur de la mairie indisponible. Vérifie ta connexion puis touche « Réessayer ».'));
   const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'retry'; retry.textContent = 'Réessayer'; retry.onclick = () => goWeek(offset, 'keep');
   out.append(retry);
@@ -489,6 +503,7 @@ async function goWeek(off, pick, focus) {
   week = [0, 1, 2, 3, 4].map(i => iso(addDays(start, i)));
   const fmt = { day:'numeric', month:'short' };
   $('week').textContent = fmtDay(start, fmt) + ' – ' + fmtDay(addDays(start, 4), fmt);
+  $('semnum').textContent = 'Semaine ' + semaineISO(start);
   if (typeof pick === 'number') sel = week[pick];
   cur = {};
   drawStrip(focus);
@@ -502,13 +517,28 @@ async function goWeek(off, pick, focus) {
   const today = parisToday();
   if (pick === 'auto' || (pick === 'keep' && !week.includes(sel)))
     sel = week.includes(today) ? today : week.find(d => days[d]) || week[0];
+  if (pick === 'auto' && off === 0) autoSel = sel;   // la vue d'ouverture : c'est elle que « Aujourd'hui » rétablit
   else if (pick === 'premier') sel = week.find(d => days[d]) || week[0];
   else if (pick === 'dernier') sel = [...week].reverse().find(d => days[d]) || week[4];
   drawStrip(focus);
   render();
 }
 
+// « Aujourd'hui » : visible dès qu'on n'est plus sur la vue d'ouverture (semaine et jour choisis à l'ouverture).
+let autoSel = null;
+function majRetour() { $('retour').hidden = !(offset !== 0 || (autoSel && sel !== autoSel)); }
+$('retour').onclick = () => goWeek(0, 'auto', true);
+// Le bouton se pose au-dessus du pied de la fiche : on suit sa hauteur (elle change quand les allergènes arrivent).
+const suiviPied = new ResizeObserver(([e]) => document.documentElement.style.setProperty('--pied-h', e.target.offsetHeight + 'px'));
+const razPied = () => { suiviPied.disconnect(); document.documentElement.style.setProperty('--pied-h', '0px'); };   // plus de fiche : le bouton redescend
+function suivrePied() {
+  suiviPied.disconnect();
+  const f = document.querySelector('.foot');
+  document.documentElement.style.setProperty('--pied-h', f ? f.offsetHeight + 'px' : '0px');
+  if (f) suiviPied.observe(f);
+}
 function drawStrip(focus) {
+  majRetour();
   const strip = $('days');
   strip.replaceChildren(...week.map((d, i) => {
     const b = document.createElement('button');
@@ -547,6 +577,7 @@ function step(dir, focus) {
 }
 
 function render() {
+  razPied();
   const out = $('out'), today = parisToday(), meals = cur[sel];
   if (!Object.keys(cur).length) {
     out.replaceChildren(msg('Aucun menu publié pour cette semaine : la mairie ne publie que quelques semaines à l’avance.'));
@@ -563,6 +594,7 @@ function render() {
   const badge = sel === today ? "Aujourd'hui" : sel === iso(addDays(day(today), 1)) ? 'Demain' : '';
   out.replaceChildren(dayCard(sel, meals, badge, sel === today));
   decorate(out);
+  suivrePied();
   status((badge ? badge + ', ' : '') + longDay(sel) + ', menu publié');
 }
 

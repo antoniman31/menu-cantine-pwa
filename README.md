@@ -4,6 +4,7 @@ PWA personnelle qui affiche le menu des cantines de la Ville de Toulouse, à par
 
 ## État actuel
 
+- Numéro de semaine ISO 8601 (« Semaine 49 ») au-dessus des dates. Bouton flottant « Aujourd'hui » (au-dessus du pied de la fiche) dès qu'on s'éloigne de la vue d'ouverture (semaine ou jour) ; il y ramène. Le week-end, la vue d'ouverture est la semaine suivante.
 - Bande de jours lun.–ven. sous les flèches de semaine : un jour affiché à la fois (midi et goûter), jours sans menu grisés et non cliquables (la flèche et le glisser sautent ces jours) ; ouverture sur aujourd'hui (heure de Paris), le week-end sur le premier jour avec menu de la semaine suivante. Un jour sans menu affiche « Pas de cantine ce jour-là » et le prochain menu de la semaine.
 - Glisser du doigt (ou flèches ← → du clavier sur la bande) : jour suivant ou précédent, avec passage à la semaine voisine après vendredi ou avant lundi. Les flèches de l'en-tête changent de semaine. Une seule requête par semaine et par public, gardée pendant la session.
 - En-tête : icône de l'appli (icon-192.png, locale, décorative, jaune occitan #FFD100 sur rouge) puis « Menu Cantine » avec le sous-titre « Toulouse » dans le même jaune. Public : deux boutons rectangulaires côte à côte (Maternelle | Primaire), le choix est en blanc ; sur téléphone ils ont leur propre ligne, dès 640 px ils passent entre le titre et les boutons. Bouton thème (icône Material : système, clair, sombre) à gauche de Réglages, un appui passe au suivant. Aucune forme ronde dans l'appli.
