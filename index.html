@@ -25,6 +25,8 @@
     --field-bg:#fff; --field-txt:#212121; --scrim:rgba(0,0,0,.45); --shadow:0 1px 3px rgba(0,0,0,.08);
     --logo-contour:#2464c0; --logo-remplissage:#4aabff; /* bleu d'origine du logo AM.31 */
     --lbl-bg:#E3F1E1; --lbl-txt:#1E5D1A; --alg-bg:#EFECE8; --alg-txt:#4a4a4a;
+    /* Pastilles d'allergènes : une couleur par famille (blé, œuf, lait, graines et noix, mer, légumineuses, céleri/moutarde, sulfites). */
+    --f-ble-bg:#F6E4D5; --f-ble-txt:#5C300A; --f-oeuf-bg:#F6EFD5; --f-oeuf-txt:#5C4B0A; --f-lait-bg:#D5E4F6; --f-lait-txt:#0A305C; --f-graine-bg:#F6DFD5; --f-graine-txt:#5C230A; --f-mer-bg:#D5F4F6; --f-mer-txt:#0A565C; --f-legu-bg:#D5F6E0; --f-legu-txt:#0A5C25; --f-cele-bg:#EAF6D5; --f-cele-txt:#3E5C0A; --f-sulf-bg:#E8D5F6; --f-sulf-txt:#3A0A5C;
     --hit-bg:#8A1A12; --hit-txt:#fff; --warn-bg:#FDE7E5; --warn-txt:#8A1A12;
     --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
     --r-s:4px; --r-m:8px; --r-l:12px; --r-xl:16px;
@@ -35,6 +37,7 @@
   :root[data-theme=dark] {
     --bg:#141414; --card:#1f1f1f; --txt:#eee; --mut:#9a9a9a; --acc-txt:#FF8A80;
     --lbl-bg:#1E3A1C; --lbl-txt:#B9E4B3; --alg-bg:#333; --alg-txt:#ddd;
+    --f-ble-bg:#4C3724; --f-ble-txt:#F6DAC1; --f-oeuf-bg:#4C4424; --f-oeuf-txt:#F6EBC1; --f-lait-bg:#24374C; --f-lait-txt:#C1DAF6; --f-graine-bg:#4C3024; --f-graine-txt:#F6D1C1; --f-mer-bg:#24494C; --f-mer-txt:#C1F3F6; --f-legu-bg:#244C32; --f-legu-txt:#C1F6D2; --f-cele-bg:#3D4C24; --f-cele-txt:#E2F6C1; --f-sulf-bg:#3B244C; --f-sulf-txt:#E0C1F6;
     --hit-bg:#FFB4AB; --hit-txt:#5F0D07; --warn-bg:#4A1410; --warn-txt:#FFDAD5;
     color-scheme:dark;
   }
@@ -99,6 +102,14 @@
   .watch-alert { display:flex; align-items:center; gap:var(--sp-2); background:var(--warn-bg); color:var(--warn-txt); border-radius:var(--r-m); padding:var(--sp-2) var(--sp-3); font-size:var(--fs-s); font-weight:700; margin:0 0 var(--sp-2); }
   .t.l { background:var(--lbl-bg); color:var(--lbl-txt); }
   .t.a { background:var(--alg-bg); color:var(--alg-txt); }
+  .t.a.f-ble { background:var(--f-ble-bg); color:var(--f-ble-txt); }
+  .t.a.f-oeuf { background:var(--f-oeuf-bg); color:var(--f-oeuf-txt); }
+  .t.a.f-lait { background:var(--f-lait-bg); color:var(--f-lait-txt); }
+  .t.a.f-graine { background:var(--f-graine-bg); color:var(--f-graine-txt); }
+  .t.a.f-mer { background:var(--f-mer-bg); color:var(--f-mer-txt); }
+  .t.a.f-legu { background:var(--f-legu-bg); color:var(--f-legu-txt); }
+  .t.a.f-cele { background:var(--f-cele-bg); color:var(--f-cele-txt); }
+  .t.a.f-sulf { background:var(--f-sulf-bg); color:var(--f-sulf-txt); }
   .t.v { display:inline-flex; align-items:center; gap:var(--gap-xs); background:var(--lbl-bg); color:var(--lbl-txt); }
   .t.v svg { width:1.2em; height:1.2em; fill:currentColor; }
   /* Fiche du jour : un bloc par service (entrée, plat, dessert, goûter), bien espacés ; le plat est en vedette (barre colorée). */
@@ -107,6 +118,7 @@
   .svc li { padding:0; }
   .feature { border-left:var(--bar) solid var(--acc); background:var(--bg); padding:var(--sp-4) var(--sp-3) var(--sp-3); }
   .dish.main .name { font-size:var(--fs-xxl); font-weight:700; }
+  .feature li.ou { padding:var(--sp-2) 0; color:var(--mut); font-size:var(--fs-s); font-weight:700; text-transform:uppercase; }
   .dish.item .cat { min-width:0; padding:0; }
   .dish.item { flex-direction:column; gap:var(--gap-xs); overflow-wrap:anywhere; }
   /* Pied : mêmes bloc et filet que le reste ; il colle au bas de la carte quand elle remplit l'écran. */
@@ -262,6 +274,10 @@ const DS = 'https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets
 const API = DS + 'menus/records';
 const ALL = { arachide:'Arachide', ovoproduit:'Œuf', lait:'Lait', mollusques:'Mollusques', gluten:'Gluten', fruits_a_coque:'Fruits à coque',
   sulfites:'Sulfites', crustaces:'Crustacés', sesame:'Sésame', lupin:'Lupin', poisson:'Poisson', soja:'Soja', celeri:'Céleri', moutarde:'Moutarde' };
+// Famille de couleur de chaque allergène (clé de la source) : voir les jetons --f-*.
+const FAMILLE = { gluten:'ble', ovoproduit:'oeuf', lait:'lait', arachide:'graine', fruits_a_coque:'graine', sesame:'graine',
+  poisson:'mer', crustaces:'mer', mollusques:'mer', soja:'legu', lupin:'legu', celeri:'cele', moutarde:'cele', sulfites:'sulf' };
+const FAMILLE_DE = Object.fromEntries(Object.entries(ALL).map(([k, v]) => [v, FAMILLE[k]]));
 const LBL = { 'Agriculture Biologique':'Bio', 'Label Rouge':'Label Rouge', 'Indication Géographique Protégée':'IGP', 'Haute Valeur Environnementale':'HVE',
   'Certification Environnementale de niveau 2':'CE2', 'Bleu Blanc Coeur':'Bleu Blanc Cœur', 'Marine Stewardship Council (Pêche durable)':'MSC' };
 let loadId = 0;
@@ -358,7 +374,7 @@ function icon(d) {
 function vegTag() { const s = tag('Végétarien', 'v'); s.prepend(icon(ECO)); return s; }
 // Pastille d'allergène : marquée (fond foncé, icône) si l'allergène est surveillé.
 function algTag(v) {
-  if (!watchedLabels().has(v)) return tag(v, 'a');
+  if (!watchedLabels().has(v)) return tag(v, 'a' + (FAMILLE_DE[v] ? ' f-' + FAMILLE_DE[v] : ''));
   const s = tag(v, 'a hit'); s.prepend(icon(WARN)); return s;
 }
 const catOf = x => x.libelle_ordre_plat.slice(0, 2);
@@ -400,7 +416,13 @@ function dayCard(d, meals, badge, highlight) {
   const autres = midi.filter(x => !plat.includes(x) && !['01', '04', '05', '06'].includes(catOf(x)));
   if (entrees.length) bloc('midi', 'Entrée', entrees.map(item));
   if (mains.length || pains.length) {
-    bloc('midi feature', 'Plat · midi', [...mains.map(x => dish(x, d, 'Plat', 'main')), ...sides.map(x => dish(x, d, 'Légumes', 'side', '+ ')), ...pains.map(item)]);
+    // Deux plats = un choix : « ou » entre eux, et les légumes répétés sous chacun (ils accompagnent les deux).
+    const lis = [];
+    mains.forEach((x, i) => {
+      if (i) { const ou = document.createElement('li'); ou.className = 'ou'; ou.textContent = 'ou'; lis.push(ou); }
+      lis.push(dish(x, d, 'Plat', 'main'), ...sides.map(s => dish(s, d, 'Légumes', 'side', '+ ')));
+    });
+    bloc('midi feature', 'Plat · midi', [...lis, ...pains.map(item)]);
   }
   if (desserts.length || laitages.length) bloc('midi dessert', 'Dessert', [...desserts, ...laitages].map(item));
   if (autres.length) bloc('midi', mains.length ? 'Autres' : 'Midi', autres.map(item));
@@ -573,7 +595,8 @@ function decorate(root) {
   for (const card of root.querySelectorAll('.day')) {
     card.querySelector('.watch-alert')?.remove();
     if (!w.size) continue;
-    const hits = [...card.querySelectorAll('.dish')].map(b => comp[b.dataset.code]).filter(c => c && [...c.a].some(v => w.has(v)));
+    const codes = [...new Set([...card.querySelectorAll('.dish')].map(b => b.dataset.code))];   // un plat répété sous deux plats ne compte qu'une fois
+    const hits = codes.map(k => comp[k]).filter(c => c && [...c.a].some(v => w.has(v)));
     if (!hits.length) continue;
     const noms = Object.values(ALL).filter(v => w.has(v) && hits.some(c => c.a.has(v)));
     const p = document.createElement('p'); p.className = 'watch-alert';

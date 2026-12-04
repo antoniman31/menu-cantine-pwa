@@ -4,7 +4,7 @@ import { open, pickDay, fakeApi, NOW, contrastFailures } from './helpers.mjs';
 // Jeudi 3/12 (Maternelle) dans la fausse API : tarte (entrée), rôti et gratin veggie (deux plats),
 // haricots verts (légumes), baguette (pain), yaourt (laitage), compote (dessert), fruit frais (goûter).
 
-test('plat en vedette : encadré « Plat · midi », deux plats empilés, légumes en « + … »', async ({ page }) => {
+test('plat en vedette : deux plats séparés par « ou », légumes répétés sous chacun', async ({ page }) => {
   await open(page);
   const f = page.locator('.feature');
   await expect(f.locator('.svc-title')).toHaveText('Plat · midi');
@@ -12,9 +12,21 @@ test('plat en vedette : encadré « Plat · midi », deux plats empilés, légum
   await expect(mains).toHaveCount(2);
   await expect(mains.nth(0)).toContainText('Roti de veau');
   await expect(mains.nth(1)).toContainText('Gratin de pates veggie');
+  await expect(f.locator('li.ou')).toHaveCount(1);
+  await expect(f.locator('li.ou')).toHaveText('ou');
+  // Ordre : plat 1, ses légumes, « ou », plat 2, ses légumes (puis le pain).
+  const ordre = await f.locator('li').evaluateAll(els => els.map(e => e.classList.contains('ou') ? 'ou' : (e.querySelector('.dish')?.className.split(' ')[1] || '?')));
+  expect(ordre.slice(0, 5)).toEqual(['main', 'side', 'ou', 'main', 'side']);
+  await expect(f.locator('.dish.side')).toHaveText([/^\+ Haricots verts/, /^\+ Haricots verts/]);
   const [a, b] = await mains.evaluateAll(els => els.map(e => e.getBoundingClientRect()));
   expect(b.top).toBeGreaterThanOrEqual(a.bottom - 1);   // empilés, pas côte à côte
-  await expect(f.locator('.dish.side')).toHaveText(/^\+ Haricots verts/);
+});
+
+test('un seul plat : pas de « ou », légumes une seule fois', async ({ page }) => {
+  await open(page);
+  await pickDay(page, /vendredi 4/);
+  await expect(page.locator('.feature .dish.main')).toHaveCount(1);
+  await expect(page.locator('.feature li.ou')).toHaveCount(0);
 });
 
 test('fiche : un bloc par service, dans l’ordre entrée, plat, dessert, goûter', async ({ page }) => {
@@ -124,3 +136,20 @@ for (const scheme of ['light', 'dark']) {
     expect(await contrastFailures(page)).toEqual([]);
   });
 }
+
+test('pastilles d’allergènes : une couleur par famille, trois allergènes de la tarte bien distincts', async ({ page }) => {
+  await open(page);
+  const tags = page.locator('.dish', { hasText: 'Tarte' }).locator('.t.a');
+  await expect(tags).toHaveText(['Œuf', 'Lait', 'Gluten']);
+  const fonds = await tags.evaluateAll(els => els.map(e => getComputedStyle(e).backgroundColor));
+  expect(new Set(fonds).size).toBe(3);
+  const neutre = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--alg-bg').trim());
+  expect(neutre).not.toBe('');
+  // Familles : même couleur à l'intérieur, différente entre elles.
+  const cl = await page.evaluate(() => Object.fromEntries(['Arachide', 'Fruits à coque', 'Sésame', 'Poisson', 'Crustacés', 'Mollusques', 'Soja', 'Lupin', 'Céleri', 'Moutarde', 'Gluten', 'Lait', 'Œuf', 'Sulfites'].map(v => [v, algTag(v).className])));
+  expect(new Set([cl['Arachide'], cl['Fruits à coque'], cl['Sésame']]).size).toBe(1);
+  expect(new Set([cl['Poisson'], cl['Crustacés'], cl['Mollusques']]).size).toBe(1);
+  expect(cl['Soja']).toBe(cl['Lupin']);
+  expect(cl['Céleri']).toBe(cl['Moutarde']);
+  expect(new Set(['Arachide', 'Poisson', 'Soja', 'Céleri', 'Gluten', 'Lait', 'Œuf', 'Sulfites'].map(v => cl[v])).size).toBe(8);
+});
