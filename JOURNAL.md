@@ -21,3 +21,7 @@ Note : les PR #2 à #4 ont été fusionnées sans CI et hors brouillon, avant le
 ### Passage sous les règles communes — 04/12/2026
 
 Antoni revient sur la demande de départ (« ne pas respecter les règles communes ») : le dépôt les suit désormais. Ajout de `CLAUDE.md` (bloc commun et règles propres), `JOURNAL.md`, `RESTE-A-FAIRE.md`, `README.md` réécrit en état actuel.
+
+### Tests et CI — 04/12/2026
+
+Lint `html-validate` (règles recommandées, sans exception) + `node --check` sur `sw.js` et le script embarqué ; 4 erreurs HTML corrigées (`type="button"`, titre du volet vide). Tests `@playwright/test` 1.65.2 avec fausse API et heure figée : affichage, pastilles, volet, semaines et public, erreur réseau, zones tactiles 48 px, contraste 4,5:1 (3:1 pour un glyphe d'icône) en clair et sombre, texte à 200 %. Vus échouer sur le code d'avant l'audit (cibles de 36-38 px, contraste sombre 3,29:1). CI : jobs `rapide` et `lourd` (sauté si seuls des `.md` changent).

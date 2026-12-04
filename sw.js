@@ -1,5 +1,5 @@
 // Réseau d'abord, cache en secours (hors ligne : dernier menu vu).
-const CACHE = 'cantine-v3';
+const CACHE = 'cantine-v4';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
