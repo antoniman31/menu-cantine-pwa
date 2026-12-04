@@ -29,3 +29,7 @@ Lint `html-validate` (règles recommandées, sans exception) + `node --check` su
 ### Conformité « Design » — 04/12/2026
 
 Jetons CSS pour couleurs, tailles et espacements ; thème Système/Clair/Sombre choisi dans Réglages (appliqué avant l'affichage, mémorisé) ; Réglages › À propos « Fait par AntoniMan31/Claude Code » + version injectée au déploiement ; icônes Material Symbols arrondies en SVG embarqué (flèches, fermer, réglages) ; dates en heure de Paris quel que soit le fuseau de l'appareil, jours calculés à midi UTC ; messages d'erreur qui disent quoi faire ; échec du stockage signalé à l'écran ; animations coupées si le système le demande ; déploiement Pages par la CI après tests verts. 9 tests ajoutés, vus échouer sur le code d'avant. Cache `v5`.
+
+### Déploiement par la CI vérifié — 04/12/2026
+
+Premier run sur main après le lot C : lint, tests et déploiement verts ; le site en ligne affiche la version `2ca552c · 04/12/2026 17:52`. La source Pages accepte déjà le déploiement par Actions : aucun réglage à faire.
