@@ -146,3 +146,7 @@ Jours sur une seule ligne (même lot) : demande d'Antoni, « Lun. 30 » au lieu 
 ### Police de la fiche rétablie — 04/12/2026
 
 Demande d'Antoni : revenir à l'ancienne taille de police, « tout l'ancien » (choix après avertissement : la fiche ne tient plus sur 384×832 sans défiler, 840 px mesurés dans le test contre 832). Retiré : jetons `--fs-fiche`, `--fs-fiche-l`, taille réduite des plats ; noms de plats à 1,4 rem, services et « ou » à 0,8 rem. La colonne des titres de service passe à 5 rem (elle était en `em` de la fiche : à 200 % le texte débordait). Le test « tient sans défiler » ne garde plus que l'exigence allergènes et mention visibles, par le pied collé (raison écrite dans le test). Marges et mise en page de #21 inchangées. `CACHE` passe à v29.
+
+### Pastille « Suite ↓ » — 04/12/2026
+
+Demande d'Antoni : une indication qu'il faut défiler pour voir toute la fiche (idée 3 de la maquette : pastille avec texte). Bouton « Suite » + chevron Material (`expand_more`), 48 px, en bas à gauche juste au-dessus du pied collé (« Aujourd'hui » reste à droite : pas de chevauchement). Visible seulement si la page dépasse l'écran et que le bas n'est pas atteint ; un appui défile jusqu'en bas (sans animation si le système demande de réduire les animations), puis elle disparaît. Pas de rebond (maquette) : rien ne bouge en continu. Tests : position, icône, appui, absence quand tout tient, contraste en clair et en sombre. `CACHE` passe à v30.

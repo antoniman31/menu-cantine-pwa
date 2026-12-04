@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { open, pickDay } from './helpers.mjs';
+import { open, pickDay, contrastFailures } from './helpers.mjs';
 
 test('numéro de semaine ISO au-dessus des dates : 49, puis 48, 50, 53 et 1 au changement d’année', async ({ page }) => {
   await open(page);                                              // jeudi 3/12/2026
@@ -96,3 +96,40 @@ test('« Aujourd’hui » : animations coupées quand le système demande de les
   const duree = await page.locator('#retour span').evaluate(e => getComputedStyle(e).transitionDuration);
   expect(parseFloat(duree)).toBe(0);
 });
+
+// Pastille « Suite » : dit qu'il reste de la fiche sous l'écran (la fiche défile avec la police d'origine).
+test('« Suite » : visible tant qu’il reste de la fiche, un appui défile jusqu’au bas, puis elle disparaît', async ({ page }) => {
+  const ref = JSON.parse((await import('node:fs')).readFileSync(new URL('./icones-material.json', import.meta.url), 'utf8'));
+  await open(page);
+  await page.addStyleTag({ content: 'body { min-height: 3000px !important; }' });   // la fiche de test tient à l'écran : on force un dépassement
+  const btn = page.locator('#suite');
+  await expect(btn).toBeVisible();
+  await expect(btn).toHaveText('Suite');
+  expect(await btn.locator('path').getAttribute('d')).toBe(ref.expand_more);
+  const b = await btn.boundingBox(), pied = await page.locator('.foot').boundingBox();
+  expect(b.height).toBeGreaterThanOrEqual(48);
+  expect(b.y + b.height).toBeLessThanOrEqual(pied.y + 1);            // ne recouvre pas le pied
+  const r = await page.locator('#retour').boundingBox().catch(() => null);
+  if (r) expect(b.x + b.width).toBeLessThanOrEqual(r.x);             // ni « Aujourd’hui »
+  await btn.click();
+  await expect(btn).toBeHidden();
+  expect(await page.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 4)).toBe(true);
+});
+
+test('« Suite » : absente quand toute la fiche tient à l’écran', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('.foot')).toBeVisible();
+  const tient = await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 4);
+  if (tient) await expect(page.locator('#suite')).toBeHidden();
+  else await expect(page.locator('#suite')).toBeVisible();   // le cas dépend de la police : dans les deux cas la pastille doit dire vrai
+});
+
+for (const scheme of ['light', 'dark']) {
+  test(`« Suite » : contraste du texte ≥ 4,5:1 en thème ${scheme === 'light' ? 'clair' : 'sombre'}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await open(page);
+    await page.addStyleTag({ content: 'body { min-height: 3000px !important; }' });
+    await expect(page.locator('#suite')).toBeVisible();
+    expect(await contrastFailures(page)).toEqual([]);
+  });
+}
