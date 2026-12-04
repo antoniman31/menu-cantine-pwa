@@ -10,14 +10,16 @@ test('en-tête : titre « Menu Cantine » et sous-titre « Toulouse » en dessou
   expect(Math.abs(s.left - h.left)).toBeLessThan(1);
 });
 
-test('public : le choix coché affiche l’icône « check », mémorisé et appliqué', async ({ page }) => {
+test('public : le choix est en blanc (fond clair), sans icône, mémorisé et appliqué', async ({ page }) => {
   await open(page);
   const grp = page.getByRole('radiogroup', { name: 'Public' });
-  await expect(grp.locator('label:has(:checked) svg')).toBeVisible();
-  await expect(grp.locator('label:not(:has(:checked)) svg')).toBeHidden();
+  await expect(grp.locator('svg')).toHaveCount(0);
+  const fond = l => l.evaluate(e => getComputedStyle(e).backgroundColor);
+  const [on, off] = [await fond(grp.locator('label:has(:checked)')), await fond(grp.locator('label:not(:has(:checked))'))];
+  expect(on).toBe('rgb(255, 255, 255)');
+  expect(off).not.toBe(on);
   await grp.getByRole('radio', { name: 'Primaire' }).check();
   await expect(grp.locator('label:has(:checked)')).toHaveText('Primaire');
-  await expect(grp.locator('svg:visible')).toHaveCount(1);
   await expect.poll(() => page.evaluate(() => localStorage.getItem('pop'))).toBe('.Primaire');
   await page.reload();
   await expect(grp.getByRole('radio', { name: 'Primaire' })).toBeChecked();
@@ -35,4 +37,60 @@ test('icônes : tous les tracés SVG de l’appli sont des Material Symbols Roun
   const tracés = await page.evaluate(() => [...document.querySelectorAll('svg path')].map(p => p.getAttribute('d')));
   expect(tracés.length).toBeGreaterThan(5);
   expect(tracés.filter(d => !autorises.has(d))).toEqual([]);
+});
+
+test('bouton thème à gauche de Réglages : une icône qui suit les 3 états, un appui passe au suivant', async ({ page }) => {
+  const ref = JSON.parse((await import('node:fs')).readFileSync(new URL('./icones-material.json', import.meta.url), 'utf8'));
+  await page.emulateMedia({ colorScheme: 'light' });
+  await open(page);
+  const btn = page.locator('header #theme-btn');
+  const gear = page.getByRole('button', { name: 'Réglages' });
+  const [b, g] = [await btn.boundingBox(), await gear.boundingBox()];
+  expect(b.x + b.width).toBeLessThanOrEqual(g.x + 1);          // juste à gauche des réglages
+  expect(Math.abs(b.y - g.y)).toBeLessThan(1);
+  expect(b.width).toBeGreaterThanOrEqual(48);
+  expect(b.height).toBeGreaterThanOrEqual(48);
+  const trace = () => btn.locator('path').getAttribute('d');
+  await expect(btn).toHaveAccessibleName('Thème : Système');
+  expect(await trace()).toBe(ref.brightness_auto);
+  await btn.click();
+  await expect(btn).toHaveAccessibleName('Thème : Clair');
+  expect(await trace()).toBe(ref.light_mode);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await btn.click();
+  await expect(btn).toHaveAccessibleName('Thème : Sombre');
+  expect(await trace()).toBe(ref.dark_mode);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('#status')).toHaveText('Thème : Sombre');
+  await page.reload();                                          // mémorisé
+  await expect(page.locator('header #theme-btn')).toHaveAccessibleName('Thème : Sombre');
+  await page.locator('header #theme-btn').click();              // retour à Système
+  await expect(page.locator('header #theme-btn')).toHaveAccessibleName('Thème : Système');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+test('bouton thème et Réglages restent d’accord', async ({ page }) => {
+  await open(page);
+  await page.locator('header #theme-btn').click();              // Clair
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await expect(page.getByRole('radio', { name: 'Clair' })).toBeChecked();
+  await page.getByRole('radio', { name: 'Sombre' }).check();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('header #theme-btn')).toHaveAccessibleName('Thème : Sombre');
+});
+
+test('écran large : public sur la même ligne, entre le titre et les boutons', async ({ browser }) => {
+  const ctx = await browser.newContext({ locale: 'fr-FR', serviceWorkers: 'block', viewport: { width: 1000, height: 800 } });
+  const page = await ctx.newPage();
+  await (await import('./helpers.mjs')).fakeApi(page);
+  await page.goto('http://localhost:4173/');
+  await expect(page.locator('.day')).toBeVisible();
+  const r = await page.locator('header').evaluate(h => {
+    const q = s => h.querySelector(s).getBoundingClientRect();
+    return { titre: q('.titre'), pub: q('[role=radiogroup]'), theme: q('#theme-btn') };
+  });
+  expect(r.pub.left).toBeGreaterThanOrEqual(r.titre.right - 1);
+  expect(r.pub.right).toBeLessThanOrEqual(r.theme.left + 1);
+  expect(Math.abs((r.pub.top + r.pub.height / 2) - (r.titre.top + r.titre.height / 2))).toBeLessThan(30);   // même ligne
+  await ctx.close();
 });

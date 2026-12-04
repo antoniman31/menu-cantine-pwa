@@ -99,3 +99,9 @@ Tests : chaque nouveau test a été vu échouer sur le code d'avant (sauf le con
 Pastilles d'allergènes : 8 familles de couleurs au lieu d'un gris unique (blé orange, œuf jaune, lait bleu, graines et noix brun, mer turquoise, légumineuses vert, céleri/moutarde lime, sulfites violet), en jetons `--f-*` clairs et sombres. Contraste texte/fond calculé avant écriture : minimum 6,8:1 (seuil 4,5:1) ; les tests de contraste clair et sombre passent. Le texte de l'allergène reste toujours écrit (la couleur n'est jamais seule) ; un allergène surveillé garde son style foncé avec icône.
 
 Deux plats : « ou » entre eux et légumes répétés sous chacun ; le bandeau « dans N plats » compte un plat répété une seule fois.
+
+### Bouton thème, public sur écran large, check retiré — 04/12/2026
+
+Bouton de thème à gauche de Réglages (brightness_auto, light_mode, dark_mode ; nom accessible « Thème : … », annoncé au changement ; d'accord avec les boutons radio de Réglages). Public : une ligne à lui sur 384 px (une ligne unique ne tient pas : titre, sélecteur et deux boutons de 48 px dépassent 352 px), entre le titre et les boutons dès 640 px. Demande d'Antoni : l'icône « check » du public est retirée, le choix est en blanc.
+
+Défaut trouvé par le nouveau test : le choix du public n'était pas en blanc, la règle des boutons de thème l'emportait (même spécificité, écrite plus bas) ; il n'était distingué que par le gras et le check. Corrigé.
