@@ -97,6 +97,13 @@
   main { flex:1; display:flex; flex-direction:column; width:100%; }
   .day { flex:1; display:flex; flex-direction:column; background:var(--card); border-radius:var(--r-l); padding:var(--sp-3) var(--sp-4); margin-bottom:var(--sp-2); box-shadow:var(--shadow); scroll-margin-top:var(--sticky-gap); }
   .vue { margin-top:var(--sp-1); }
+  /* Recherche : champ, puis un résultat par ligne (date à gauche, plat et pastilles à droite). */
+  .q { width:100%; box-sizing:border-box; min-height:var(--tap); font:inherit; padding:0 var(--sp-3); border:var(--hair) solid var(--mut); border-radius:var(--r-m); background:transparent; color:var(--txt); margin:var(--sp-2) 0; }
+  .hits { list-style:none; margin:0; padding:0; }
+  .hits button { all:unset; box-sizing:border-box; display:grid; grid-template-columns:minmax(0, 5.5rem) minmax(0, 1fr); column-gap:var(--sp-2); width:100%; min-height:var(--tap); padding:var(--sp-2) 0; border-top:var(--hair) solid var(--line); cursor:pointer; }
+  .hits button:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); }
+  .hit-d { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); padding-top:var(--gap-xs); }
+  .hit-n { display:block; overflow-wrap:anywhere; }
   .days[hidden] { display:none; }
   /* Vue semaine : une carte-bouton par jour (toute la carte ouvre le jour) ; jour sans menu : bouton désactivé, grisé. */
   .wk-day { all:unset; box-sizing:border-box; display:block; width:100%; background:var(--card); color:var(--txt); border-radius:var(--r-l); padding:var(--sp-2) var(--sp-3); margin-bottom:var(--sp-2); box-shadow:var(--shadow); cursor:pointer; }
@@ -236,6 +243,7 @@
       <label class="opt"><input type="radio" name="pop" value=".Primaire"><span>Primaire</span></label>
     </div>
     <button type="button" id="theme-btn" class="icon-btn" aria-label="Thème : Système"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M408-412h146l25 73q3 8 10.5 13.5T606-320q15 0 23.5-12.5T633-359L519-661q-3-9-11-14t-17-5h-22q-9 0-17 5t-11 14L327-360q-5 14 3.5 27t24.5 13q10 0 17.5-5.5T383-340l25-72Zm18-52 52-150h4l52 150H426Zm-80 304H240q-33 0-56.5-23.5T160-240v-106l-77-78q-11-12-17-26.5T60-480q0-15 6-29.5T83-536l77-78v-106q0-33 23.5-56.5T240-800h106l78-77q12-11 26.5-17t29.5-6q15 0 29.5 6t26.5 17l78 77h106q33 0 56.5 23.5T800-720v106l77 78q11 12 17 26.5t6 29.5q0 15-6 29.5T877-424l-77 78v106q0 33-23.5 56.5T720-160H614l-78 77q-12 11-26.5 17T480-60q-15 0-29.5-6T424-83l-78-77Zm34-80 100 100 100-100h140v-140l100-100-100-100v-140H580L480-820 380-720H240v140L140-480l100 100v140h140Zm100-240Z"/></svg></button>
+    <button type="button" id="open-search" class="icon-btn" aria-label="Chercher un plat"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M380-320q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l224 224q11 11 11 28t-11 28q-11 11-28 11t-28-11L532-372q-30 24-69 38t-83 14Zm0-80q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg></button>
     <button type="button" id="open-settings" class="icon-btn" aria-label="Réglages"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M433-80q-27 0-46.5-18T363-142l-9-66q-13-5-24.5-12T307-235l-62 26q-25 11-50 2t-39-32l-47-82q-14-23-8-49t27-43l53-40q-1-7-1-13.5v-27q0-6.5 1-13.5l-53-40q-21-17-27-43t8-49l47-82q14-23 39-32t50 2l62 26q11-8 23-15t24-12l9-66q4-26 23.5-44t46.5-18h94q27 0 46.5 18t23.5 44l9 66q13 5 24.5 12t22.5 15l62-26q25-11 50-2t39 32l47 82q14 23 8 49t-27 43l-53 40q1 7 1 13.5v27q0 6.5-2 13.5l53 40q21 17 27 43t-8 49l-48 82q-14 23-39 32t-50-2l-60-26q-11 8-23 15t-24 12l-9 66q-4 26-23.5 44T527-80h-94Zm7-80h79l14-106q31-8 57.5-23.5T639-327l99 41 39-68-86-65q5-14 7-29.5t2-31.5q0-16-2-31.5t-7-29.5l86-65-39-68-99 42q-22-23-48.5-38.5T533-694l-13-106h-79l-14 106q-31 8-57.5 23.5T321-633l-99-41-39 68 86 64q-5 15-7 30t-2 32q0 16 2 31t7 30l-86 65 39 68 99-42q22 23 48.5 38.5T427-266l13 106Zm42-180q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Zm-2-140Z"/></svg></button>
   </div>
 </header>
@@ -266,6 +274,13 @@
   <ul class="ing" id="sheet-ing"></ul>
   <p class="note">Source : Toulouse Métropole open data. Allergènes et labels déduits des ingrédients de la recette.</p>
   <div class="snack" id="snack" role="status" hidden><span></span><button type="button">Annuler</button></div>
+</dialog>
+<dialog id="search" class="sheet" aria-labelledby="search-title">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sheet-head"><h3 id="search-title">Chercher un plat</h3><button type="button" class="icon-btn" data-close aria-label="Fermer"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/></svg></button></div>
+  <input type="search" id="q" class="q" autofocus aria-label="Plat à chercher" placeholder="ex. lasagnes" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+  <p class="sub" id="q-info" role="status"></p>
+  <ul class="hits" id="q-res"></ul>
 </dialog>
 <dialog id="settings" class="sheet" aria-labelledby="settings-title">
   <div class="grab" aria-hidden="true"></div>
@@ -749,6 +764,64 @@ function decorate(root) {
   }
 }
 const tag = (txt, k) => { const s = document.createElement('span'); s.className = 't ' + k; s.textContent = txt; return s; };
+
+// Recherche d'un plat dans les menus connus : ceux chargés pendant la session et ceux gardés par le service worker
+// (cache « cantine-donnees », du public choisi). Tout reste sur l'appareil ; une donnée du cache est non fiable : on la contrôle.
+const sansAccent = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let connus = [];
+async function menusConnus() {
+  const par = new Map();   // une ligne par jour, repas et plat : session et cache se recoupent
+  const ajoute = rows => { for (const x of rows) par.set(x.datemenu.slice(0, 10) + '|' + x.libelle_repas + '|' + x.code_plat, x); };
+  for (const [k, w] of weeks) if (k.startsWith(pop.value + '|')) for (const meals of Object.values(w.days)) for (const l of Object.values(meals)) ajoute(l);
+  if ('caches' in window) {
+    try {
+      const c = await caches.open('cantine-donnees');
+      for (const req of await c.keys()) {
+        const u = decodeURIComponent(req.url);
+        if (!u.includes('/menus/exports/json') || !u.includes('libelle_population_cible="' + pop.value + '"')) continue;
+        try {
+          const rows = await (await c.match(req)).json();
+          if (Array.isArray(rows)) ajoute(rows.filter(x => x && /^\d{4}-\d\d-\d\d/.test(x.datemenu) && typeof x.libelle_plat === 'string' && typeof x.libelle_repas === 'string' && x.code_plat != null));
+        } catch (e) { /* entrée illisible : ignorée */ }
+      }
+    } catch (e) { /* cache indisponible : on cherche dans la session seulement */ }
+  }
+  return [...par.values()];
+}
+const lundiDe = d => { const j = day(d); return addDays(j, -((j.getUTCDay() + 6) % 7)); };
+// Ouvre un jour (vue Jour) depuis n'importe quelle semaine : on compte les semaines depuis la semaine d'ouverture.
+function allerA(d) {
+  const off = Math.round((lundiDe(d) - monday(0)) / (7 * 864e5)), i = (day(d).getUTCDay() + 6) % 7;
+  save('vue', 'jour'); setVue('jour');
+  goWeek(off, i < 5 ? i : 0, true);
+}
+const MAX_RES = 60;
+function chercher() {
+  const q = sansAccent($('q').value).trim(), info = $('q-info'), ul = $('q-res');
+  ul.replaceChildren();
+  const sem = new Set(connus.map(x => iso(lundiDe(x.datemenu.slice(0, 10))))).size;
+  if (!connus.length) { info.textContent = 'Aucun menu gardé sur cet appareil pour l’instant : ouvre quelques semaines d’abord.'; return; }
+  if (q.length < 2) { info.textContent = 'Tape au moins 2 lettres. Je cherche dans ' + sem + (sem > 1 ? ' semaines' : ' semaine') + ' de menus gardés sur cet appareil.'; return; }
+  const trouves = connus.filter(x => sansAccent(x.libelle_plat).includes(q)).sort((a, b) => a.datemenu.localeCompare(b.datemenu) || a.ordre_plat - b.ordre_plat);
+  const plus = trouves.length > MAX_RES;
+  info.textContent = trouves.length
+    ? trouves.length + (trouves.length > 1 ? ' résultats' : ' résultat') + ' dans ' + sem + (sem > 1 ? ' semaines gardées' : ' semaine gardée') + (plus ? ' ; les ' + MAX_RES + ' premiers sont affichés' : '')
+    : 'Aucun plat ne contient « ' + $('q').value.trim() + ' » dans ' + sem + (sem > 1 ? ' semaines gardées' : ' semaine gardée') + '.';
+  ul.append(...trouves.slice(0, MAX_RES).map(x => {
+    const d = x.datemenu.slice(0, 10), li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+    const dd = document.createElement('span'); dd.className = 'hit-d'; dd.textContent = fmtDay(day(d), { weekday:'short', day:'numeric', month:'short' });
+    const n = document.createElement('span'); n.className = 'hit-n wl'; n.dataset.code = x.code_plat;
+    const nom = document.createElement('span'); nom.className = 'name'; nom.textContent = tidy(x.libelle_plat) + (x.libelle_repas.includes('GOUTER') ? ' (goûter)' : '');
+    const tg = document.createElement('span'); tg.className = 'tags'; n.append(nom, tg);
+    b.setAttribute('aria-label', longDay(d) + ' : ' + tidy(x.libelle_plat));
+    b.append(dd, n);
+    b.onclick = () => { $('search').close(); allerA(d); };
+    li.append(b); return li;
+  }));
+  decorate(ul);   // pastilles d'allergènes quand la composition du plat est connue
+}
+$('q').oninput = chercher;
+$('open-search').onclick = async () => { $('q').value = ''; connus = []; chercher(); openModal($('search')); connus = await menusConnus(); chercher(); };
 
 // Volet de détail par ingrédient
 const sheet = $('sheet');
