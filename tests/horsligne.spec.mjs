@@ -88,3 +88,32 @@ test('historique : « Gardé » dit combien de semaines et quelle taille, « Vid
   await expect(vider).toHaveText('Vider l’historique');
   await ctx.close();
 });
+
+test('historique : le plafond de sécurité ne coupe plus à 12 réponses (30 semaines gardées restent)', async ({ browser }) => {
+  const { ctx, page } = await withSW(browser);
+  const dates = Array.from({ length: 30 }, (_, i) => new Date(Date.UTC(2026, 8, 1 + i * 7)).toISOString().slice(0, 10));
+  await semer(page, dates.map(d => [d, 1]));
+  await page.reload();                                                   // une réponse de plus est enregistrée : c'est là que le plafond s'applique
+  await expect(page.locator('.alg-sum')).toBeVisible();
+  await page.waitForTimeout(500);
+  expect((await gardees(page)).length).toBeGreaterThanOrEqual(30);       // l'ancien plafond de 12 en gardait 12
+  await ctx.close();
+});
+
+test('historique : « Illimité » ne supprime rien par date, une durée choisie ensuite supprime', async ({ browser }) => {
+  const { ctx, page } = await withSW(browser);
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  const liste = page.getByRole('combobox', { name: 'Garder les anciens menus' });
+  await expect(liste.locator('option').last()).toHaveText('Illimité');
+  await expect(page.locator('#settings').getByText('plafond de sécurité de 2 000 réponses')).toBeVisible();
+  await semer(page, [['2025-01-06', 400]]);                              // enregistré il y a 400 jours
+  await liste.selectOption('0');
+  await page.reload();
+  await page.waitForTimeout(500);
+  expect(await gardees(page)).toContain('2025-01-06');                   // illimité : gardé
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await expect(liste).toHaveValue('0');                                  // le choix est mémorisé
+  await liste.selectOption('60');
+  await expect.poll(() => gardees(page)).not.toContain('2025-01-06');    // 2 mois : 400 jours, supprimé
+  await ctx.close();
+});

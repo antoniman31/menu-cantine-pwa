@@ -241,7 +241,7 @@ test('historique : liste « Garder les anciens menus », 1 mois par défaut, cho
   await open(page);
   const dlg = await reglages(page);
   const sel = dlg.getByRole('combobox', { name: 'Garder les anciens menus' });
-  await expect(sel.locator('option')).toHaveText(['1 semaine', '2 semaines', '3 semaines', '1 mois', '2 mois']);
+  await expect(sel.locator('option')).toHaveText(['1 semaine', '2 semaines', '3 semaines', '1 mois', '2 mois', 'Illimité']);
   await expect(sel).toHaveValue('30');
   expect((await sel.boundingBox()).height).toBeGreaterThanOrEqual(48);
   expect(await sel.evaluate(e => getComputedStyle(e).appearance)).toBe('none');             // pas la flèche du navigateur
