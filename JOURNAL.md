@@ -1,0 +1,23 @@
+# Journal
+
+### Création de la PWA — 04/12/2026
+
+Page unique qui lit le jeu `menus` de Toulouse Métropole : semaine en cours, sélecteur de public, midi et goûter, service worker réseau d'abord avec cache en secours, manifest et icônes provisoires. Hébergement GitHub Pages (dépôt passé en public). PR #1.
+
+### Icône aux couleurs occitanes — 04/12/2026
+
+Icône Material Symbols « restaurant » (arrondie) jaune `#FFD100` sur rouge `#D52B1E`, déclarée maskable ; barre et `theme-color` en rouge ; cache `v2`. Couleurs du drapeau occitan approximées, sans nuancier officiel vérifié. PR #2.
+
+### Audit UI/UX — 04/12/2026
+
+Audit selon m3.material.io, developer.android.com/design et web.dev. Corrigés : zones tactiles 48 px, contraste du rouge en mode sombre (`#FF8A80`), badge « Aujourd'hui » (plus seulement la couleur), annonces `role="status"`, seule la navigation de semaine reste fixe, bouton « Réessayer », focus visible, zones sûres latérales et basses, typographie des dates. PR #3.
+
+### Allergènes, labels et détail par ingrédient — 04/12/2026
+
+Liaison `menus` → `plats-extrait-de-datameal` → `denrees-extrait-de-datameal` (2 requêtes de plus par semaine). Pastilles labels et allergènes sous chaque plat, volet `<dialog>` avec le détail par ingrédient (fermeture par bouton, toucher hors volet, geste retour). Cas corrigé : lignes sans `code_denree` où la recette est l'ingrédient. Cache `v3`. PR #4.
+
+Note : les PR #2 à #4 ont été fusionnées sans CI et hors brouillon, avant le passage sous les règles communes.
+
+### Passage sous les règles communes — 04/12/2026
+
+Antoni revient sur la demande de départ (« ne pas respecter les règles communes ») : le dépôt les suit désormais. Ajout de `CLAUDE.md` (bloc commun et règles propres), `JOURNAL.md`, `RESTE-A-FAIRE.md`, `README.md` réécrit en état actuel.
