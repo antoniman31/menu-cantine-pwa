@@ -20,21 +20,24 @@
 <style>
   /* Jetons : toutes les couleurs, tailles et espacements passent par ici. */
   :root {
-    --acc:#D52B1E; --on-acc:#fff; --on-acc-soft:rgba(255,255,255,.2); --acc-txt:#D52B1E;
+    --acc:#D52B1E; --on-acc:#fff; --jaune-app:#FFF7C4; --on-acc-soft:rgba(255,255,255,.2); --acc-txt:#D52B1E;
     --bg:#f6f4f1; --card:#fff; --txt:#212121; --mut:#6b6b6b; --line:rgba(128,128,128,.25);
     --field-bg:#fff; --field-txt:#212121; --scrim:rgba(0,0,0,.45); --shadow:0 1px 3px rgba(0,0,0,.08);
     --logo-contour:#2464c0; --logo-remplissage:#4aabff; /* bleu d'origine du logo AM.31 */
     --lbl-bg:#E3F1E1; --lbl-txt:#1E5D1A; --alg-bg:#EFECE8; --alg-txt:#4a4a4a;
+    /* Pastilles d'allergènes : une couleur par famille (blé, œuf, lait, graines et noix, mer, légumineuses, céleri/moutarde, sulfites). */
+    --f-ble-bg:#F6E4D5; --f-ble-txt:#5C300A; --f-oeuf-bg:#F6EFD5; --f-oeuf-txt:#5C4B0A; --f-lait-bg:#D5E4F6; --f-lait-txt:#0A305C; --f-graine-bg:#F6DFD5; --f-graine-txt:#5C230A; --f-mer-bg:#D5F4F6; --f-mer-txt:#0A565C; --f-legu-bg:#D5F6E0; --f-legu-txt:#0A5C25; --f-cele-bg:#EAF6D5; --f-cele-txt:#3E5C0A; --f-sulf-bg:#E8D5F6; --f-sulf-txt:#3A0A5C;
     --hit-bg:#8A1A12; --hit-txt:#fff; --warn-bg:#FDE7E5; --warn-txt:#8A1A12;
     --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
     --r-s:4px; --r-m:8px; --r-l:12px; --r-xl:16px;
-    --fs-xs:.7rem; --fs-s:.8rem; --fs-m:1rem; --fs-l:1.1rem; --fs-xl:1.15rem;
-    --tap:48px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px; --dot:6px; --bar:4px; --grab-w:32px;
+    --fs-xs:.7rem; --fs-s:.8rem; --fs-m:1rem; --fs-l:1.1rem; --fs-xl:1.15rem; --fs-xxl:1.4rem;
+    --tap:48px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px; --bar:4px; --grab-w:32px;
     color-scheme:light;
   }
   :root[data-theme=dark] {
     --bg:#141414; --card:#1f1f1f; --txt:#eee; --mut:#9a9a9a; --acc-txt:#FF8A80;
     --lbl-bg:#1E3A1C; --lbl-txt:#B9E4B3; --alg-bg:#333; --alg-txt:#ddd;
+    --f-ble-bg:#4C3724; --f-ble-txt:#F6DAC1; --f-oeuf-bg:#4C4424; --f-oeuf-txt:#F6EBC1; --f-lait-bg:#24374C; --f-lait-txt:#C1DAF6; --f-graine-bg:#4C3024; --f-graine-txt:#F6D1C1; --f-mer-bg:#24494C; --f-mer-txt:#C1F3F6; --f-legu-bg:#244C32; --f-legu-txt:#C1F6D2; --f-cele-bg:#3D4C24; --f-cele-txt:#E2F6C1; --f-sulf-bg:#3B244C; --f-sulf-txt:#E0C1F6;
     --hit-bg:#FFB4AB; --hit-txt:#5F0D07; --warn-bg:#4A1410; --warn-txt:#FFDAD5;
     color-scheme:dark;
   }
@@ -42,11 +45,14 @@
   @media (min-width:840px) { :root { --col-max:var(--content-wide); } }
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--txt); }
+  body { margin:0; min-height:100dvh; display:flex; flex-direction:column; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--txt); }
   header, .weeknav { background:var(--acc); color:var(--on-acc); padding-left:max(var(--sp-3), env(safe-area-inset-left), calc((100% - var(--col-max)) / 2)); padding-right:max(var(--sp-3), env(safe-area-inset-right), calc((100% - var(--col-max)) / 2)); }
   header { padding-top:calc(env(safe-area-inset-top) + var(--sp-2)); padding-bottom:var(--sp-1); }
   .weeknav { position:sticky; top:0; z-index:1; padding-top:var(--sp-1); padding-bottom:var(--sp-2); }
-  h1 { flex:1; margin:0; font-size:var(--fs-xl); }
+  .logo-app { flex:none; width:var(--tap); height:var(--tap); border-radius:var(--r-m); }   /* l'icône de l'appli, décorative : le titre dit déjà le nom */
+  .titre { flex:1; min-width:0; }
+  h1 { margin:0; font-size:var(--fs-xl); }
+  .sous-titre { margin:0; font-size:var(--fs-s); color:var(--jaune-app); }   /* même jaune que les couverts de l'icône (4,6:1 sur le rouge) */
   .row { display:flex; gap:var(--sp-2); align-items:center; }
   header .row { flex-wrap:wrap; }   /* texte agrandi : la puce passe à la ligne plutôt que de déborder */
   select, button { font:inherit; border:0; border-radius:var(--r-m); padding:var(--sp-2) var(--sp-3); min-height:var(--tap); }
@@ -58,30 +64,32 @@
   .ic { width:var(--icon); height:var(--icon); fill:currentColor; }
   .retry { display:block; margin:0 auto; background:var(--acc); padding:var(--sp-2) var(--sp-5); }
   .retry:focus-visible { outline-color:var(--acc-txt); }
-  /* Puce du public : le select natif garde son menu système, on ne restyle que la puce. */
-  .chip { display:inline-flex; min-width:0; max-width:100%; align-items:center; gap:var(--sp-1); min-height:var(--tap); padding-left:var(--sp-2); border:var(--hair) solid var(--on-acc); border-radius:var(--r-m); }
-  .chip:focus-within { outline:var(--focus) solid var(--on-acc); outline-offset:var(--ring); }
-  .chip select { flex:1; min-width:0; background:transparent; color:var(--on-acc); padding-left:0; border-radius:var(--r-m); max-width:10em; }
-  .chip select:focus-visible { outline:none; }
-  .chip option { background:var(--field-bg); color:var(--field-txt); }
-  /* Bande de jours : un jour avec menu est en gras avec un point ; sans menu, police normale et pas de point (sans opacité, pour garder le contraste). */
+  /* Public : deux boutons radio natifs côte à côte (même mécanique que le thème) ; le choix est en blanc (fond clair, texte de l'accent). */
+  .pub { order:1; flex:1 0 100%; border-color:var(--on-acc); }   /* téléphone : sur sa propre ligne, sous le titre et les boutons */
+  @media (min-width:640px) { .pub { order:0; flex:none; margin:0 auto; } .titre { flex:none; } }   /* large : entre le titre et les boutons */
+  .seg.pub .opt { min-height:var(--tap); gap:var(--sp-1); padding:0 var(--sp-3); border-color:var(--on-acc); color:var(--on-acc); }
+  .seg.pub .opt + .opt { border-left-color:var(--on-acc); }
+  .seg.pub .opt:has(:checked) { background:var(--on-acc); color:var(--acc); }
+  .seg.pub input:focus-visible { outline-color:var(--on-acc); }
+  .seg.pub .opt:has(:checked) input:focus-visible { outline-color:var(--acc); }
+  /* Bande de jours : un jour avec menu est en gras ; sans menu, police normale, grisé et désactivé (sans opacité, pour garder le contraste). */
   .days { display:grid; grid-template-columns:repeat(5, 1fr); gap:var(--sp-1); margin-top:var(--sp-1); }
   .days [role=tab] { display:flex; flex-direction:column; align-items:center; gap:var(--gap-xs); background:transparent; padding:var(--sp-1) 0; min-width:0; font-weight:400; line-height:1.2; border-radius:var(--r-l); }
   .days [role=tab].has { font-weight:700; }
   .days .wd { font-size:var(--fs-s); }
-  .days .dot { width:var(--dot); height:var(--dot); border-radius:var(--r-s); background:currentColor; }
+  .days [role=tab]:disabled { color:color-mix(in srgb, var(--on-acc) 72%, var(--acc)); cursor:default; }   /* grisé, mais assez clair pour rester lisible */
   .days [role=tab][aria-selected=true] { background:var(--on-acc); color:var(--acc); }
   .days [role=tab]:focus-visible { outline-offset:var(--gap-xs); }
   [hidden] { display:none !important; }
   main { touch-action:pan-y; }   /* le navigateur garde le défilement vertical, les gestes horizontaux sont pour nous */
   #week { flex:1; text-align:center; font-weight:600; }
   main { padding:var(--sp-3) max(var(--sp-3), env(safe-area-inset-right)) calc(var(--sp-3) + env(safe-area-inset-bottom)) max(var(--sp-3), env(safe-area-inset-left)); max-width:var(--content-max); margin:0 auto; }
-  .day { background:var(--card); border-radius:var(--r-l); padding:var(--sp-3) var(--sp-4); margin-bottom:var(--sp-3); box-shadow:var(--shadow); scroll-margin-top:var(--sticky-gap); }
+  main { flex:1; display:flex; flex-direction:column; width:100%; }
+  .day { flex:1; display:flex; flex-direction:column; background:var(--card); border-radius:var(--r-l); padding:var(--sp-3) var(--sp-4); margin-bottom:var(--sp-3); box-shadow:var(--shadow); scroll-margin-top:var(--sticky-gap); }
   .day.today { outline:var(--ring) solid var(--acc-txt); }
   .day h2 { margin:0 0 var(--sp-2); font-size:var(--fs-m); }
   .day h2::first-letter { text-transform:uppercase; }
   .badge { font-size:var(--fs-s); font-weight:700; background:var(--acc); color:var(--on-acc); border-radius:var(--r-s); padding:var(--gap-xs) var(--sp-2); vertical-align:middle; }
-  .meal { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; margin:var(--sp-2) 0 var(--gap-xs); }
   ul { margin:0; padding:0; list-style:none; }
   li { padding:var(--sp-1) 0; display:flex; gap:var(--sp-2); }
   li .cat { color:var(--mut); font-size:var(--fs-s); min-width:var(--cat-w); padding-top:var(--gap-xs); }
@@ -94,19 +102,29 @@
   .watch-alert { display:flex; align-items:center; gap:var(--sp-2); background:var(--warn-bg); color:var(--warn-txt); border-radius:var(--r-m); padding:var(--sp-2) var(--sp-3); font-size:var(--fs-s); font-weight:700; margin:0 0 var(--sp-2); }
   .t.l { background:var(--lbl-bg); color:var(--lbl-txt); }
   .t.a { background:var(--alg-bg); color:var(--alg-txt); }
+  .t.a.f-ble { background:var(--f-ble-bg); color:var(--f-ble-txt); }
+  .t.a.f-oeuf { background:var(--f-oeuf-bg); color:var(--f-oeuf-txt); }
+  .t.a.f-lait { background:var(--f-lait-bg); color:var(--f-lait-txt); }
+  .t.a.f-graine { background:var(--f-graine-bg); color:var(--f-graine-txt); }
+  .t.a.f-mer { background:var(--f-mer-bg); color:var(--f-mer-txt); }
+  .t.a.f-legu { background:var(--f-legu-bg); color:var(--f-legu-txt); }
+  .t.a.f-cele { background:var(--f-cele-bg); color:var(--f-cele-txt); }
+  .t.a.f-sulf { background:var(--f-sulf-bg); color:var(--f-sulf-txt); }
   .t.v { display:inline-flex; align-items:center; gap:var(--gap-xs); background:var(--lbl-bg); color:var(--lbl-txt); }
   .t.v svg { width:1.2em; height:1.2em; fill:currentColor; }
-  /* Plat en vedette : le ou les plats (catégorie 02) en grand, empilés ; les légumes (03) dessous, en « + … ». */
-  .feature { border-left:var(--bar) solid var(--acc); border-radius:var(--r-m); background:var(--bg); padding:var(--sp-2) var(--sp-3); margin:var(--sp-2) 0 var(--sp-3); }
-  .feature-title { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; }
-  .feature li { padding:0; }
-  .dish.main .name { font-size:var(--fs-l); font-weight:700; }
-  /* Entrée, laitage, dessert, pain : tuiles sur deux colonnes (minmax pour qu'un mot long ne fasse pas déborder). */
-  .tiles { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--sp-2); }
-  .tiles li { padding:0; }
-  .dish.tile { flex-direction:column; gap:var(--gap-xs); height:100%; padding:var(--sp-2); border:var(--hair) solid var(--line); overflow-wrap:anywhere; }
-  .dish.tile .cat { min-width:0; padding:0; }
-  .alg-sum { font-size:var(--fs-s); color:var(--alg-txt); margin:var(--sp-2) 0 0; }
+  /* Fiche du jour : un bloc par service (entrée, plat, dessert, goûter), bien espacés ; le plat est en vedette (barre colorée). */
+  .svc { border:var(--hair) solid var(--line); border-radius:var(--r-m); padding:var(--sp-3) var(--sp-3) var(--sp-2); margin:0 0 var(--sp-4); }
+  .svc-title { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; margin:0 0 var(--sp-1); }
+  .svc li { padding:0; }
+  .feature { border-left:var(--bar) solid var(--acc); background:var(--bg); padding:var(--sp-4) var(--sp-3) var(--sp-3); }
+  .dish.main .name { font-size:var(--fs-xxl); font-weight:700; }
+  .feature li.ou { padding:var(--sp-2) 0; color:var(--mut); font-size:var(--fs-s); font-weight:700; text-transform:uppercase; }
+  .dish.item .cat { min-width:0; padding:0; }
+  .dish.item { flex-direction:column; gap:var(--gap-xs); overflow-wrap:anywhere; }
+  /* Pied : mêmes bloc et filet que le reste ; il colle au bas de la carte quand elle remplit l'écran. */
+  .foot { margin-top:auto; }
+  .alg-sum { font-size:var(--fs-s); color:var(--alg-txt); margin:0 0 var(--sp-2); padding:var(--sp-3); border:var(--hair) solid var(--line); border-radius:var(--r-m); }
+  .mention { font-size:var(--fs-xs); color:var(--mut); margin:0; }
   dialog.sheet { margin:auto 0 0; width:100%; max-width:100%; max-height:80vh; border:0; border-radius:var(--r-xl) var(--r-xl) 0 0; padding:var(--sp-4) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom)); background:var(--card); color:var(--txt); }
   @media (min-width:640px) { dialog.sheet { margin:auto; max-width:var(--sheet-max); border-radius:var(--r-xl); } }
   dialog.sheet::backdrop { background:var(--scrim); }
@@ -132,7 +150,13 @@
   .seg .opt:has(:checked) { background:var(--acc); color:var(--on-acc); font-weight:700; }
   .seg input:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:calc(-1 * var(--focus)); }
   /* Allergènes surveillés : cases à cocher natives sur deux colonnes, ordre fixe (cocher ne déplace rien). */
-  .sec-head { display:flex; align-items:center; gap:var(--sp-2); }
+  /* Allergènes à surveiller : section repliable (details natif : clavier et lecteur d'écran gérés par le navigateur). */
+  #watch-box > summary { display:flex; align-items:center; gap:var(--sp-2); min-height:var(--tap); cursor:pointer; list-style:none; }
+  #watch-box > summary::-webkit-details-marker { display:none; }
+  #watch-box > summary h4 { margin:0; flex:1; }
+  #watch-box > summary:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); border-radius:var(--r-m); }
+  #watch-box .chev { flex:none; color:var(--acc-txt); }
+  #watch-box[open] .chev { transform:rotate(180deg); }
   .cnt { font-size:var(--fs-xs); font-weight:700; background:var(--acc); color:var(--on-acc); border-radius:var(--r-s); padding:var(--gap-xs) var(--sp-2); }
   .ck-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--sp-2); }
   .ck { display:flex; align-items:center; gap:var(--sp-2); min-height:var(--tap); padding:var(--sp-1) var(--sp-2); border:var(--hair) solid var(--mut); border-radius:var(--r-m); cursor:pointer; overflow-wrap:anywhere; }
@@ -150,10 +174,16 @@
   .snack span { flex:1; }
   .sheet .snack button { background:transparent; color:var(--card); font-weight:700; text-decoration:underline; }
   .row-data { display:flex; align-items:center; gap:var(--sp-3); border-top:var(--hair) solid var(--line); min-height:var(--tap); }
-  .row-data p { flex:1; margin:0; }
+  .ck-grid + .note { margin-top:var(--sp-2); }   /* la note ne colle plus à la dernière rangée de cases */
+  .row-data p, .row-data label { flex:1; margin:0; }
+  /* Liste de durée : le select natif garde son menu système, mais sa flèche est l'icône Material (plus celle du navigateur). */
+  .sel-wrap { position:relative; display:inline-flex; }
+  .sheet .sel-wrap select { flex:none; appearance:none; background:transparent; color:var(--txt); border:var(--hair) solid var(--mut); padding:0 calc(var(--icon) + var(--sp-4)) 0 var(--sp-3); cursor:pointer; }
+  .sheet .sel-wrap select:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); }
+  .sel-wrap svg { position:absolute; right:var(--sp-2); top:50%; transform:translateY(-50%); color:var(--txt); pointer-events:none; }
+  .sheet .sel-wrap option { background:var(--card); color:var(--txt); }
   .sheet .row-data button { background:transparent; color:var(--acc-txt); font-weight:700; }
   #about p { margin:var(--sp-1) 0; }
-  .allergies { margin:var(--sp-1) 0 0; font-size:var(--fs-xs); opacity:.9; }
   /* Logo AM.31 : trois masques PNG teintés en direct (couleur de l'appli, ou bleu d'origine après un double appui). */
   /* À propos centré : logo, mention puis version en gris, sur l'axe du volet. */
   #about h4 { text-align:center; }
@@ -175,18 +205,15 @@
 <body>
 <header>
   <div class="row">
-    <h1>Cantine</h1>
-    <label class="chip"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-240v-32q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v32q0 33-23.5 56.5T720-160H240q-33 0-56.5-23.5T160-240Zm80 0h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T560-640q0-33-23.5-56.5T480-720q-33 0-56.5 23.5T400-640q0 33 23.5 56.5T480-560Zm0-80Zm0 400Z"/></svg>
-      <select id="pop" aria-label="Public">
-        <option value=".Maternelle">Maternelle</option>
-        <option value=".Primaire">Primaire</option>
-        <option value="Adultes maternelle">Adultes maternelle</option>
-        <option value="Adultes primaire">Adultes primaire</option>
-      </select>
-    </label>
+    <img class="logo-app" src="icon-192.png" alt="" width="48" height="48">
+    <div class="titre"><h1>Menu Cantine</h1><p class="sous-titre">Toulouse</p></div>
+    <div class="seg pub" role="radiogroup" aria-label="Public">
+      <label class="opt"><input type="radio" name="pop" value=".Maternelle"><span>Maternelle</span></label>
+      <label class="opt"><input type="radio" name="pop" value=".Primaire"><span>Primaire</span></label>
+    </div>
+    <button type="button" id="theme-btn" class="icon-btn" aria-label="Thème : Système"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M408-412h146l25 73q3 8 10.5 13.5T606-320q15 0 23.5-12.5T633-359L519-661q-3-9-11-14t-17-5h-22q-9 0-17 5t-11 14L327-360q-5 14 3.5 27t24.5 13q10 0 17.5-5.5T383-340l25-72Zm18-52 52-150h4l52 150H426Zm-80 304H240q-33 0-56.5-23.5T160-240v-106l-77-78q-11-12-17-26.5T60-480q0-15 6-29.5T83-536l77-78v-106q0-33 23.5-56.5T240-800h106l78-77q12-11 26.5-17t29.5-6q15 0 29.5 6t26.5 17l78 77h106q33 0 56.5 23.5T800-720v106l77 78q11 12 17 26.5t6 29.5q0 15-6 29.5T877-424l-77 78v106q0 33-23.5 56.5T720-160H614l-78 77q-12 11-26.5 17T480-60q-15 0-29.5-6T424-83l-78-77Zm34-80 100 100 100-100h140v-140l100-100-100-100v-140H580L480-820 380-720H240v140L140-480l100 100v140h140Zm100-240Z"/></svg></button>
     <button type="button" id="open-settings" class="icon-btn" aria-label="Réglages"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M433-80q-27 0-46.5-18T363-142l-9-66q-13-5-24.5-12T307-235l-62 26q-25 11-50 2t-39-32l-47-82q-14-23-8-49t27-43l53-40q-1-7-1-13.5v-27q0-6.5 1-13.5l-53-40q-21-17-27-43t8-49l47-82q14-23 39-32t50 2l62 26q11-8 23-15t24-12l9-66q4-26 23.5-44t46.5-18h94q27 0 46.5 18t23.5 44l9 66q13 5 24.5 12t22.5 15l62-26q25-11 50-2t39 32l47 82q14 23 8 49t-27 43l-53 40q1 7 1 13.5v27q0 6.5-2 13.5l53 40q21 17 27 43t-8 49l-48 82q-14 23-39 32t-50-2l-60-26q-11 8-23 15t-24 12l-9 66q-4 26-23.5 44T527-80h-94Zm7-80h79l14-106q31-8 57.5-23.5T639-327l99 41 39-68-86-65q5-14 7-29.5t2-31.5q0-16-2-31.5t-7-29.5l86-65-39-68-99 42q-22-23-48.5-38.5T533-694l-13-106h-79l-14 106q-31 8-57.5 23.5T321-633l-99-41-39 68 86 64q-5 15-7 30t-2 32q0 16 2 31t7 30l-86 65 39 68 99-42q22 23 48.5 38.5T427-266l13 106Zm42-180q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Zm-2-140Z"/></svg></button>
   </div>
-  <p class="allergies">Allergènes indicatifs : en cas de doute, demande à la cantine.</p>
 </header>
 <nav class="weeknav" id="weeknav" aria-label="Semaines">
   <div class="row">
@@ -214,10 +241,12 @@
 <dialog id="settings" class="sheet" aria-labelledby="settings-title">
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h3 id="settings-title">Réglages</h3><button type="button" class="icon-btn" data-close aria-label="Fermer"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/></svg></button></div>
-  <section aria-labelledby="watch-title">
-    <div class="sec-head"><h4 id="watch-title">Allergènes à surveiller</h4><span class="cnt" id="watch-count" hidden></span></div>
-    <div class="ck-grid" id="watch"></div>
-    <p class="note">Indicatif : la mairie ne publie pas tous les allergènes, l’absence d’alerte ne garantit rien.</p>
+  <section>
+    <details id="watch-box">
+      <summary><h4 id="watch-title">Allergènes à surveiller</h4><span class="cnt" id="watch-count" hidden></span><svg class="ic chev" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-362q-8 0-15-2.5t-13-8.5L268-557q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-373q-6 6-13 8.5t-15 2.5Z"/></svg></summary>
+      <div class="ck-grid" id="watch"></div>
+      <p class="note">Indicatif : la mairie ne publie pas tous les allergènes, l’absence d’alerte ne garantit rien.</p>
+    </details>
   </section>
   <section aria-labelledby="aff-title">
     <h4 id="aff-title">Affichage</h4>
@@ -235,7 +264,14 @@
   <section aria-labelledby="data-title">
     <h4 id="data-title">Données</h4>
     <div class="row-data"><p id="maj">Menu pas encore chargé</p><button type="button" id="refresh">Actualiser</button></div>
-    <p class="note">Source : Toulouse Métropole open data.</p>
+    <div class="row-data">
+      <label for="hist">Garder les anciens menus</label>
+      <span class="sel-wrap"><select id="hist">
+        <option value="7">1 semaine</option><option value="14">2 semaines</option><option value="21">3 semaines</option><option value="30">1 mois</option><option value="60">2 mois</option>
+      </select><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-362q-8 0-15-2.5t-13-8.5L268-557q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-373q-6 6-13 8.5t-15 2.5Z"/></svg></span>
+    </div>
+    <div class="row-data"><p id="stock" role="status">Enregistré : calcul…</p><button type="button" id="vider">Vider l’historique</button></div>
+    <p class="note">Source : Toulouse Métropole open data. Les menus passés ne sont plus publiés par la mairie : seul cet appareil les garde.</p>
   </section>
   <section id="about" aria-labelledby="about-title">
     <h4 id="about-title">À propos</h4>
@@ -254,6 +290,14 @@ const DS = 'https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets
 const API = DS + 'menus/records';
 const ALL = { arachide:'Arachide', ovoproduit:'Œuf', lait:'Lait', mollusques:'Mollusques', gluten:'Gluten', fruits_a_coque:'Fruits à coque',
   sulfites:'Sulfites', crustaces:'Crustacés', sesame:'Sésame', lupin:'Lupin', poisson:'Poisson', soja:'Soja', celeri:'Céleri', moutarde:'Moutarde' };
+// Famille de couleur de chaque allergène (clé de la source) : voir les jetons --f-*.
+const FAMILLE = { gluten:'ble', ovoproduit:'oeuf', lait:'lait', arachide:'graine', fruits_a_coque:'graine', sesame:'graine',
+  poisson:'mer', crustaces:'mer', mollusques:'mer', soja:'legu', lupin:'legu', celeri:'cele', moutarde:'cele', sulfites:'sulf' };
+const FAMILLE_DE = Object.fromEntries(Object.entries(ALL).map(([k, v]) => [v, FAMILLE[k]]));
+const ICON_THEME = {   // Material Symbols Rounded : brightness_auto, light_mode, dark_mode
+  system:'M408-412h146l25 73q3 8 10.5 13.5T606-320q15 0 23.5-12.5T633-359L519-661q-3-9-11-14t-17-5h-22q-9 0-17 5t-11 14L327-360q-5 14 3.5 27t24.5 13q10 0 17.5-5.5T383-340l25-72Zm18-52 52-150h4l52 150H426Zm-80 304H240q-33 0-56.5-23.5T160-240v-106l-77-78q-11-12-17-26.5T60-480q0-15 6-29.5T83-536l77-78v-106q0-33 23.5-56.5T240-800h106l78-77q12-11 26.5-17t29.5-6q15 0 29.5 6t26.5 17l78 77h106q33 0 56.5 23.5T800-720v106l77 78q11 12 17 26.5t6 29.5q0 15-6 29.5T877-424l-77 78v106q0 33-23.5 56.5T720-160H614l-78 77q-12 11-26.5 17T480-60q-15 0-29.5-6T424-83l-78-77Zm34-80 100 100 100-100h140v-140l100-100-100-100v-140H580L480-820 380-720H240v140L140-480l100 100v140h140Zm100-240Z',
+  light:'M480-360q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35Zm0 80q-83 0-141.5-58.5T280-480q0-83 58.5-141.5T480-680q83 0 141.5 58.5T680-480q0 83-58.5 141.5T480-280ZM80-440q-17 0-28.5-11.5T40-480q0-17 11.5-28.5T80-520h80q17 0 28.5 11.5T200-480q0 17-11.5 28.5T160-440H80Zm720 0q-17 0-28.5-11.5T760-480q0-17 11.5-28.5T800-520h80q17 0 28.5 11.5T920-480q0 17-11.5 28.5T880-440h-80ZM480-760q-17 0-28.5-11.5T440-800v-80q0-17 11.5-28.5T480-920q17 0 28.5 11.5T520-880v80q0 17-11.5 28.5T480-760Zm0 720q-17 0-28.5-11.5T440-80v-80q0-17 11.5-28.5T480-200q17 0 28.5 11.5T520-160v80q0 17-11.5 28.5T480-40ZM226-678l-43-42q-12-11-11.5-28t11.5-29q12-12 29-12t28 12l42 43q11 12 11 28t-11 28q-11 12-27.5 11.5T226-678Zm494 495-42-43q-11-12-11-28.5t11-27.5q11-12 27.5-11.5T734-282l43 42q12 11 11.5 28T777-183q-12 12-29 12t-28-12Zm-42-495q-12-11-11.5-27.5T678-734l42-43q11-12 28-11.5t29 11.5q12 12 12 29t-12 28l-43 42q-12 11-28 11t-28-11ZM183-183q-12-12-12-29t12-28l43-42q12-11 28.5-11t27.5 11q12 11 11.5 27.5T282-226l-42 43q-11 12-28 11.5T183-183Zm297-297Z',
+  dark:'M480-120q-151 0-255.5-104.5T120-480q0-138 90-239.5T440-838q13-2 23 3.5t16 14.5q6 9 6.5 21t-7.5 23q-17 26-25.5 55t-8.5 61q0 90 63 153t153 63q31 0 61.5-9t54.5-25q11-7 22.5-6.5T819-479q10 5 15.5 15t3.5 24q-14 138-117.5 229T480-120Zm0-80q88 0 158-48.5T740-375q-20 5-40 8t-40 3q-123 0-209.5-86.5T364-660q0-20 3-40t8-40q-78 32-126.5 102T200-480q0 116 82 198t198 82Zm-10-270Z' };
 const LBL = { 'Agriculture Biologique':'Bio', 'Label Rouge':'Label Rouge', 'Indication Géographique Protégée':'IGP', 'Haute Valeur Environnementale':'HVE',
   'Certification Environnementale de niveau 2':'CE2', 'Bleu Blanc Coeur':'Bleu Blanc Cœur', 'Marine Stewardship Council (Pêche durable)':'MSC' };
 let loadId = 0;
@@ -273,10 +317,13 @@ function save(k, v) {
   }
 }
 
-const pop = $('pop');
-pop.value = read('pop') || '.Maternelle';
-if (!pop.value) pop.value = '.Maternelle';   // valeur stockée inconnue : on revient au défaut
-pop.onchange = () => { save('pop', pop.value); goWeek(offset, 'keep'); };
+const radiosPop = [...document.querySelectorAll('input[name=pop]')];
+const pop = {   // même interface qu'avant (pop.value), mais sur deux boutons radio
+  get value() { return (radiosPop.find(r => r.checked) || radiosPop[0]).value; },
+  set value(v) { const r = radiosPop.find(x => x.value === v); (r || radiosPop[0]).checked = true; }   // valeur stockée inconnue : défaut Maternelle
+};
+pop.value = read('pop');
+radiosPop.forEach(r => { r.onchange = () => { save('pop', pop.value); goWeek(offset, 'keep'); }; });
 $('prev').onclick = () => goWeek(offset - 1, 'auto');
 $('next').onclick = () => goWeek(offset + 1, 'auto');
 
@@ -347,7 +394,7 @@ function icon(d) {
 function vegTag() { const s = tag('Végétarien', 'v'); s.prepend(icon(ECO)); return s; }
 // Pastille d'allergène : marquée (fond foncé, icône) si l'allergène est surveillé.
 function algTag(v) {
-  if (!watchedLabels().has(v)) return tag(v, 'a');
+  if (!watchedLabels().has(v)) return tag(v, 'a' + (FAMILLE_DE[v] ? ' f-' + FAMILLE_DE[v] : ''));
   const s = tag(v, 'a hit'); s.prepend(icon(WARN)); return s;
 }
 const catOf = x => x.libelle_ordre_plat.slice(0, 2);
@@ -359,7 +406,7 @@ function dish(x, d, cat, kind, prefix = '') {
   const tg = document.createElement('span'); tg.className = 'tags';
   if (isVeg(x)) tg.append(vegTag());
   box.append(n, tg);
-  if (kind === 'tile') { const c = document.createElement('span'); c.className = 'cat'; c.textContent = cat; btn.append(c); }
+  if (kind === 'item' && /^(Pain|Laitage)$/.test(cat)) { const c = document.createElement('span'); c.className = 'cat'; c.textContent = cat; btn.append(c); }
   btn.append(box);
   btn.onclick = () => openSheet(x, d, cat);
   li.append(btn);
@@ -373,30 +420,38 @@ function dayCard(d, meals, badge, highlight) {
   if (badge) { const b = document.createElement('span'); b.className = 'badge'; b.textContent = badge; h.append(' ', b); }
   sec.append(h);
   const midi = meals.Midi || [];
-  const mains = midi.filter(x => catOf(x) === '02');
-  const sides = mains.length ? midi.filter(x => catOf(x) === '03') : [];
-  const rest = midi.filter(x => !mains.includes(x) && !sides.includes(x));
-  if (mains.length) {
-    const f = document.createElement('div'); f.className = 'feature';
-    const t = document.createElement('div'); t.className = 'feature-title'; t.textContent = 'Plat · midi';
-    const ul = document.createElement('ul');
-    ul.append(...mains.map(x => dish(x, d, 'Plat', 'main')), ...sides.map(x => dish(x, d, 'Légumes', 'side', '+ ')));
-    f.append(t, ul); sec.append(f);
-  } else if (midi.length) {
-    const t = document.createElement('div'); t.className = 'meal'; t.textContent = 'Midi'; sec.append(t);
+  const de = (...cats) => midi.filter(x => cats.includes(catOf(x)));
+  const mains = de('02');
+  const sides = mains.length ? de('03') : [];
+  const plat = [...mains, ...sides];
+  // Un bloc par service, dans l'ordre du repas : entrée, plat (+ légumes, pain), dessert (+ laitage), puis le reste inconnu.
+  const bloc = (cls, titre, lis) => {
+    const b = document.createElement('div'); b.className = 'svc ' + cls;
+    const t = document.createElement('div'); t.className = 'svc-title' + (cls === 'gouter' ? ' meal' : ''); t.textContent = titre;
+    const ul = document.createElement('ul'); ul.append(...lis);
+    b.append(t, ul); sec.append(b);
+  };
+  const item = x => dish(x, d, CAT[catOf(x)] || '', 'item');
+  const entrees = de('01'), pains = de('06'), desserts = de('05'), laitages = de('04');
+  const autres = midi.filter(x => !plat.includes(x) && !['01', '04', '05', '06'].includes(catOf(x)));
+  if (entrees.length) bloc('midi', 'Entrée', entrees.map(item));
+  if (mains.length || pains.length) {
+    // Deux plats = un choix : « ou » entre eux, et les légumes répétés sous chacun (ils accompagnent les deux).
+    const lis = [];
+    mains.forEach((x, i) => {
+      if (i) { const ou = document.createElement('li'); ou.className = 'ou'; ou.textContent = 'ou'; lis.push(ou); }
+      lis.push(dish(x, d, 'Plat', 'main'), ...sides.map(s => dish(s, d, 'Légumes', 'side', '+ ')));
+    });
+    bloc('midi feature', 'Plat · midi', [...lis, ...pains.map(item)]);
   }
-  if (rest.length) {
-    const ul = document.createElement('ul'); ul.className = 'tiles';
-    ul.append(...rest.map(x => dish(x, d, CAT[catOf(x)] || '', 'tile')));
-    sec.append(ul);
-  }
-  if (midi.length) { const p = document.createElement('p'); p.className = 'alg-sum'; p.hidden = true; sec.append(p); }
-  if (meals['Goûter'] && opts.gouter) {
-    const t = document.createElement('div'); t.className = 'meal'; t.textContent = 'Goûter'; sec.append(t);
-    const ul = document.createElement('ul');
-    ul.append(...meals['Goûter'].map(x => dish(x, d, '', 'snack')));
-    sec.append(ul);
-  }
+  if (desserts.length || laitages.length) bloc('midi dessert', 'Dessert', [...desserts, ...laitages].map(item));
+  if (autres.length) bloc('midi', mains.length ? 'Autres' : 'Midi', autres.map(item));
+  if (meals['Goûter'] && opts.gouter) bloc('gouter', 'Goûter', meals['Goûter'].map(x => dish(x, d, '', 'item')));
+  // Pied de fiche : allergènes du midi (rempli une fois la composition connue) puis mention permanente.
+  const pied = document.createElement('div'); pied.className = 'foot';
+  if (midi.length) { const p = document.createElement('p'); p.className = 'alg-sum'; p.hidden = true; pied.append(p); }
+  const m = document.createElement('p'); m.className = 'mention'; m.textContent = 'Allergènes indicatifs : en cas de doute, demande à la cantine.';
+  pied.append(m); sec.append(pied);
   return sec;
 }
 const msg = text => { const p = document.createElement('p'); p.className = 'msg'; p.textContent = text; return p; };
@@ -443,6 +498,8 @@ async function goWeek(off, pick, focus) {
   const today = parisToday();
   if (pick === 'auto' || (pick === 'keep' && !week.includes(sel)))
     sel = week.includes(today) ? today : week.find(d => days[d]) || week[0];
+  else if (pick === 'premier') sel = week.find(d => days[d]) || week[0];
+  else if (pick === 'dernier') sel = [...week].reverse().find(d => days[d]) || week[4];
   drawStrip(focus);
   render();
 }
@@ -456,12 +513,13 @@ function drawStrip(focus) {
     const on = d === sel, has = !!cur[d];
     b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
     b.className = has ? 'has' : '';
-    // Le nom accessible dit la date complète et s'il y a un menu, ce que le point ne dit qu'à l'œil.
+    // Jour sans menu : grisé et non cliquable (sauf s'il est déjà affiché, ou tant que la semaine n'est pas chargée).
+    b.disabled = !!Object.keys(cur).length && !has && !on;
+    // Le nom accessible dit la date complète et s'il y a un menu, ce que le gras et le gris ne disent qu'à l'œil.
     b.setAttribute('aria-label', longDay(d) + (Object.keys(cur).length ? (has ? ', menu publié' : ', pas de menu') : ''));
     const wd = document.createElement('span'); wd.className = 'wd'; wd.textContent = fmtDay(day(d), { weekday:'short' });
     const dn = document.createElement('span'); dn.textContent = day(d).getUTCDate();
     b.append(wd, dn);
-    if (has) { const dot = document.createElement('span'); dot.className = 'dot'; b.append(dot); }
     b.onclick = () => select(i);
     b.onkeydown = e => {
       const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
@@ -477,9 +535,11 @@ function select(i, focus) { sel = week[i]; drawStrip(focus); render(); }
 
 // Jour suivant ou précédent ; après vendredi (ou avant lundi), on passe à la semaine voisine.
 function step(dir, focus) {
-  const i = week.indexOf(sel) + dir;
+  let i = week.indexOf(sel) + dir;
+  const chargee = !!Object.keys(cur).length;
+  while (chargee && i >= 0 && i < week.length && !cur[week[i]]) i += dir;   // on saute les jours sans menu
   if (i >= 0 && i < week.length) select(i, focus);
-  else goWeek(offset + dir, dir > 0 ? 0 : 4, focus);
+  else goWeek(offset + dir, dir > 0 ? 'premier' : 'dernier', focus);
 }
 
 function render() {
@@ -560,7 +620,8 @@ function decorate(root) {
   for (const card of root.querySelectorAll('.day')) {
     card.querySelector('.watch-alert')?.remove();
     if (!w.size) continue;
-    const hits = [...card.querySelectorAll('.dish')].map(b => comp[b.dataset.code]).filter(c => c && [...c.a].some(v => w.has(v)));
+    const codes = [...new Set([...card.querySelectorAll('.dish')].map(b => b.dataset.code))];   // un plat répété sous deux plats ne compte qu'une fois
+    const hits = codes.map(k => comp[k]).filter(c => c && [...c.a].some(v => w.has(v)));
     if (!hits.length) continue;
     const noms = Object.values(ALL).filter(v => w.has(v) && hits.some(c => c.a.has(v)));
     const p = document.createElement('p'); p.className = 'watch-alert';
@@ -570,7 +631,7 @@ function decorate(root) {
   // Allergènes du midi : seulement quand la composition d'au moins un plat est connue, sinon on ne dit rien
   // (une ligne vide laisserait croire « aucun allergène »).
   for (const p of root.querySelectorAll('.alg-sum')) {
-    const cs = [...p.closest('.day').querySelectorAll('.dish.main, .dish.side, .dish.tile')].map(b => comp[b.dataset.code]).filter(Boolean);
+    const cs = [...p.closest('.day').querySelectorAll('.midi .dish')].map(b => comp[b.dataset.code]).filter(Boolean);
     if (!cs.length) continue;
     const a = Object.values(ALL).filter(v => cs.some(c => c.a.has(v)));
     p.textContent = 'Allergènes du midi : ' + (a.length ? a.join(', ') : 'aucun signalé par la source');
@@ -651,7 +712,20 @@ function applyTheme() {
   const dark = pref === 'dark' || (pref === 'system' && darkQuery.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   for (const r of document.querySelectorAll('input[name=theme]')) r.checked = r.value === pref;
+  drawThemeBtn();
 }
+// Bouton de la barre du haut : un appui passe au thème suivant (système, clair, sombre) ; l'icône dit l'état courant.
+const THEMES = [['system', 'Système', ICON_THEME.system], ['light', 'Clair', ICON_THEME.light], ['dark', 'Sombre', ICON_THEME.dark]];
+function drawThemeBtn() {
+  const [, nom, d] = THEMES.find(x => x[0] === pref) || THEMES[0];
+  $('theme-btn').setAttribute('aria-label', 'Thème : ' + nom);
+  $('theme-btn').querySelector('path').setAttribute('d', d);
+}
+$('theme-btn').onclick = () => {
+  pref = THEMES[(THEMES.findIndex(x => x[0] === pref) + 1) % THEMES.length][0];
+  save('theme', pref); applyTheme();
+  status('Thème : ' + THEMES.find(x => x[0] === pref)[1]);
+};
 darkQuery.addEventListener('change', applyTheme);
 for (const r of document.querySelectorAll('input[name=theme]')) r.onchange = () => { pref = r.value; save('theme', pref); applyTheme(); };
 applyTheme();
@@ -669,7 +743,7 @@ logoAm31.addEventListener('click', () => {
 });
 const version = $('version');
 if (version.textContent.startsWith('__')) version.textContent = 'de développement (non déployée par la CI)';
-$('open-settings').onclick = () => openModal($('settings'));
+$('open-settings').onclick = () => { openModal($('settings')); if (typeof afficherStock === 'function' && 'caches' in window) afficherStock().catch(() => {}); };   // chiffres à jour à chaque ouverture
 
 // Allergènes surveillés : clés de ALL, stockées en JSON. Valeur stockée non fiable : on ne garde que les clés connues.
 let watched = new Set();
@@ -701,6 +775,10 @@ function setWatch(k, on) {
 }
 $('watch-count').textContent = watched.size;
 $('watch-count').hidden = !watched.size;
+// Section repliée par défaut (tous les enfants n'en ont pas besoin) ; le choix d'ouvrir est gardé.
+const boiteSurv = $('watch-box');
+boiteSurv.open = read('ouvert-surveilles') === '1';
+boiteSurv.ontoggle = () => save('ouvert-surveilles', boiteSurv.open ? '1' : '0');
 
 // Affichage : goûter et pastilles de labels (vrai par défaut ; seul « 0 » stocké les coupe).
 const opts = { gouter: read('opt-gouter') !== '0', labels: read('opt-labels') !== '0' };
@@ -709,6 +787,49 @@ for (const k of ['gouter', 'labels']) {
   c.checked = opts[k];
   c.onchange = () => { opts[k] = c.checked; save('opt-' + k, c.checked ? '1' : '0'); if (week.length) render(); };
 }
+
+// Garder les anciens menus : durée en jours, comptée depuis le dernier enregistrement d'une semaine par le service worker.
+// Les menus plus vieux sont supprimés du cache « cantine-donnees » (ils ne sont plus publiés par la mairie : plus de retour possible).
+const DUREES = ['7', '14', '21', '30', '60'];
+const hist = $('hist');
+hist.value = DUREES.includes(read('historique')) ? read('historique') : '30';   // valeur stockée non fiable : retour à 1 mois
+const stock = $('stock');
+async function elaguer() {
+  if (!('caches' in window)) { stock.textContent = 'Historique indisponible : ce navigateur ne garde pas de données hors ligne.'; return; }
+  try {
+    const c = await caches.open('cantine-donnees'), limite = Date.now() - Number(hist.value) * 864e5;
+    for (const req of await c.keys()) {
+      const t = Date.parse((await c.match(req))?.headers.get('x-sauve-le') || '');
+      if (!(t >= limite)) await c.delete(req);   // sans date lisible, on supprime aussi (la semaine sera rechargée)
+    }
+    await afficherStock();
+  } catch (e) { stock.textContent = 'Historique indisponible : le stockage du navigateur a refusé. Réessaie plus tard ou libère de la place.'; }
+}
+async function afficherStock() {
+  const c = await caches.open('cantine-donnees');
+  let octets = 0; const semaines = new Set();
+  for (const req of await c.keys()) {
+    octets += (await (await c.match(req)).blob()).size;
+    const d = decodeURIComponent(req.url).match(/datemenu>=date'(\d{4}-\d\d-\d\d)/);
+    if (d) semaines.add(d[1]);
+  }
+  const taille = octets < 1024 ? octets + ' o' : (octets / 1024).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' Ko';
+  stock.textContent = 'Enregistré : ' + semaines.size + (semaines.size > 1 ? ' semaines, ' : ' semaine, ') + taille;
+}
+hist.onchange = () => { save('historique', hist.value); elaguer(); };
+let confirmerVider = 0;
+$('vider').onclick = async () => {
+  const b = $('vider');
+  if (!confirmerVider) {   // opération destructive : un second appui est nécessaire
+    b.textContent = 'Confirmer : tout effacer ?';
+    confirmerVider = setTimeout(() => { b.textContent = 'Vider l’historique'; confirmerVider = 0; }, 6000);
+    return;
+  }
+  clearTimeout(confirmerVider); confirmerVider = 0; b.textContent = 'Vider l’historique';
+  try { await caches.delete('cantine-donnees'); weeks.clear(); goWeek(offset, 'keep'); await afficherStock(); }
+  catch (e) { stock.textContent = 'Impossible de vider : le stockage du navigateur a refusé. Réessaie.'; }
+};
+elaguer();
 
 // Actualiser : on oublie les semaines gardées en mémoire et on recharge (le service worker passe par le réseau d'abord).
 $('refresh').onclick = () => { weeks.clear(); goWeek(offset, 'keep'); };

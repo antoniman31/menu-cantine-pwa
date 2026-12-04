@@ -30,7 +30,7 @@ Décidées par Antoni le 16/11/2026, mises à jour le 03/12/2026. Les règles pr
 
 ## Règles propres à ce dépôt
 
-- **Projet** : PWA en HTML/CSS/JS pur, sans framework ni étape de build, qui affiche le menu des cantines de Toulouse (maternelle, primaire, adultes), avec allergènes et labels. Hébergée sur GitHub Pages : https://antoniman31.github.io/menu-cantine-pwa/
+- **Projet** : PWA en HTML/CSS/JS pur, sans framework ni étape de build, qui affiche le menu des cantines de Toulouse (maternelle, primaire), avec allergènes et labels. Hébergée sur GitHub Pages : https://antoniman31.github.io/menu-cantine-pwa/
 - **Fichiers** : `index.html` (page, styles, script), `sw.js` (service worker réseau d'abord, cache en secours), `manifest.json`, `icon-192.png`, `icon-512.png`. Changer `CACHE` dans `sw.js` à chaque modification des fichiers de l'appli.
 - **Données** : API Opendatasoft de Toulouse Métropole (`data.toulouse-metropole.fr/api/explore/v2.1`), appelée directement depuis le navigateur (CORS ouvert). Jeux : `menus` (plats par jour, repas, public) → `plats-extrait-de-datameal` (`code_plat` → `code_recette`) → `denrees-extrait-de-datameal` (ingrédients, 14 allergènes, label). Les deux derniers passent par `/exports/json` pour ne pas être limités à 100 lignes.
 - **Pièges** :

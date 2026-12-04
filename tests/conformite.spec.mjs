@@ -81,7 +81,7 @@ for (const theme of ['Clair', 'Sombre']) {
 test('stockage en échec : le choix s’applique et un message le signale', async ({ page }) => {
   await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException('plein', 'QuotaExceededError'); }; });
   await open(page);
-  await page.locator('#pop').selectOption('.Primaire');
+  await page.getByRole('radio', { name: 'Primaire' }).check();
   await expect(page.locator('#banner')).toBeVisible();
   await expect(page.locator('#banner')).toContainText('Choix non mémorisé');
   await pickDay(page, /vendredi 4/);   // Primaire n'a de menu que le vendredi dans la fausse API
@@ -109,11 +109,6 @@ test('Réglages › À propos : logo AM.31 en bouton de 48 px, double appui alte
   await expect(logo).toHaveAttribute('data-couleur', 'app');
   expect(requetes.filter(u => /am31|logo/.test(u) && !u.startsWith('http://localhost')).length).toBe(0);
   await expect(page.locator('#about a')).toHaveCount(0);
-});
-
-test('mention d’allergènes permanente dans l’en-tête', async ({ page }) => {
-  await open(page);
-  await expect(page.locator('header .allergies')).toContainText('Allergènes indicatifs : en cas de doute, demande à la cantine.');
 });
 
 // La semaine sur deux colonnes a disparu avec la bande de jours (un seul jour affiché, choix d'Antoni) :

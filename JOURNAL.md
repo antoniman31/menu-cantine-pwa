@@ -77,3 +77,51 @@ Retour d'Antoni sur son S26 : la puce du public était une pilule alors que le r
 ### Toutes les formes en rectangle — 04/12/2026
 
 Suite du retour d'Antoni (« tout en rectangle pour être harmonieux, boutons on/off compris »). Dans Réglages : le sélecteur de thème prend le rayon des boutons (8 px), le compteur d'allergènes et la poignée celui des pastilles (4 px), les interrupteurs goûter et labels sont remplacés, à la demande d'Antoni, par des cases à cocher natives comme celles des allergènes (rectangulaires par nature, plus de rond à dessiner). Sur l'écran principal, le point sous les jours avec menu devient un petit carré. Le jeton `--r-pill` n'est plus utilisé : retiré. `CACHE` passe à `cantine-v15`. Qualité : un test dans Réglages (aucun rayon ≥ 100 px, goûter et labels en cases natives de 48 px) et une assertion sur l'écran principal, vus échouer sur l'ancien code ; 60 tests verts, lint vert.
+
+### Menus adultes retirés — 04/12/2026
+
+Demande d'Antoni : « pas de différence entre adultes et enfants, supprime les adultes ». Vérifié sur l'API avant de supprimer (menus du 23/11 au 31/12/2026, comparés sur date, repas, catégorie et nom du plat, en ignorant les codes qui ne diffèrent que par le suffixe `.ADU`, `.ENF`, `.MAT`) : le menu du midi est le même ; il ne diffère que par 2 plats du midi en primaire (10/12 et 17/12) et par des goûters. Les options « Adultes maternelle » et « Adultes primaire » sont retirées du sélecteur ; un ancien choix mémorisé retombe sur Maternelle (la valeur inconnue est déjà ignorée). `CLAUDE.md` (règles propres : description du projet) et `README.md` suivent. `CACHE` passe à `cantine-v16`. Qualité : 2 tests (options, ancien choix mémorisé), tous deux vus échouer sur l'ancien code ; 62 tests verts, lint vert.
+
+### En-tête, fiche en blocs, allergènes repliables — 04/12/2026
+
+Demandes d'Antoni : titre « Menu Cantine » avec « Toulouse » en sous-titre ; public en deux boutons (choix D parmi cinq maquettes) ; section « Allergènes à surveiller » repliable (repliée par défaut, compteur, état gardé) ; mention « Allergènes indicatifs » déplacée de l'en-tête vers le pied de la fiche ; fiche en un bloc par service (entrée, plat avec pain, dessert avec laitage, goûter, choix B) sur toute la hauteur d'écran ; goûter et allergènes du midi harmonisés avec les autres blocs.
+
+Cause du goûter noir : la classe `snack` du plat de goûter était la même que celle de la notification « Annuler » (fond sombre) ; le plat de goûter n'utilise plus que les classes des autres blocs.
+
+Contrôle des icônes : les 8 tracés SVG de l'appli ont été comparés un à un aux Material Symbols Rounded officiels (`google/material-design-icons`) : tous identiques. Un test compare désormais chaque tracé de la page à `tests/icones-material.json`, vu échouer avec un tracé inventé. La flèche de l'ancienne liste déroulante, dessinée par le navigateur, disparaît avec elle.
+
+Source collèges/lycées : aucune dans les données de Toulouse Métropole ; le jeu « Menus Occitanie Easilys » (Région) ne couvre qu'un lycée toulousain, sans menus à venir au moment de la vérification (dernier jour 04/12/2026) : abandonné sur décision d'Antoni.
+
+Tests : chaque nouveau test a été vu échouer sur le code d'avant (sauf le contrôle des icônes, vu échouer avec un tracé modifié à la main).
+
+### Pastilles d'allergènes en couleurs, « ou » entre deux plats — 04/12/2026
+
+Pastilles d'allergènes : 8 familles de couleurs au lieu d'un gris unique (blé orange, œuf jaune, lait bleu, graines et noix brun, mer turquoise, légumineuses vert, céleri/moutarde lime, sulfites violet), en jetons `--f-*` clairs et sombres. Contraste texte/fond calculé avant écriture : minimum 6,8:1 (seuil 4,5:1) ; les tests de contraste clair et sombre passent. Le texte de l'allergène reste toujours écrit (la couleur n'est jamais seule) ; un allergène surveillé garde son style foncé avec icône.
+
+Deux plats : « ou » entre eux et légumes répétés sous chacun ; le bandeau « dans N plats » compte un plat répété une seule fois.
+
+### Bouton thème, public sur écran large, check retiré — 04/12/2026
+
+Bouton de thème à gauche de Réglages (brightness_auto, light_mode, dark_mode ; nom accessible « Thème : … », annoncé au changement ; d'accord avec les boutons radio de Réglages). Public : une ligne à lui sur 384 px (une ligne unique ne tient pas : titre, sélecteur et deux boutons de 48 px dépassent 352 px), entre le titre et les boutons dès 640 px. Demande d'Antoni : l'icône « check » du public est retirée, le choix est en blanc.
+
+Défaut trouvé par le nouveau test : le choix du public n'était pas en blanc, la règle des boutons de thème l'emportait (même spécificité, écrite plus bas) ; il n'était distingué que par le gras et le check. Corrigé.
+
+### Icône de l'appli dans l'en-tête — 04/12/2026
+
+Demande d'Antoni : l'icône de l'appli à gauche de « Menu Cantine ». C'est `icon-192.png` (déjà dans le cache hors ligne), 48 px, décorative (`alt` vide : le titre dit le nom), aucune requête externe. Son fond rouge se confond avec celui de l'en-tête : seuls les couverts jaunes se voient.
+
+### Jours sans menu grisés, points retirés — 04/12/2026
+
+Demande d'Antoni : plus de points sous les jours ; les jours sans menu sont grisés et non cliquables. Le jour affiché reste actif même sans menu (cas d'aujourd'hui sans cantine), et tant que la semaine n'est pas chargée rien n'est grisé. Flèches du clavier et glisser sautent les jours sans menu ; au bord d'une semaine on arrive sur le premier (ou dernier) jour avec menu de la semaine voisine (avant : lundi ou vendredi même sans menu).
+
+Contraste : l'assistant de test `contrastFailures` ignore désormais les contrôles désactivés (WCAG 1.4.3 exempte les composants inactifs) ; un test dédié impose quand même 3:1 aux jours grisés, pour qu'ils restent lisibles. C'est un assouplissement du contrôle, écrit ici et dans le code, compensé par ce test.
+
+### « Toulouse » et icône en jaune clair — 04/12/2026
+
+Demande d'Antoni : « Toulouse » du même jaune que les couverts de l'icône. Le jaune d'origine (#FFD100) ne fait que 3,4:1 sur le rouge de l'en-tête (calcul), sous le seuil de 4,5:1. Choix d'Antoni (option 2) : jaune plus clair, **et** l'icône change aussi. Premier essai #FFF3B0 : 4,46:1 calculé, refusé ; retenu #FFF7C4 (4,62:1 calculé), jeton `--jaune-app`. `icon-192.png` et `icon-512.png` sont recolorés (les pixels mélangés fond/jaune des bords gardent leur proportion). Un test vérifie que la couleur de « Toulouse » est celle des couverts lue dans l'image et que le contraste tient 4,5:1. Anciennes icônes : dans l'historique git.
+
+### Garder les anciens menus — 04/12/2026
+
+Demande d'Antoni : garder les anciens menus en local, 1 semaine à 2 mois. Choix : liste déroulante (flèche Material, pas celle du navigateur), 1 mois par défaut, pas de « rien ». Le plafond fixe de 12 réponses du service worker devient un plafond de sécurité de 200 ; la durée se règle dans Réglages › Données. L'élagage se fait dans la page (au démarrage et au changement de durée) sur l'en-tête `x-sauve-le` : la durée court depuis le dernier enregistrement de la semaine, donc une semaine ouverte pour la dernière fois un vendredi reste disponible la durée choisie après ce jour. « Vider l'historique » demande un second appui (destructif, et les semaines passées ne reviennent pas). Échecs du stockage : message à l'écran. Limite connue : seules les semaines affichées sont enregistrées (le week-end l'appli affiche la semaine suivante, donc la semaine qui vient de finir n'est pas ré-enregistrée).
+Mesures : exports complets de la mairie 41 Ko (plats) et 282 Ko (denrées) non compressés ; le poids réel d'une semaine filtrée n'est pas mesuré, la ligne « Enregistré » le donnera sur l'appareil.
+Au passage : la note sous la grille des allergènes ne colle plus aux cases.

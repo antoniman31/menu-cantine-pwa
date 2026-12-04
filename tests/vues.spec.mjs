@@ -13,12 +13,25 @@ test('bande de jours : lun. à ven., aujourd’hui sélectionné (heure de Paris
   await expect(page.locator('#next')).toBeVisible();
 });
 
-test('un point par jour avec menu ; le nom accessible le dit', async ({ page }) => {
+test('plus de points ; jour sans menu grisé et non cliquable, jour avec menu normal', async ({ page }) => {
   await open(page);
-  await expect(page.getByRole('tab', { name: /jeudi 3 décembre, menu publié/ })).toHaveCount(1);
-  await expect(page.getByRole('tab', { name: /mercredi 2 décembre, pas de menu/ })).toHaveCount(1);
-  await expect(page.getByRole('tab', { name: /jeudi 3/ }).locator('.dot')).toHaveCount(1);
-  await expect(page.getByRole('tab', { name: /mercredi 2/ }).locator('.dot')).toHaveCount(0);
+  await expect(page.locator('.days .dot')).toHaveCount(0);
+  const mer = page.getByRole('tab', { name: /mercredi 2 décembre, pas de menu/ });
+  const ven = page.getByRole('tab', { name: /vendredi 4 décembre, menu publié/ });
+  await expect(mer).toBeDisabled();
+  await expect(ven).toBeEnabled();
+  const [cMer, cVen] = await Promise.all([mer, ven].map(l => l.evaluate(e => getComputedStyle(e).color)));
+  expect(cMer).not.toBe(cVen);                                   // grisé : visiblement différent
+  await mer.click({ force: true });                              // même forcé, rien ne se passe
+  await expect(selected(page)).toHaveAccessibleName(/jeudi 3/);
+  await expect(page.locator('.day h2')).toContainText(/jeudi 3 décembre/i);
+});
+
+test('jour sélectionné sans menu (aujourd’hui) : reste actif, message affiché', async ({ page }) => {
+  await open(page, { now: '2026-12-02T10:00:00+01:00' });   // mercredi, sans menu
+  await expect(selected(page)).toBeEnabled();
+  await expect(page.locator('main .msg')).toContainText('Pas de cantine ce jour-là');
+  await expect(page.locator('main .msg')).toContainText('Prochain menu : jeudi 3 décembre');
 });
 
 test('appui sur ven. : menu du lendemain marqué « Demain »', async ({ page }) => {
@@ -27,13 +40,6 @@ test('appui sur ven. : menu du lendemain marqué « Demain »', async ({ page })
   await expect(selected(page)).toHaveAccessibleName(/vendredi 4/);
   await expect(page.locator('.day h2')).toContainText(/vendredi 4 décembre/i);
   await expect(page.locator('.day .badge')).toHaveText('Demain');
-});
-
-test('jour sans menu : message et prochain menu de la semaine', async ({ page }) => {
-  await open(page);
-  await pickDay(page, /mercredi 2/);
-  await expect(page.locator('main .msg')).toContainText('Pas de cantine ce jour-là');
-  await expect(page.locator('main .msg')).toContainText('Prochain menu : jeudi 3 décembre');
 });
 
 test('le week-end : semaine suivante, premier jour avec menu', async ({ page }) => {
@@ -48,7 +54,7 @@ test('glisser : jour suivant / précédent, en changeant de semaine aux bords', 
   await expect(selected(page)).toHaveAccessibleName(/vendredi 4/);
   await swipe(page, -150);
   await expect(page.locator('#week')).toHaveText('7 déc. – 11 déc.');
-  await expect(selected(page)).toHaveAccessibleName(/lundi 7/);
+  await expect(selected(page)).toHaveAccessibleName(/mardi 8/);   // lundi 7 n'a pas de menu : on le saute
   await swipe(page, 150);
   await expect(page.locator('#week')).toHaveText('30 nov. – 4 déc.');
   await expect(selected(page)).toHaveAccessibleName(/vendredi 4/);
@@ -69,12 +75,18 @@ test('bande de jours au clavier : flèches gauche et droite', async ({ page }) =
   await expect(selected(page)).toHaveAccessibleName(/vendredi 4/);
 });
 
-test('public en puce dans la barre du haut, à côté des réglages', async ({ page }) => {
+test('public : deux boutons côte à côte sous le titre, réglages à droite', async ({ page }) => {
   await open(page);
-  const row = page.locator('header .row').first();
-  await expect(row.locator('#pop')).toBeVisible();
-  await expect(row.getByRole('button', { name: 'Réglages' })).toBeVisible();
-  await expect(page.locator('header .row')).toHaveCount(1);
+  const bas = await page.locator('header').evaluate(h => {
+    const r = s => h.querySelector(s).getBoundingClientRect();
+    return { titre: r('h1'), ss: r('.sous-titre'), grp: r('[role=radiogroup]'), reg: r('#open-settings'), labels: [...h.querySelectorAll('[role=radiogroup] label')].map(l => l.getBoundingClientRect()) };
+  });
+  expect(bas.reg.left).toBeGreaterThan(bas.titre.right - 1);          // réglages à droite du titre
+  expect(bas.grp.top).toBeGreaterThanOrEqual(bas.ss.bottom - 1);      // boutons sous le titre
+  expect(Math.abs(bas.labels[0].top - bas.labels[1].top)).toBeLessThan(1);
+  for (const b of bas.labels) expect(b.height).toBeGreaterThanOrEqual(48);
+  await expect(page.locator('header select')).toHaveCount(0);
+  await expect(page.getByRole('radio', { name: 'Maternelle' })).toBeChecked();
 });
 
 for (const scheme of ['light', 'dark']) {
@@ -85,22 +97,41 @@ for (const scheme of ['light', 'dark']) {
     const small = await days(page).evaluateAll(els => els.map(e => e.getBoundingClientRect()).filter(r => r.width < 48 || r.height < 48).length);
     expect(small).toBe(0);
     expect(await contrastFailures(page)).toEqual([]);
-    await pickDay(page, /mercredi 2/);
-    expect(await contrastFailures(page)).toEqual([]);
+    // Jour grisé : exempté par le RGAA/WCAG, mais on garde au moins 3:1 pour qu'il reste lisible.
+    const ratio = await page.getByRole('tab', { name: /mercredi 2/ }).evaluate(e => {
+      const rgb = c => c.match(/[\d.]+/g).slice(0, 3).map(Number);
+      const L = ([r, g, b]) => [r, g, b].map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const fond = rgb(getComputedStyle(document.querySelector('.weeknav')).backgroundColor);
+      const [a, b] = [L(rgb(getComputedStyle(e).color)), L(fond)].sort((x, y) => y - x);
+      return (a + 0.05) / (b + 0.05);
+    });
+    expect(ratio).toBeGreaterThanOrEqual(3);
   });
 }
 
-test('formes : puce du public en rectangle arrondi, badge « Aujourd’hui » aux coins des pastilles', async ({ page }) => {
+test('formes : boutons du public en rectangle arrondi, badge « Aujourd’hui » aux coins des pastilles', async ({ page }) => {
   await open(page);
   await expect(page.locator('.badge')).toBeVisible();
   const r = await page.evaluate(() => {
     const px = (sel) => parseFloat(getComputedStyle(document.querySelector(sel)).borderTopLeftRadius);
-    return { chip: px('.chip'), select: px('.chip select'), badge: px('.badge'), tag: px('.t'), fleche: px('#prev') };
+    return { chip: px('.pub'), badge: px('.badge'), tag: px('.t'), fleche: px('#prev') };
   });
   expect(r.chip).toBe(r.fleche);       // même rayon que les boutons flèches
-  expect(r.select).toBe(r.fleche);
   expect(r.badge).toBe(r.tag);         // même rayon que les pastilles d'allergènes et de labels
-  // Aucune forme ronde nulle part sur l'écran principal, le point des jours avec menu compris.
+  // Aucune forme ronde nulle part sur l'écran principal.
   const rondes = await page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => !e.closest('dialog') && parseFloat(getComputedStyle(e).borderTopLeftRadius) >= 100).map(e => e.tagName + '.' + e.className));
   expect(rondes).toEqual([]);
+});
+
+test('public : seulement Maternelle et Primaire (les menus adultes sont retirés)', async ({ page }) => {
+  await open(page);
+  await expect(page.getByRole('radiogroup', { name: 'Public' }).getByRole('radio')).toHaveCount(2);
+  await expect(page.getByRole('radiogroup', { name: 'Public' }).locator('label')).toHaveText(['Maternelle', 'Primaire']);
+});
+
+test('public : un ancien choix « Adultes… » mémorisé retombe sur Maternelle', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pop', 'Adultes primaire'));
+  await open(page);
+  await expect(page.getByRole('radio', { name: 'Maternelle' })).toBeChecked();
+  await expect(page.locator('.day h2')).toContainText(/jeudi 3 décembre/i);   // le menu se charge quand même
 });
