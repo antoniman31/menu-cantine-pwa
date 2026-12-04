@@ -98,9 +98,9 @@
   .suite:focus-visible, .fab:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); }
   main { padding:var(--sp-1) max(var(--sp-3), env(safe-area-inset-right)) calc(var(--sp-2) + env(safe-area-inset-bottom)) max(var(--sp-3), env(safe-area-inset-left)); max-width:var(--content-max); margin:0 auto; }
   main { flex:1; display:flex; flex-direction:column; width:100%; }
-  .day { flex:1; display:flex; flex-direction:column; background:var(--card); border-radius:var(--r-l); padding:var(--sp-1) var(--sp-3) var(--sp-2); margin-bottom:0; box-shadow:var(--shadow); scroll-margin-top:var(--sticky-gap); }
+  .day { flex:1; display:flex; flex-direction:column; background:var(--card); border-radius:var(--r-l); padding:var(--sp-3) var(--sp-4); margin-bottom:var(--sp-3); box-shadow:var(--shadow); scroll-margin-top:var(--sticky-gap); }
   .day.today { outline:var(--ring) solid var(--acc-txt); }
-  .day h2 { margin:0 0 var(--sp-1); font-size:var(--fs-m); }
+  .day h2 { margin:0 0 var(--sp-2); font-size:var(--fs-m); }
   .day h2::first-letter { text-transform:uppercase; }
   .badge { font-size:var(--fs-s); font-weight:700; background:var(--acc); color:var(--on-acc); border-radius:var(--r-s); padding:var(--gap-xs) var(--sp-2); vertical-align:middle; }
   ul { margin:0; padding:0; list-style:none; }
@@ -127,19 +127,17 @@
   .t.v svg { width:1.2em; height:1.2em; fill:currentColor; }
   /* Fiche du jour : une ligne par service (titre à gauche, plats à droite), séparées par un filet ; le plat est en vedette
      (barre colorée). Compacte pour tenir sur un écran de téléphone sans faire défiler. */
-  .svc { display:grid; grid-template-columns:minmax(0, 5rem) minmax(0, 1fr); column-gap:var(--sp-2); border-top:var(--hair) solid var(--line); padding:var(--gap-xs) 0; margin:0; }
-  .svc-title { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; margin:0; padding-top:var(--sp-2); }
+  .svc { border:var(--hair) solid var(--line); border-radius:var(--r-m); padding:var(--sp-3) var(--sp-3) var(--sp-2); margin:0 0 var(--sp-4); }
+  .svc-title { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; margin:0 0 var(--sp-1); }
   .svc li { padding:0; }
-  .feature { border-top:0; border-left:var(--bar) solid var(--acc); border-radius:var(--r-m); background:var(--bg); padding:var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-3); margin:var(--sp-1) 0; }
-  .feature .svc-title { padding-top:var(--sp-1); }
+  .feature { border-left:var(--bar) solid var(--acc); background:var(--bg); padding:var(--sp-4) var(--sp-3) var(--sp-3); }
   .dish.main .name { font-size:var(--fs-xxl); font-weight:700; }
-  .dish.item .cat { min-width:0; padding:0; margin-right:var(--sp-1); }
-  .dish.item { gap:0; overflow-wrap:anywhere; }
-  .dish.item > span:last-child { flex:1; min-width:0; }
-  .feature li.ou { padding:0; color:var(--mut); font-size:var(--fs-s); font-weight:700; text-transform:uppercase; }
+  .dish.item .cat { min-width:0; padding:0; }
+  .dish.item { flex-direction:column; gap:var(--gap-xs); overflow-wrap:anywhere; }
+  .feature li.ou { padding:var(--sp-2) 0; color:var(--mut); font-size:var(--fs-s); font-weight:700; text-transform:uppercase; }
   /* Pied : collé en bas de l'écran, pour que les allergènes restent visibles même si la fiche dépasse (texte agrandi). */
   .foot { margin-top:auto; position:sticky; bottom:0; background:var(--card); padding-top:var(--sp-1); }
-  .alg-sum { font-size:var(--fs-s); color:var(--alg-txt); margin:0 0 var(--sp-1); padding:var(--sp-1) var(--sp-2); border:var(--hair) solid var(--line); border-radius:var(--r-m); }
+  .alg-sum { font-size:var(--fs-s); color:var(--alg-txt); margin:0 0 var(--sp-2); padding:var(--sp-3); border:var(--hair) solid var(--line); border-radius:var(--r-m); }
   .mention { font-size:var(--fs-xs); color:var(--mut); margin:0; padding-bottom:var(--sp-1); }
   dialog.sheet { margin:auto 0 0; width:100%; max-width:100%; max-height:80vh; border:0; border-radius:var(--r-xl) var(--r-xl) 0 0; padding:var(--sp-4) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom)); background:var(--card); color:var(--txt); }
   @media (min-width:640px) { dialog.sheet { margin:auto; max-width:var(--sheet-max); border-radius:var(--r-xl); } }
@@ -467,7 +465,7 @@ function dayCard(d, meals, badge, highlight) {
       if (i) { const ou = document.createElement('li'); ou.className = 'ou'; ou.textContent = 'ou'; lis.push(ou); }
       lis.push(dish(x, d, 'Plat', 'main'), ...sides.map(s => dish(s, d, 'Légumes', 'side', '+ ')));
     });
-    bloc('midi feature', 'Plat', [...lis, ...pains.map(item)]);
+    bloc('midi feature', 'Plat · midi', [...lis, ...pains.map(item)]);
   }
   if (desserts.length || laitages.length) bloc('midi dessert', 'Dessert', [...desserts, ...laitages].map(item));
   if (autres.length) bloc('midi', mains.length ? 'Autres' : 'Midi', autres.map(item));

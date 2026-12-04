@@ -1,7 +1,7 @@
 // Réseau d'abord, cache en secours.
 // Deux caches : la coque de l'appli (versionnée par CACHE) et les données de la mairie (menus, plats, denrées),
 // gardées à part pour survivre aux mises à jour de l'appli et bornées à MAX_DONNEES réponses.
-const CACHE = 'cantine-v30';
+const CACHE = 'cantine-v31';
 const DONNEES = 'cantine-donnees';
 // Une semaine consultée = 3 réponses (menus, plats, denrées) : 12 réponses gardent les 4 dernières semaines vues.
 const MAX_DONNEES = 12;
