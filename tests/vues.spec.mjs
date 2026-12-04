@@ -104,3 +104,15 @@ test('formes : puce du public en rectangle arrondi, badge « Aujourd’hui » au
   const rondes = await page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => !e.closest('dialog') && parseFloat(getComputedStyle(e).borderTopLeftRadius) >= 100).map(e => e.tagName + '.' + e.className));
   expect(rondes).toEqual([]);
 });
+
+test('public : seulement Maternelle et Primaire (les menus adultes sont retirés)', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('#pop option')).toHaveText(['Maternelle', 'Primaire']);
+});
+
+test('public : un ancien choix « Adultes… » mémorisé retombe sur Maternelle', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pop', 'Adultes primaire'));
+  await open(page);
+  await expect(page.locator('#pop')).toHaveValue('.Maternelle');
+  await expect(page.locator('.day h2')).toContainText(/jeudi 3 décembre/i);   // le menu se charge quand même
+});
