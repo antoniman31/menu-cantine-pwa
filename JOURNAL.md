@@ -186,3 +186,7 @@ Demande d'Antoni : mettre dans chaque carte de la vue semaine tout ce que contie
 ### Bascule du week-end : vendredi jusqu'à dimanche 14 h — 04/12/2026
 
 Demande d'Antoni : en vues jour et semaine, passer de vendredi à lundi le dimanche après-midi. Avant, samedi et dimanche ouvraient déjà la semaine suivante. Maintenant : samedi et dimanche avant 14 h (heure de Paris), on reste sur la semaine qui vient de finir (vue jour sur vendredi, ou le dernier jour avec menu) ; dimanche à partir de 14 h, semaine suivante. Le bouton « Aujourd'hui » ramène sur cette vue d'ouverture. Le seuil est la constante `HEURE_BASCULE`. Tests : samedi 10 h, dimanche 13 h 59 et 14 h 00, et les deux week-ends de changement d'heure (25/10 et 29/03) ; vus échouer sur l'ancien code. L'ancien test du 28/03 (semaine suivante dès le samedi) a été réécrit pour la nouvelle règle. `CACHE` passe à v39.
+
+### Correction du README (hors ligne) — 04/12/2026
+
+La ligne « Hors ligne » disait « les 4 dernières semaines » : c'était le plafond de 12 réponses, relevé en #29. Elle renvoie maintenant à la durée choisie dans Réglages.
