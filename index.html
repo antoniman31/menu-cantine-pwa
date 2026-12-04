@@ -25,15 +25,17 @@
     --field-bg:#fff; --field-txt:#212121; --scrim:rgba(0,0,0,.45); --shadow:0 1px 3px rgba(0,0,0,.08);
     --logo-contour:#2464c0; --logo-remplissage:#4aabff; /* bleu d'origine du logo AM.31 */
     --lbl-bg:#E3F1E1; --lbl-txt:#1E5D1A; --alg-bg:#EFECE8; --alg-txt:#4a4a4a;
+    --hit-bg:#8A1A12; --hit-txt:#fff; --warn-bg:#FDE7E5; --warn-txt:#8A1A12;
     --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
     --r-s:4px; --r-m:8px; --r-l:12px; --r-xl:16px; --r-pill:999px;
     --fs-xs:.7rem; --fs-s:.8rem; --fs-m:1rem; --fs-l:1.1rem; --fs-xl:1.15rem;
-    --tap:48px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px; --dot:6px; --bar:4px;
+    --tap:48px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px; --dot:6px; --bar:4px; --sw-w:44px; --sw-h:24px; --thumb:18px; --grab-w:32px;
     color-scheme:light;
   }
   :root[data-theme=dark] {
     --bg:#141414; --card:#1f1f1f; --txt:#eee; --mut:#9a9a9a; --acc-txt:#FF8A80;
     --lbl-bg:#1E3A1C; --lbl-txt:#B9E4B3; --alg-bg:#333; --alg-txt:#ddd;
+    --hit-bg:#FFB4AB; --hit-txt:#5F0D07; --warn-bg:#4A1410; --warn-txt:#FFDAD5;
     color-scheme:dark;
   }
   /* Un media query ne lit pas les variables : 840px reste écrit ici, même seuil que le tableau de la règle « Standards UI/UX ». */
@@ -86,7 +88,10 @@
   .dish { all:unset; box-sizing:border-box; display:flex; gap:var(--sp-2); width:100%; min-height:var(--tap); padding:var(--sp-1) 0; cursor:pointer; border-radius:var(--r-m); }
   .dish:focus-visible { outline:var(--ring) solid var(--acc-txt); outline-offset:var(--ring); }
   .tags { display:flex; flex-wrap:wrap; gap:var(--sp-1); margin-top:var(--sp-1); }
-  .t { font-size:var(--fs-xs); border-radius:var(--r-s); padding:var(--hair) var(--sp-2); }
+  .t { font-size:var(--fs-xs); border-radius:var(--r-s); padding:var(--hair) var(--sp-2); white-space:nowrap; }
+  .t.hit { display:inline-flex; align-items:center; gap:var(--gap-xs); background:var(--hit-bg); color:var(--hit-txt); font-weight:700; }
+  .t.hit svg, .watch-alert svg { width:1.2em; height:1.2em; fill:currentColor; flex:none; }
+  .watch-alert { display:flex; align-items:center; gap:var(--sp-2); background:var(--warn-bg); color:var(--warn-txt); border-radius:var(--r-m); padding:var(--sp-2) var(--sp-3); font-size:var(--fs-s); font-weight:700; margin:0 0 var(--sp-2); }
   .t.l { background:var(--lbl-bg); color:var(--lbl-txt); }
   .t.a { background:var(--alg-bg); color:var(--alg-txt); }
   .t.v { display:inline-flex; align-items:center; gap:var(--gap-xs); background:var(--lbl-bg); color:var(--lbl-txt); }
@@ -112,10 +117,28 @@
   .sheet .sub, .sheet .note { color:var(--mut); font-size:var(--fs-s); margin:0 0 var(--sp-2); }
   .ing { list-style:none; margin:0; padding:0; }
   .ing li { display:block; padding:var(--sp-2) 0; border-top:var(--hair) solid var(--line); }
-  fieldset { border:0; margin:0 0 var(--sp-4); padding:0; }
-  legend, .sheet h4 { font-weight:700; margin:var(--sp-2) 0; padding:0; font-size:var(--fs-m); }
+  .sheet h4 { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; margin:var(--sp-4) 0 var(--sp-2); }
+  .grab { width:var(--grab-w); height:var(--sp-1); border-radius:var(--r-pill); background:var(--line); margin:0 auto var(--sp-2); }
   .opt { display:flex; align-items:center; gap:var(--sp-3); min-height:var(--tap); border-top:var(--hair) solid var(--line); cursor:pointer; }
-  .opt input { width:var(--icon); height:var(--icon); margin:0; accent-color:var(--acc); }
+  .opt span { flex:1; }
+  /* Interrupteur : une case à cocher native (role=switch), redessinée ; le rond est un dégradé, sans pseudo-élément. */
+  .opt input[role=switch] { appearance:none; flex:none; width:var(--sw-w); height:var(--sw-h); margin:0; border-radius:var(--r-pill); cursor:pointer;
+    background:radial-gradient(circle at calc(var(--sw-h) / 2) 50%, var(--on-acc) calc(var(--thumb) / 2), transparent calc(var(--thumb) / 2 + var(--hair))), var(--mut); }
+  .opt input[role=switch]:checked { background:radial-gradient(circle at calc(var(--sw-w) - var(--sw-h) / 2) 50%, var(--on-acc) calc(var(--thumb) / 2), transparent calc(var(--thumb) / 2 + var(--hair))), var(--acc); }
+  /* Thème : trois boutons radio natifs côte à côte ; l'input couvre son libellé pour rester la cible du toucher et du focus. */
+  .seg { display:flex; border:var(--hair) solid var(--mut); border-radius:var(--r-pill); overflow:hidden; }
+  .seg .opt { position:relative; flex:1; justify-content:center; border-top:0; }
+  .seg .opt + .opt { border-left:var(--hair) solid var(--mut); }
+  .seg input { appearance:none; position:absolute; inset:0; margin:0; border-radius:0; cursor:pointer; }
+  .seg .opt span { flex:none; position:relative; pointer-events:none; }
+  .seg .opt:has(:checked) { background:var(--acc); color:var(--on-acc); font-weight:700; }
+  .seg input:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:calc(-1 * var(--focus)); }
+  .chips { display:flex; flex-wrap:wrap; gap:var(--sp-2); }
+  .chips button { background:transparent; color:var(--txt); border:var(--hair) solid var(--mut); padding:0 var(--sp-3); }
+  .chips button[aria-pressed=true] { background:var(--acc); color:var(--on-acc); border-color:var(--acc); font-weight:700; }
+  .row-data { display:flex; align-items:center; gap:var(--sp-3); border-top:var(--hair) solid var(--line); min-height:var(--tap); }
+  .row-data p { flex:1; margin:0; }
+  .sheet .row-data button { background:transparent; color:var(--acc-txt); font-weight:700; }
   #about p { margin:var(--sp-1) 0; }
   .allergies { margin:var(--sp-1) 0 0; font-size:var(--fs-xs); opacity:.9; }
   /* Logo AM.31 : trois masques PNG teintés en direct (couleur de l'appli, ou bleu d'origine après un double appui). */
@@ -160,6 +183,7 @@
 <p id="status" role="status" class="sr-only"></p>
 <p id="banner" class="banner" role="alert" hidden></p>
 <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
+  <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h3 id="sheet-title">Détail du plat</h3><button type="button" class="icon-btn" data-close aria-label="Fermer"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/></svg></button></div>
   <p class="sub" id="sheet-sub"></p>
   <p class="sub" id="sheet-veg" hidden>Végétarien : déduit du libellé, indicatif.</p>
@@ -167,13 +191,31 @@
   <p class="note">Source : Toulouse Métropole open data. Allergènes et labels déduits des ingrédients de la recette.</p>
 </dialog>
 <dialog id="settings" class="sheet" aria-labelledby="settings-title">
+  <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h3 id="settings-title">Réglages</h3><button type="button" class="icon-btn" data-close aria-label="Fermer"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/></svg></button></div>
-  <fieldset>
-    <legend>Thème</legend>
-    <label class="opt"><input type="radio" name="theme" value="system"> Système</label>
-    <label class="opt"><input type="radio" name="theme" value="light"> Clair</label>
-    <label class="opt"><input type="radio" name="theme" value="dark"> Sombre</label>
-  </fieldset>
+  <section aria-labelledby="watch-title">
+    <h4 id="watch-title">Allergènes à surveiller</h4>
+    <div class="chips" id="watch"></div>
+    <p class="note">Indicatif : la mairie ne publie pas tous les allergènes, l’absence d’alerte ne garantit rien.</p>
+  </section>
+  <section aria-labelledby="aff-title">
+    <h4 id="aff-title">Affichage</h4>
+    <label class="opt"><span>Afficher le goûter</span><input type="checkbox" role="switch" id="opt-gouter"></label>
+    <label class="opt"><span>Pastilles bio et labels</span><input type="checkbox" role="switch" id="opt-labels"></label>
+  </section>
+  <section aria-labelledby="theme-title">
+    <h4 id="theme-title">Apparence</h4>
+    <div class="seg" role="radiogroup" aria-labelledby="theme-title">
+      <label class="opt"><input type="radio" name="theme" value="system"><span>Système</span></label>
+      <label class="opt"><input type="radio" name="theme" value="light"><span>Clair</span></label>
+      <label class="opt"><input type="radio" name="theme" value="dark"><span>Sombre</span></label>
+    </div>
+  </section>
+  <section aria-labelledby="data-title">
+    <h4 id="data-title">Données</h4>
+    <div class="row-data"><p id="maj">Menu pas encore chargé</p><button type="button" id="refresh">Actualiser</button></div>
+    <p class="note">Source : Toulouse Métropole open data.</p>
+  </section>
   <section id="about" aria-labelledby="about-title">
     <h4 id="about-title">À propos</h4>
     <div class="signature">
@@ -244,16 +286,22 @@ async function fetchMenus(from, to) {
     order_by: 'datemenu,ordre_plat'
   }));
   if (!r.ok) throw new Error(r.status);
-  horsLigne(r.headers.get('x-sauve-le'));
-  return r.json();
+  const sauve = r.headers.get('x-sauve-le');
+  horsLigne(sauve);
+  const t = sauve ? new Date(sauve) : new Date();
+  return { rows: await r.json(), at: isNaN(t) ? new Date() : t };
 }
 // Hors ligne, le service worker sert la dernière copie avec son heure d'enregistrement (en-tête x-sauve-le) : on la dit à l'écran.
+// « jeudi 3 décembre à 18 h 42 », en heure de Paris.
+function quandParis(t) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('fr-FR', { timeZone:'Europe/Paris', weekday:'long', day:'numeric', month:'long', hour:'numeric', minute:'2-digit', hourCycle:'h23' })
+    .formatToParts(t).map(x => [x.type, x.value]));
+  return `${p.weekday} ${p.day} ${p.month} à ${p.hour} h ${p.minute}`;
+}
 function horsLigne(sauve) {
   const b = $('banner'), t = sauve ? new Date(sauve) : null;
   if (t && !isNaN(t)) {
-    const p = Object.fromEntries(new Intl.DateTimeFormat('fr-FR', { timeZone:'Europe/Paris', weekday:'long', day:'numeric', month:'long', hour:'numeric', minute:'2-digit', hourCycle:'h23' })
-      .formatToParts(t).map(x => [x.type, x.value]));
-    b.textContent = `Hors ligne : menu enregistré le ${p.weekday} ${p.day} ${p.month} à ${p.hour} h ${p.minute}. Il a pu changer depuis ; reconnecte-toi pour l’actualiser.`;
+    b.textContent = `Hors ligne : menu enregistré le ${quandParis(t)}. Il a pu changer depuis ; reconnecte-toi pour l’actualiser.`;
     b.dataset.kind = 'horsligne'; b.hidden = false;
   } else if (b.dataset.kind === 'horsligne') { b.hidden = true; delete b.dataset.kind; }
 }
@@ -268,12 +316,18 @@ function groupDays(rows) {
 // Végétarien : la source ne le dit pas ; on le déduit du libellé (« veggie », « végé… »), d'où la mention « indicatif ».
 const isVeg = x => /veggi|vege/.test(String(x.libelle_plat ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
 const ECO = 'M216-176q-45-45-70.5-104T120-402q0-63 24-124.5T222-642q60-60 169.5-91T675-759q26 1 48 11t39 27q17 17 27 39.5t11 48.5q2 82-4.5 151.5t-21 125.5q-14.5 56-37 99.5T684-182q-53 53-112.5 77.5T450-80q-65 0-127-25.5T216-176Zm112-16q29 17 59.5 24.5T450-160q46 0 91-18.5t86-59.5q18-18 36.5-50.5t32-85Q709-426 716-500.5t2-177.5q-49-2-110.5-1.5T485-670q-61 9-116 29t-90 55q-45 45-62 89t-17 85q0 59 22.5 103.5T262-246q42-80 111-153.5T534-520q-72 63-125.5 142.5T328-192Zm0 0Zm0 0Z';
-function vegTag() {
-  const s = tag('Végétarien', 'v'), NS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
+const WARN = 'M109-120q-11 0-20-5.5T75-140q-5-9-5.5-19.5T75-180l370-640q6-10 15.5-15t19.5-5q10 0 19.5 5t15.5 15l370 640q6 10 5.5 20.5T885-140q-5 9-14 14.5t-20 5.5H109Zm69-80h604L480-720 178-200Zm302-40q17 0 28.5-11.5T520-280q0-17-11.5-28.5T480-320q-17 0-28.5 11.5T440-280q0 17 11.5 28.5T480-240Zm0-120q17 0 28.5-11.5T520-400v-120q0-17-11.5-28.5T480-560q-17 0-28.5 11.5T440-520v120q0 17 11.5 28.5T480-360Zm0-100Z';
+function icon(d) {
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
   svg.setAttribute('viewBox', '0 -960 960 960'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
-  path.setAttribute('d', ECO); svg.append(path); s.prepend(svg);
-  return s;
+  path.setAttribute('d', d); svg.append(path);
+  return svg;
+}
+function vegTag() { const s = tag('Végétarien', 'v'); s.prepend(icon(ECO)); return s; }
+// Pastille d'allergène : marquée (fond foncé, icône) si l'allergène est surveillé.
+function algTag(v) {
+  if (!watchedLabels().has(v)) return tag(v, 'a');
+  const s = tag(v, 'a hit'); s.prepend(icon(WARN)); return s;
 }
 const catOf = x => x.libelle_ordre_plat.slice(0, 2);
 function dish(x, d, cat, kind, prefix = '') {
@@ -316,7 +370,7 @@ function dayCard(d, meals, badge, highlight) {
     sec.append(ul);
   }
   if (midi.length) { const p = document.createElement('p'); p.className = 'alg-sum'; p.hidden = true; sec.append(p); }
-  if (meals['Goûter']) {
+  if (meals['Goûter'] && opts.gouter) {
     const t = document.createElement('div'); t.className = 'meal'; t.textContent = 'Goûter'; sec.append(t);
     const ul = document.createElement('ul');
     ul.append(...meals['Goûter'].map(x => dish(x, d, '', 'snack')));
@@ -337,11 +391,13 @@ const weeks = new Map();
 async function weekData(start) {
   const key = pop.value + '|' + iso(start);
   if (!weeks.has(key)) {
-    const rows = await fetchMenus(start, addDays(start, 7));
-    weeks.set(key, groupDays(rows));
+    const { rows, at } = await fetchMenus(start, addDays(start, 7));
+    weeks.set(key, { days: groupDays(rows), at });
     enrich(rows);
   }
-  return weeks.get(key);
+  const w = weeks.get(key);
+  $('maj').textContent = 'Menu chargé le ' + quandParis(w.at);
+  return w.days;
 }
 
 // Change de semaine. pick : un indice 0-4 (jour imposé), 'auto' (aujourd'hui s'il est dans la semaine, sinon
@@ -476,7 +532,19 @@ function decorate(root) {
   for (const b of root.querySelectorAll('.dish')) {
     const c = comp[b.dataset.code], tg = b.querySelector('.tags');
     if (!c) continue;
-    tg.replaceChildren(...tg.querySelectorAll('.t.v'), ...[...c.l].map(v => tag(v, 'l')), ...[...c.a].map(v => tag(v, 'a')));
+    tg.replaceChildren(...tg.querySelectorAll('.t.v'), ...(opts.labels ? [...c.l].map(v => tag(v, 'l')) : []), ...[...c.a].map(algTag));
+  }
+  // Bandeau des allergènes surveillés : seulement si un plat du jour en contient, d'après la composition connue.
+  const w = watchedLabels();
+  for (const card of root.querySelectorAll('.day')) {
+    card.querySelector('.watch-alert')?.remove();
+    if (!w.size) continue;
+    const hits = [...card.querySelectorAll('.dish')].map(b => comp[b.dataset.code]).filter(c => c && [...c.a].some(v => w.has(v)));
+    if (!hits.length) continue;
+    const noms = Object.values(ALL).filter(v => w.has(v) && hits.some(c => c.a.has(v)));
+    const p = document.createElement('p'); p.className = 'watch-alert';
+    p.append(icon(WARN), new Intl.ListFormat('fr', { type:'conjunction' }).format(noms) + ' dans ' + hits.length + (hits.length > 1 ? ' plats' : ' plat') + ' du jour');
+    card.querySelector('h2').after(p);
   }
   // Allergènes du midi : seulement quand la composition d'au moins un plat est connue, sinon on ne dit rien
   // (une ligne vide laisserait croire « aucun allergène »).
@@ -505,7 +573,7 @@ function openSheet(x, d, cat) {
     const n = document.createElement('div'); n.textContent = i.name;
     const tg = document.createElement('div'); tg.className = 'tags';
     if (i.l) tg.append(tag(i.l, 'l'));
-    i.a.forEach(v => tg.append(tag(v, 'a')));
+    i.a.forEach(v => tg.append(algTag(v)));
     li.append(n, tg); ul.append(li);
   }
   openModal(sheet);
@@ -552,6 +620,42 @@ logoAm31.addEventListener('click', () => {
 const version = $('version');
 if (version.textContent.startsWith('__')) version.textContent = 'de développement (non déployée par la CI)';
 $('open-settings').onclick = () => openModal($('settings'));
+
+// Allergènes surveillés : clés de ALL, stockées en JSON. Valeur stockée non fiable : on ne garde que les clés connues.
+let watched = new Set();
+try { const v = JSON.parse(read('surveilles') || '[]'); if (Array.isArray(v)) watched = new Set(v.filter(k => typeof k === 'string' && Object.hasOwn(ALL, k))); } catch (e) { /* valeur illisible : rien de surveillé */ }
+function watchedLabels() { return new Set([...watched].map(k => ALL[k])); }
+$('watch').replaceChildren(...Object.entries(ALL).map(([k, v]) => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = v;
+  b.setAttribute('aria-pressed', watched.has(k));
+  b.onclick = () => {
+    if (watched.has(k)) watched.delete(k); else watched.add(k);
+    b.setAttribute('aria-pressed', watched.has(k));
+    save('surveilles', JSON.stringify([...watched]));
+    decorate($('out'));
+  };
+  return b;
+}));
+
+// Affichage : goûter et pastilles de labels (vrai par défaut ; seul « 0 » stocké les coupe).
+const opts = { gouter: read('opt-gouter') !== '0', labels: read('opt-labels') !== '0' };
+for (const k of ['gouter', 'labels']) {
+  const c = $('opt-' + k);
+  c.checked = opts[k];
+  c.onchange = () => { opts[k] = c.checked; save('opt-' + k, c.checked ? '1' : '0'); if (week.length) render(); };
+}
+
+// Actualiser : on oublie les semaines gardées en mémoire et on recharge (le service worker passe par le réseau d'abord).
+$('refresh').onclick = () => { weeks.clear(); goWeek(offset, 'keep'); };
+
+// Volets : glisser la poignée (ou l'en-tête) vers le bas d'au moins 60 px ferme le volet.
+for (const dlg of document.querySelectorAll('dialog')) {
+  let y0 = null;
+  for (const el of [dlg.querySelector('.grab'), dlg.querySelector('.sheet-head')]) {
+    el.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') y0 = e.clientY; });
+    el.addEventListener('pointerup', e => { if (y0 !== null && e.clientY - y0 > 60) dlg.close(); y0 = null; });
+  }
+}
 
 goWeek(0, 'auto');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
