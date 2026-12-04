@@ -182,3 +182,21 @@ test('pied collé en bas : allergènes et mention restent visibles quand la fich
   expect(m.scroll).toBeGreaterThan(m.h);          // la page défile bien
   expect(m.bas).toBeLessThanOrEqual(m.h + 1);     // mais le pied est à l'écran sans défiler
 });
+
+// Antoni : la fiche ne doit pas coller aux jours ni au bas de la page : 16 px de chaque côté (mesuré : 12 px en haut avant).
+test('fiche : 16 px entre les jours et la fiche, et entre la fiche et le bas de la page', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('.day')).toBeVisible();
+  const haut = await page.evaluate(() => document.querySelector('.day').getBoundingClientRect().top - Math.max(...[...document.querySelectorAll('#days [role=tab]')].map(e => e.getBoundingClientRect().bottom)));
+  expect(haut).toBeGreaterThanOrEqual(16);
+  // Mesuré sur le cadre de <main> : scrollHeight est arrondi à l'entier (15,56 vu en CI), ce qui faussait la mesure.
+  const bas = await page.evaluate(() => document.querySelector('main').getBoundingClientRect().bottom - document.querySelector('.day').getBoundingClientRect().bottom);
+  expect(bas).toBeGreaterThanOrEqual(16);
+});
+
+test('semaine sans menu : la mention « Allergènes indicatifs » reste affichée sous le message', async ({ page }) => {
+  await open(page);
+  for (let i = 0; i < 4; i++) await page.locator('#next').click();   // bien au-delà des semaines de la fausse API
+  await expect(page.locator('main .msg')).toContainText('Aucun menu publié');
+  await expect(page.locator('main .mention')).toHaveText('Allergènes indicatifs : en cas de doute, demande à la cantine.');
+});

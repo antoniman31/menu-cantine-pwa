@@ -72,11 +72,11 @@ test('historique : les menus plus vieux que la durée choisie sont supprimés, l
   await ctx.close();
 });
 
-test('historique : « Enregistré » dit combien de semaines et quelle taille, « Vider » demande confirmation', async ({ browser }) => {
+test('historique : « Gardé » dit combien de semaines et quelle taille, « Vider » demande confirmation', async ({ browser }) => {
   const { ctx, page } = await withSW(browser);
   await semer(page, [['2026-11-23', 10], ['2026-11-16', 17]]);
   await page.getByRole('button', { name: 'Réglages' }).click();
-  await expect(page.locator('#stock')).toHaveText(/Enregistré : \d+ semaines?, \d+(,\d)? (Ko|o)/);
+  await expect(page.locator('#stock')).toHaveText(/Gardé : \d+ sem\., \d+(,\d)? (Ko|o)/);
   const avant = await gardees(page);
   expect(avant).toContain('2026-11-16');
   const vider = page.locator('#vider');
