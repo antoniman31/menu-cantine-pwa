@@ -15,3 +15,4 @@
 - **À vérifier sur le S26** : Réglages › Données, « Chargé : … » et « Gardé : … » sur une seule ligne ; mention « Allergènes indicatifs » visible sur une semaine sans menu.
 - **À vérifier sur le S26** : vue « Semaine » : bascule Jour / Semaine, cartes lisibles et pastilles, appui sur un jour ouvre ce jour, texte agrandi.
 - **À vérifier sur le S26** : recherche : la loupe entre thème et Réglages, le volet s'ouvre en bas avec le clavier, un plat connu est trouvé sans accent, un appui ouvre le bon jour.
+- **À vérifier sur le S26** : public et « J/S » sur une ligne (taille des boutons au pouce) ; en vue semaine, glisser change de semaine comme de jour.

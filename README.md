@@ -5,7 +5,7 @@ PWA personnelle qui affiche le menu des cantines de la Ville de Toulouse, à par
 ## État actuel
 
 - Numéro de semaine ISO 8601 (« Semaine 49 ») au-dessus des dates. Bouton flottant « Aujourd'hui » (posé 4 px au-dessus du pied de la fiche, au plus bas sans le recouvrir ; au défilement le texte glisse vers la droite et il ne reste que l'icône, le texte revient en haut de page) dès qu'on s'éloigne de la vue d'ouverture (semaine ou jour) ; il y ramène. Le week-end, la vue d'ouverture est la semaine suivante.
-- Vue « Semaine » (bascule Jour / Semaine sous les flèches, choix mémorisé) : une carte par jour avec entrée, plat(s), dessert et pastilles ; un appui sur un jour ouvre ce jour en vue Jour.
+- Vue « Semaine » (bouton « J/S » à droite du public, choix mémorisé ; glisser change de semaine) : une carte par jour avec entrée, plat(s), dessert et pastilles ; un appui sur un jour ouvre ce jour en vue Jour.
 - Recherche d'un plat (loupe entre thème et Réglages, volet du bas) : dans les menus chargés et ceux gardés sur l'appareil, sans accent ni majuscule ; un appui sur un résultat ouvre ce jour.
 - Bande de jours lun.–ven. sous les flèches de semaine : un jour affiché à la fois (midi et goûter), jours sans menu grisés et non cliquables (la flèche et le glisser sautent ces jours) ; ouverture sur aujourd'hui (heure de Paris), le week-end sur le premier jour avec menu de la semaine suivante. Un jour sans menu affiche « Pas de cantine ce jour-là » et le prochain menu de la semaine.
 - Glisser du doigt (ou flèches ← → du clavier sur la bande) : jour suivant ou précédent, avec passage à la semaine voisine après vendredi ou avant lundi. Les flèches de l'en-tête changent de semaine. Une seule requête par semaine et par public, gardée pendant la session.
