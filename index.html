@@ -133,9 +133,24 @@
   .seg .opt span { flex:none; position:relative; pointer-events:none; }
   .seg .opt:has(:checked) { background:var(--acc); color:var(--on-acc); font-weight:700; }
   .seg input:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:calc(-1 * var(--focus)); }
-  .chips { display:flex; flex-wrap:wrap; gap:var(--sp-2); }
+  /* Allergènes surveillés : cases à cocher natives sur deux colonnes, ordre fixe (cocher ne déplace rien). */
+  .sec-head { display:flex; align-items:center; gap:var(--sp-2); }
+  .cnt { font-size:var(--fs-xs); font-weight:700; background:var(--acc); color:var(--on-acc); border-radius:var(--r-pill); padding:var(--gap-xs) var(--sp-2); }
+  .ck-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--sp-2); }
+  .ck { display:flex; align-items:center; gap:var(--sp-2); min-height:var(--tap); padding:var(--sp-1) var(--sp-2); border:var(--hair) solid var(--mut); border-radius:var(--r-m); cursor:pointer; overflow-wrap:anywhere; }
+  .ck input { flex:none; width:var(--icon); height:var(--icon); margin:0; accent-color:var(--acc); }
+  .ck small { display:block; color:var(--mut); font-size:var(--fs-xs); }
+  .ck:has(:checked) { border-color:var(--acc-txt); background:var(--warn-bg); }
+  .ck:has(:checked) .ck-nom { font-weight:700; color:var(--warn-txt); }
+  .ck:has(:checked) small { color:var(--warn-txt); }
+  .ck:has(:focus-visible) { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); }
+  /* Depuis le volet d'un plat : un bouton par allergène (48 px), pressé s'il est surveillé. */
+  .chips { display:flex; flex-wrap:wrap; gap:var(--sp-2); margin:0 0 var(--sp-2); }
   .chips button { background:transparent; color:var(--txt); border:var(--hair) solid var(--mut); padding:0 var(--sp-3); }
-  .chips button[aria-pressed=true] { background:var(--acc); color:var(--on-acc); border-color:var(--acc); font-weight:700; }
+  .chips button[aria-pressed=true] { background:var(--hit-bg); color:var(--hit-txt); border-color:var(--hit-bg); font-weight:700; }
+  .snack { position:sticky; bottom:0; display:flex; align-items:center; gap:var(--sp-3); margin-top:var(--sp-3); padding:var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-3); border-radius:var(--r-m); background:var(--txt); color:var(--card); }
+  .snack span { flex:1; }
+  .sheet .snack button { background:transparent; color:var(--card); font-weight:700; text-decoration:underline; }
   .row-data { display:flex; align-items:center; gap:var(--sp-3); border-top:var(--hair) solid var(--line); min-height:var(--tap); }
   .row-data p { flex:1; margin:0; }
   .sheet .row-data button { background:transparent; color:var(--acc-txt); font-weight:700; }
@@ -190,15 +205,20 @@
   <div class="sheet-head"><h3 id="sheet-title">Détail du plat</h3><button type="button" class="icon-btn" data-close aria-label="Fermer"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/></svg></button></div>
   <p class="sub" id="sheet-sub"></p>
   <p class="sub" id="sheet-veg" hidden>Végétarien : déduit du libellé, indicatif.</p>
+  <div id="sheet-watch-box" hidden>
+    <p class="sub">Touche un allergène pour le surveiller :</p>
+    <div class="chips" id="sheet-watch"></div>
+  </div>
   <ul class="ing" id="sheet-ing"></ul>
   <p class="note">Source : Toulouse Métropole open data. Allergènes et labels déduits des ingrédients de la recette.</p>
+  <div class="snack" id="snack" role="status" hidden><span></span><button type="button">Annuler</button></div>
 </dialog>
 <dialog id="settings" class="sheet" aria-labelledby="settings-title">
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h3 id="settings-title">Réglages</h3><button type="button" class="icon-btn" data-close aria-label="Fermer"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/></svg></button></div>
   <section aria-labelledby="watch-title">
-    <h4 id="watch-title">Allergènes à surveiller</h4>
-    <div class="chips" id="watch"></div>
+    <div class="sec-head"><h4 id="watch-title">Allergènes à surveiller</h4><span class="cnt" id="watch-count" hidden></span></div>
+    <div class="ck-grid" id="watch"></div>
     <p class="note">Indicatif : la mairie ne publie pas tous les allergènes, l’absence d’alerte ne garantit rien.</p>
   </section>
   <section aria-labelledby="aff-title">
@@ -563,7 +583,14 @@ const tag = (txt, k) => { const s = document.createElement('span'); s.className 
 
 // Volet de détail par ingrédient
 const sheet = $('sheet');
+let sheetArgs = null;
 function openSheet(x, d, cat) {
+  sheetArgs = [x, d, cat];
+  $('snack').hidden = true;
+  fillSheet(x, d, cat);
+  openModal(sheet);
+}
+function fillSheet(x, d, cat) {
   $('sheet-title').textContent = tidy(x.libelle_plat);
   $('sheet-sub').textContent = (cat ? cat + ' · ' : '') + fmtDay(day(d), { weekday:'long', day:'numeric', month:'long' });
   $('sheet-veg').hidden = !isVeg(x);
@@ -579,7 +606,29 @@ function openSheet(x, d, cat) {
     i.a.forEach(v => tg.append(algTag(v)));
     li.append(n, tg); ul.append(li);
   }
-  openModal(sheet);
+  // Allergènes du plat, en boutons : un appui les met sous surveillance (ou les retire), avec Annuler.
+  const algs = c ? Object.entries(ALL).filter(([, v]) => c.a.has(v)) : [];
+  $('sheet-watch-box').hidden = !algs.length;
+  $('sheet-watch').replaceChildren(...algs.map(([k, v]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = v;
+    b.setAttribute('aria-pressed', watched.has(k));
+    b.onclick = () => {
+      const avant = watched.has(k), i = [...b.parentNode.children].indexOf(b);
+      setWatch(k, !avant);   // redessine le volet : on remet le focus sur le bouton équivalent
+      $('sheet-watch').children[i]?.focus();
+      snack(v + (avant ? ' n’est plus surveillé' : ' surveillé'), () => setWatch(k, avant));
+    };
+    return b;
+  }));
+}
+let snackTimer = 0;
+function snack(text, undo) {
+  const el = $('snack');
+  el.querySelector('span').textContent = text;
+  el.querySelector('button').onclick = () => { undo(); el.hidden = true; };
+  el.hidden = false;
+  clearTimeout(snackTimer);
+  snackTimer = setTimeout(() => { el.hidden = true; }, 6000);   // assez long pour lire et toucher Annuler
 }
 
 // Volets modaux (détail, réglages) : une entrée d'historique par volet pour que le geste retour d'Android le ferme.
@@ -628,17 +677,32 @@ $('open-settings').onclick = () => openModal($('settings'));
 let watched = new Set();
 try { const v = JSON.parse(read('surveilles') || '[]'); if (Array.isArray(v)) watched = new Set(v.filter(k => typeof k === 'string' && Object.hasOwn(ALL, k))); } catch (e) { /* valeur illisible : rien de surveillé */ }
 function watchedLabels() { return new Set([...watched].map(k => ALL[k])); }
-$('watch').replaceChildren(...Object.entries(ALL).map(([k, v]) => {
-  const b = document.createElement('button'); b.type = 'button'; b.textContent = v;
-  b.setAttribute('aria-pressed', watched.has(k));
-  b.onclick = () => {
-    if (watched.has(k)) watched.delete(k); else watched.add(k);
-    b.setAttribute('aria-pressed', watched.has(k));
-    save('surveilles', JSON.stringify([...watched]));
-    decorate($('out'));
-  };
-  return b;
+// Ordre fixe, les plus courants d'abord ; exemples repris de l'annexe II du règlement (UE) 1169/2011
+// (liste publiée sur justice.fr et sante.fr), seulement là où le texte en donne.
+const ORDRE = ['gluten', 'lait', 'ovoproduit', 'arachide', 'fruits_a_coque', 'poisson', 'crustaces', 'mollusques', 'soja', 'sesame', 'celeri', 'moutarde', 'sulfites', 'lupin'];
+const EXEMPLES = { gluten:'blé, seigle, orge, avoine', lait:'y compris le lactose', fruits_a_coque:'amandes, noisettes, noix, cajou, pécan, pistaches…', sulfites:'plus de 10 mg/kg ou 10 mg/l' };
+$('watch').replaceChildren(...ORDRE.map(k => {
+  const l = document.createElement('label'); l.className = 'ck';
+  const c = document.createElement('input'); c.type = 'checkbox'; c.value = k; c.checked = watched.has(k);
+  const t = document.createElement('span');
+  const n = document.createElement('span'); n.className = 'ck-nom'; n.textContent = ALL[k];
+  t.append(n);
+  if (EXEMPLES[k]) { const e = document.createElement('small'); e.textContent = EXEMPLES[k]; t.append(e); }
+  c.onchange = () => setWatch(k, c.checked);
+  l.append(c, t);
+  return l;
 }));
+function setWatch(k, on) {
+  if (on) watched.add(k); else watched.delete(k);
+  save('surveilles', JSON.stringify([...watched]));
+  for (const c of $('watch').querySelectorAll('input')) c.checked = watched.has(c.value);
+  $('watch-count').textContent = watched.size;
+  $('watch-count').hidden = !watched.size;
+  decorate($('out'));
+  if (sheet.open && sheetArgs) fillSheet(...sheetArgs);
+}
+$('watch-count').textContent = watched.size;
+$('watch-count').hidden = !watched.size;
 
 // Affichage : goûter et pastilles de labels (vrai par défaut ; seul « 0 » stocké les coupe).
 const opts = { gouter: read('opt-gouter') !== '0', labels: read('opt-labels') !== '0' };
