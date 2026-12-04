@@ -78,10 +78,10 @@ test('afficher le goûter : case à cocher mémorisée', async ({ page }) => {
   await expect(sw).toBeChecked();
   await sw.uncheck();
   await fermer(page);
-  await expect(page.locator('.meal', { hasText: 'Goûter' })).toHaveCount(0);
+  await expect(page.locator('.svc-title', { hasText: 'Goûter' })).toHaveCount(0);
   await page.reload();
   await expect(page.locator('.feature')).toBeVisible();
-  await expect(page.locator('.meal', { hasText: 'Goûter' })).toHaveCount(0);
+  await expect(page.locator('.svc-title', { hasText: 'Goûter' })).toHaveCount(0);
 });
 
 test('pastilles bio et labels : masquées, allergènes et Végétarien gardés', async ({ page }) => {

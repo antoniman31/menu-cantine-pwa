@@ -28,7 +28,7 @@
     --hit-bg:#8A1A12; --hit-txt:#fff; --warn-bg:#FDE7E5; --warn-txt:#8A1A12;
     --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
     --r-s:4px; --r-m:8px; --r-l:12px; --r-xl:16px;
-    --fs-xs:.7rem; --fs-s:.8rem; --fs-m:1rem; --fs-l:1.1rem; --fs-xl:1.15rem;
+    --fs-xs:.7rem; --fs-s:.8rem; --fs-m:1rem; --fs-l:1.1rem; --fs-xl:1.15rem; --fs-xxl:1.4rem;
     --tap:48px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px; --dot:6px; --bar:4px; --grab-w:32px;
     color-scheme:light;
   }
@@ -42,7 +42,7 @@
   @media (min-width:840px) { :root { --col-max:var(--content-wide); } }
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--txt); }
+  body { margin:0; min-height:100dvh; display:flex; flex-direction:column; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--txt); }
   header, .weeknav { background:var(--acc); color:var(--on-acc); padding-left:max(var(--sp-3), env(safe-area-inset-left), calc((100% - var(--col-max)) / 2)); padding-right:max(var(--sp-3), env(safe-area-inset-right), calc((100% - var(--col-max)) / 2)); }
   header { padding-top:calc(env(safe-area-inset-top) + var(--sp-2)); padding-bottom:var(--sp-1); }
   .weeknav { position:sticky; top:0; z-index:1; padding-top:var(--sp-1); padding-bottom:var(--sp-2); }
@@ -81,12 +81,12 @@
   main { touch-action:pan-y; }   /* le navigateur garde le défilement vertical, les gestes horizontaux sont pour nous */
   #week { flex:1; text-align:center; font-weight:600; }
   main { padding:var(--sp-3) max(var(--sp-3), env(safe-area-inset-right)) calc(var(--sp-3) + env(safe-area-inset-bottom)) max(var(--sp-3), env(safe-area-inset-left)); max-width:var(--content-max); margin:0 auto; }
-  .day { background:var(--card); border-radius:var(--r-l); padding:var(--sp-3) var(--sp-4); margin-bottom:var(--sp-3); box-shadow:var(--shadow); scroll-margin-top:var(--sticky-gap); }
+  main { flex:1; display:flex; flex-direction:column; width:100%; }
+  .day { flex:1; display:flex; flex-direction:column; background:var(--card); border-radius:var(--r-l); padding:var(--sp-3) var(--sp-4); margin-bottom:var(--sp-3); box-shadow:var(--shadow); scroll-margin-top:var(--sticky-gap); }
   .day.today { outline:var(--ring) solid var(--acc-txt); }
   .day h2 { margin:0 0 var(--sp-2); font-size:var(--fs-m); }
   .day h2::first-letter { text-transform:uppercase; }
   .badge { font-size:var(--fs-s); font-weight:700; background:var(--acc); color:var(--on-acc); border-radius:var(--r-s); padding:var(--gap-xs) var(--sp-2); vertical-align:middle; }
-  .meal { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; margin:var(--sp-2) 0 var(--gap-xs); }
   ul { margin:0; padding:0; list-style:none; }
   li { padding:var(--sp-1) 0; display:flex; gap:var(--sp-2); }
   li .cat { color:var(--mut); font-size:var(--fs-s); min-width:var(--cat-w); padding-top:var(--gap-xs); }
@@ -101,17 +101,18 @@
   .t.a { background:var(--alg-bg); color:var(--alg-txt); }
   .t.v { display:inline-flex; align-items:center; gap:var(--gap-xs); background:var(--lbl-bg); color:var(--lbl-txt); }
   .t.v svg { width:1.2em; height:1.2em; fill:currentColor; }
-  /* Plat en vedette : le ou les plats (catégorie 02) en grand, empilés ; les légumes (03) dessous, en « + … ». */
-  .feature { border-left:var(--bar) solid var(--acc); border-radius:var(--r-m); background:var(--bg); padding:var(--sp-2) var(--sp-3); margin:var(--sp-2) 0 var(--sp-3); }
-  .feature-title { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; }
-  .feature li { padding:0; }
-  .dish.main .name { font-size:var(--fs-l); font-weight:700; }
-  /* Entrée, laitage, dessert, pain : tuiles sur deux colonnes (minmax pour qu'un mot long ne fasse pas déborder). */
-  .tiles { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--sp-2); }
-  .tiles li { padding:0; }
-  .dish.tile { flex-direction:column; gap:var(--gap-xs); height:100%; padding:var(--sp-2); border:var(--hair) solid var(--line); overflow-wrap:anywhere; }
-  .dish.tile .cat { min-width:0; padding:0; }
-  .alg-sum { font-size:var(--fs-s); color:var(--alg-txt); margin:var(--sp-2) 0 0; }
+  /* Fiche du jour : un bloc par service (entrée, plat, dessert, goûter), bien espacés ; le plat est en vedette (barre colorée). */
+  .svc { border:var(--hair) solid var(--line); border-radius:var(--r-m); padding:var(--sp-3) var(--sp-3) var(--sp-2); margin:0 0 var(--sp-4); }
+  .svc-title { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; margin:0 0 var(--sp-1); }
+  .svc li { padding:0; }
+  .feature { border-left:var(--bar) solid var(--acc); background:var(--bg); padding:var(--sp-4) var(--sp-3) var(--sp-3); }
+  .dish.main .name { font-size:var(--fs-xxl); font-weight:700; }
+  .dish.item .cat { min-width:0; padding:0; }
+  .dish.item { flex-direction:column; gap:var(--gap-xs); overflow-wrap:anywhere; }
+  /* Pied : mêmes bloc et filet que le reste ; il colle au bas de la carte quand elle remplit l'écran. */
+  .foot { margin-top:auto; }
+  .alg-sum { font-size:var(--fs-s); color:var(--alg-txt); margin:0 0 var(--sp-2); padding:var(--sp-3); border:var(--hair) solid var(--line); border-radius:var(--r-m); }
+  .mention { font-size:var(--fs-xs); color:var(--mut); margin:0; }
   dialog.sheet { margin:auto 0 0; width:100%; max-width:100%; max-height:80vh; border:0; border-radius:var(--r-xl) var(--r-xl) 0 0; padding:var(--sp-4) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom)); background:var(--card); color:var(--txt); }
   @media (min-width:640px) { dialog.sheet { margin:auto; max-width:var(--sheet-max); border-radius:var(--r-xl); } }
   dialog.sheet::backdrop { background:var(--scrim); }
@@ -164,7 +165,6 @@
   .row-data p { flex:1; margin:0; }
   .sheet .row-data button { background:transparent; color:var(--acc-txt); font-weight:700; }
   #about p { margin:var(--sp-1) 0; }
-  .allergies { margin:var(--sp-1) 0 0; font-size:var(--fs-xs); opacity:.9; }
   /* Logo AM.31 : trois masques PNG teintés en direct (couleur de l'appli, ou bleu d'origine après un double appui). */
   /* À propos centré : logo, mention puis version en gris, sur l'axe du volet. */
   #about h4 { text-align:center; }
@@ -193,7 +193,6 @@
     <label class="opt"><input type="radio" name="pop" value=".Maternelle"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="m382-354 339-339q12-12 28-12t28 12q12 12 12 28.5T777-636L410-268q-12 12-28 12t-28-12L182-440q-12-12-11.5-28.5T183-497q12-12 28.5-12t28.5 12l142 143Z"/></svg><span>Maternelle</span></label>
     <label class="opt"><input type="radio" name="pop" value=".Primaire"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="m382-354 339-339q12-12 28-12t28 12q12 12 12 28.5T777-636L410-268q-12 12-28 12t-28-12L182-440q-12-12-11.5-28.5T183-497q12-12 28.5-12t28.5 12l142 143Z"/></svg><span>Primaire</span></label>
   </div>
-  <p class="allergies">Allergènes indicatifs : en cas de doute, demande à la cantine.</p>
 </header>
 <nav class="weeknav" id="weeknav" aria-label="Semaines">
   <div class="row">
@@ -371,7 +370,7 @@ function dish(x, d, cat, kind, prefix = '') {
   const tg = document.createElement('span'); tg.className = 'tags';
   if (isVeg(x)) tg.append(vegTag());
   box.append(n, tg);
-  if (kind === 'tile') { const c = document.createElement('span'); c.className = 'cat'; c.textContent = cat; btn.append(c); }
+  if (kind === 'item' && /^(Pain|Laitage)$/.test(cat)) { const c = document.createElement('span'); c.className = 'cat'; c.textContent = cat; btn.append(c); }
   btn.append(box);
   btn.onclick = () => openSheet(x, d, cat);
   li.append(btn);
@@ -385,30 +384,32 @@ function dayCard(d, meals, badge, highlight) {
   if (badge) { const b = document.createElement('span'); b.className = 'badge'; b.textContent = badge; h.append(' ', b); }
   sec.append(h);
   const midi = meals.Midi || [];
-  const mains = midi.filter(x => catOf(x) === '02');
-  const sides = mains.length ? midi.filter(x => catOf(x) === '03') : [];
-  const rest = midi.filter(x => !mains.includes(x) && !sides.includes(x));
-  if (mains.length) {
-    const f = document.createElement('div'); f.className = 'feature';
-    const t = document.createElement('div'); t.className = 'feature-title'; t.textContent = 'Plat · midi';
-    const ul = document.createElement('ul');
-    ul.append(...mains.map(x => dish(x, d, 'Plat', 'main')), ...sides.map(x => dish(x, d, 'Légumes', 'side', '+ ')));
-    f.append(t, ul); sec.append(f);
-  } else if (midi.length) {
-    const t = document.createElement('div'); t.className = 'meal'; t.textContent = 'Midi'; sec.append(t);
+  const de = (...cats) => midi.filter(x => cats.includes(catOf(x)));
+  const mains = de('02');
+  const sides = mains.length ? de('03') : [];
+  const plat = [...mains, ...sides];
+  // Un bloc par service, dans l'ordre du repas : entrée, plat (+ légumes, pain), dessert (+ laitage), puis le reste inconnu.
+  const bloc = (cls, titre, lis) => {
+    const b = document.createElement('div'); b.className = 'svc ' + cls;
+    const t = document.createElement('div'); t.className = 'svc-title' + (cls === 'gouter' ? ' meal' : ''); t.textContent = titre;
+    const ul = document.createElement('ul'); ul.append(...lis);
+    b.append(t, ul); sec.append(b);
+  };
+  const item = x => dish(x, d, CAT[catOf(x)] || '', 'item');
+  const entrees = de('01'), pains = de('06'), desserts = de('05'), laitages = de('04');
+  const autres = midi.filter(x => !plat.includes(x) && !['01', '04', '05', '06'].includes(catOf(x)));
+  if (entrees.length) bloc('midi', 'Entrée', entrees.map(item));
+  if (mains.length || pains.length) {
+    bloc('midi feature', 'Plat · midi', [...mains.map(x => dish(x, d, 'Plat', 'main')), ...sides.map(x => dish(x, d, 'Légumes', 'side', '+ ')), ...pains.map(item)]);
   }
-  if (rest.length) {
-    const ul = document.createElement('ul'); ul.className = 'tiles';
-    ul.append(...rest.map(x => dish(x, d, CAT[catOf(x)] || '', 'tile')));
-    sec.append(ul);
-  }
-  if (midi.length) { const p = document.createElement('p'); p.className = 'alg-sum'; p.hidden = true; sec.append(p); }
-  if (meals['Goûter'] && opts.gouter) {
-    const t = document.createElement('div'); t.className = 'meal'; t.textContent = 'Goûter'; sec.append(t);
-    const ul = document.createElement('ul');
-    ul.append(...meals['Goûter'].map(x => dish(x, d, '', 'snack')));
-    sec.append(ul);
-  }
+  if (desserts.length || laitages.length) bloc('midi dessert', 'Dessert', [...desserts, ...laitages].map(item));
+  if (autres.length) bloc('midi', mains.length ? 'Autres' : 'Midi', autres.map(item));
+  if (meals['Goûter'] && opts.gouter) bloc('gouter', 'Goûter', meals['Goûter'].map(x => dish(x, d, '', 'item')));
+  // Pied de fiche : allergènes du midi (rempli une fois la composition connue) puis mention permanente.
+  const pied = document.createElement('div'); pied.className = 'foot';
+  if (midi.length) { const p = document.createElement('p'); p.className = 'alg-sum'; p.hidden = true; pied.append(p); }
+  const m = document.createElement('p'); m.className = 'mention'; m.textContent = 'Allergènes indicatifs : en cas de doute, demande à la cantine.';
+  pied.append(m); sec.append(pied);
   return sec;
 }
 const msg = text => { const p = document.createElement('p'); p.className = 'msg'; p.textContent = text; return p; };
@@ -582,7 +583,7 @@ function decorate(root) {
   // Allergènes du midi : seulement quand la composition d'au moins un plat est connue, sinon on ne dit rien
   // (une ligne vide laisserait croire « aucun allergène »).
   for (const p of root.querySelectorAll('.alg-sum')) {
-    const cs = [...p.closest('.day').querySelectorAll('.dish.main, .dish.side, .dish.tile')].map(b => comp[b.dataset.code]).filter(Boolean);
+    const cs = [...p.closest('.day').querySelectorAll('.midi .dish')].map(b => comp[b.dataset.code]).filter(Boolean);
     if (!cs.length) continue;
     const a = Object.values(ALL).filter(v => cs.some(c => c.a.has(v)));
     p.textContent = 'Allergènes du midi : ' + (a.length ? a.join(', ') : 'aucun signalé par la source');

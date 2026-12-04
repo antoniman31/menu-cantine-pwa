@@ -8,7 +8,7 @@ test('affiche la semaine, le jour courant et l’annonce pour lecteur d’écran
   await expect(page.locator('.day.today h2')).toContainText(/jeudi 3 décembre/i);
   await expect(page.locator('.day.today .badge')).toHaveText("Aujourd'hui");
   await expect(page.locator('#status')).toHaveText(/jeudi 3 décembre, menu publié/i);
-  await expect(page.locator('.meal', { hasText: 'Goûter' })).toHaveCount(1);
+  await expect(page.locator('.svc-title', { hasText: 'Goûter' })).toHaveCount(1);
 });
 
 test('pastilles labels et allergènes, y compris recette qui est elle-même l’ingrédient', async ({ page }) => {

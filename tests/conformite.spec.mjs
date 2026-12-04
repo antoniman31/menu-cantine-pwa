@@ -111,11 +111,6 @@ test('Réglages › À propos : logo AM.31 en bouton de 48 px, double appui alte
   await expect(page.locator('#about a')).toHaveCount(0);
 });
 
-test('mention d’allergènes permanente dans l’en-tête', async ({ page }) => {
-  await open(page);
-  await expect(page.locator('header .allergies')).toContainText('Allergènes indicatifs : en cas de doute, demande à la cantine.');
-});
-
 // La semaine sur deux colonnes a disparu avec la bande de jours (un seul jour affiché, choix d'Antoni) :
 // on vérifie que la carte du jour reste bornée et l'en-tête aussi.
 test('grand écran : en-tête et carte du jour bornés', async ({ browser }) => {

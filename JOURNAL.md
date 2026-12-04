@@ -81,3 +81,15 @@ Suite du retour d'Antoni (« tout en rectangle pour être harmonieux, boutons on
 ### Menus adultes retirés — 04/12/2026
 
 Demande d'Antoni : « pas de différence entre adultes et enfants, supprime les adultes ». Vérifié sur l'API avant de supprimer (menus du 23/11 au 31/12/2026, comparés sur date, repas, catégorie et nom du plat, en ignorant les codes qui ne diffèrent que par le suffixe `.ADU`, `.ENF`, `.MAT`) : le menu du midi est le même ; il ne diffère que par 2 plats du midi en primaire (10/12 et 17/12) et par des goûters. Les options « Adultes maternelle » et « Adultes primaire » sont retirées du sélecteur ; un ancien choix mémorisé retombe sur Maternelle (la valeur inconnue est déjà ignorée). `CLAUDE.md` (règles propres : description du projet) et `README.md` suivent. `CACHE` passe à `cantine-v16`. Qualité : 2 tests (options, ancien choix mémorisé), tous deux vus échouer sur l'ancien code ; 62 tests verts, lint vert.
+
+### En-tête, fiche en blocs, allergènes repliables — 04/12/2026
+
+Demandes d'Antoni : titre « Menu Cantine » avec « Toulouse » en sous-titre ; public en deux boutons (choix D parmi cinq maquettes) ; section « Allergènes à surveiller » repliable (repliée par défaut, compteur, état gardé) ; mention « Allergènes indicatifs » déplacée de l'en-tête vers le pied de la fiche ; fiche en un bloc par service (entrée, plat avec pain, dessert avec laitage, goûter, choix B) sur toute la hauteur d'écran ; goûter et allergènes du midi harmonisés avec les autres blocs.
+
+Cause du goûter noir : la classe `snack` du plat de goûter était la même que celle de la notification « Annuler » (fond sombre) ; le plat de goûter n'utilise plus que les classes des autres blocs.
+
+Contrôle des icônes : les 8 tracés SVG de l'appli ont été comparés un à un aux Material Symbols Rounded officiels (`google/material-design-icons`) : tous identiques. Un test compare désormais chaque tracé de la page à `tests/icones-material.json`, vu échouer avec un tracé inventé. La flèche de l'ancienne liste déroulante, dessinée par le navigateur, disparaît avec elle.
+
+Source collèges/lycées : aucune dans les données de Toulouse Métropole ; le jeu « Menus Occitanie Easilys » (Région) ne couvre qu'un lycée toulousain, sans menus à venir au moment de la vérification (dernier jour 04/12/2026) : abandonné sur décision d'Antoni.
+
+Tests : chaque nouveau test a été vu échouer sur le code d'avant (sauf le contrôle des icônes, vu échouer avec un tracé modifié à la main).
