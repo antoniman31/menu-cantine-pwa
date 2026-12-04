@@ -54,12 +54,12 @@ test('recherche : une lettre ou aucun résultat donnent une phrase claire', asyn
 
 test('recherche : un appui sur un résultat ouvre la vue Jour de ce jour', async ({ page }) => {
   await open(page);
-  await page.getByRole('radio', { name: 'Semaine' }).check();       // même depuis la vue semaine
+  await page.getByRole('button', { name: 'Vue semaine (J/S)' }).click();       // même depuis la vue semaine
   await ouvrir(page);
   await page.locator('#q').fill('dahl');
   await page.locator('#q-res button').click();
   await expect(page.locator('#search')).toBeHidden();
-  await expect(page.getByRole('radio', { name: 'Jour' })).toBeChecked();
+  await expect(page.getByRole('button', { name: 'Vue semaine (J/S)' })).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('.day h2')).toContainText(/vendredi 4 décembre/i);
   await expect(page.getByRole('tab', { selected: true })).toHaveAccessibleName(/vendredi 4/);
 });
