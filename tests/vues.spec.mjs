@@ -1,72 +1,91 @@
 import { test, expect } from '@playwright/test';
-import { open, swipe, contrastFailures } from './helpers.mjs';
+import { open, pickDay, swipe, contrastFailures } from './helpers.mjs';
 
-const tab = (page, name) => page.getByRole('tab', { name });
+const days = page => page.getByRole('tablist', { name: 'Jours de la semaine' }).getByRole('tab');
+const selected = page => page.getByRole('tab', { selected: true });
 
-test('l’appli s’ouvre sur « Aujourd’hui » avec le menu du jour (heure de Paris)', async ({ page }) => {
+test('bande de jours : lun. à ven., aujourd’hui sélectionné (heure de Paris)', async ({ page }) => {
   await open(page);   // jeudi 3/12
-  await expect(tab(page, "Aujourd'hui")).toHaveAttribute('aria-selected', 'true');
+  await expect(days(page)).toHaveCount(5);
+  await expect(selected(page)).toHaveAccessibleName(/jeudi 3 décembre/);
   await expect(page.locator('.day')).toHaveCount(1);
   await expect(page.locator('.day h2')).toContainText(/jeudi 3 décembre/i);
-  await expect(page.locator('#prev')).toBeHidden();
+  await expect(page.locator('#next')).toBeVisible();
 });
 
-test('« Demain » : le lendemain, marqué « Demain »', async ({ page }) => {
+test('un point par jour avec menu ; le nom accessible le dit', async ({ page }) => {
   await open(page);
-  await tab(page, 'Demain').click();
-  await expect(page.locator('.day')).toHaveCount(1);
+  await expect(page.getByRole('tab', { name: /jeudi 3 décembre, menu publié/ })).toHaveCount(1);
+  await expect(page.getByRole('tab', { name: /mercredi 2 décembre, pas de menu/ })).toHaveCount(1);
+  await expect(page.getByRole('tab', { name: /jeudi 3/ }).locator('.dot')).toHaveCount(1);
+  await expect(page.getByRole('tab', { name: /mercredi 2/ }).locator('.dot')).toHaveCount(0);
+});
+
+test('appui sur ven. : menu du lendemain marqué « Demain »', async ({ page }) => {
+  await open(page);
+  await pickDay(page, /vendredi 4/);
+  await expect(selected(page)).toHaveAccessibleName(/vendredi 4/);
   await expect(page.locator('.day h2')).toContainText(/vendredi 4 décembre/i);
   await expect(page.locator('.day .badge')).toHaveText('Demain');
 });
 
-test('« Demain » un vendredi : le prochain jour avec menu, titré par sa date', async ({ page }) => {
-  await open(page, { now: '2026-12-04T10:00:00+01:00' });   // vendredi ; menu suivant mardi 8/12
-  await tab(page, 'Demain').click();
-  await expect(page.locator('.day h2')).toContainText(/mardi 8 décembre/i);
-  await expect(page.locator('.day .badge')).toHaveCount(0);
+test('jour sans menu : message et prochain menu de la semaine', async ({ page }) => {
+  await open(page);
+  await pickDay(page, /mercredi 2/);
+  await expect(page.locator('main .msg')).toContainText('Pas de cantine ce jour-là');
+  await expect(page.locator('main .msg')).toContainText('Prochain menu : jeudi 3 décembre');
 });
 
-test('« Aujourd’hui » un samedi : pas de cantine, et le prochain jour avec menu', async ({ page }) => {
-  await open(page, { now: '2026-12-05T10:00:00+01:00' });
-  await expect(page.locator('main .msg')).toContainText('Pas de cantine aujourd’hui');
-  await expect(page.locator('.day h2')).toContainText(/mardi 8 décembre/i);
+test('le week-end : semaine suivante, premier jour avec menu', async ({ page }) => {
+  await open(page, { now: '2026-12-05T10:00:00+01:00' });   // samedi
+  await expect(page.locator('#week')).toHaveText('7 déc. – 11 déc.');
+  await expect(selected(page)).toHaveAccessibleName(/mardi 8 décembre/);
 });
 
-test('glisser change d’onglet, puis de semaine dans l’onglet Semaine', async ({ page }) => {
+test('glisser : jour suivant / précédent, en changeant de semaine aux bords', async ({ page }) => {
   await open(page);
   await swipe(page, -150);
-  await expect(tab(page, 'Demain')).toHaveAttribute('aria-selected', 'true');
-  await swipe(page, -150);
-  await expect(tab(page, 'Semaine')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('#week')).toHaveText('30 nov. – 4 déc.');
+  await expect(selected(page)).toHaveAccessibleName(/vendredi 4/);
   await swipe(page, -150);
   await expect(page.locator('#week')).toHaveText('7 déc. – 11 déc.');
+  await expect(selected(page)).toHaveAccessibleName(/lundi 7/);
   await swipe(page, 150);
   await expect(page.locator('#week')).toHaveText('30 nov. – 4 déc.');
+  await expect(selected(page)).toHaveAccessibleName(/vendredi 4/);
 });
 
 test('un geste surtout vertical ou trop court ne change rien', async ({ page }) => {
   await open(page);
   await swipe(page, -80, 200);
   await swipe(page, -30);
-  await expect(tab(page, "Aujourd'hui")).toHaveAttribute('aria-selected', 'true');
+  await expect(selected(page)).toHaveAccessibleName(/jeudi 3/);
 });
 
-test('onglets au clavier : flèches gauche et droite', async ({ page }) => {
+test('bande de jours au clavier : flèches gauche et droite', async ({ page }) => {
   await open(page);
-  await tab(page, "Aujourd'hui").focus();
+  await selected(page).focus();
   await page.keyboard.press('ArrowRight');
-  await expect(tab(page, 'Demain')).toBeFocused();
-  await expect(tab(page, 'Demain')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: /vendredi 4/ })).toBeFocused();
+  await expect(selected(page)).toHaveAccessibleName(/vendredi 4/);
+});
+
+test('public en puce dans la barre du haut, à côté des réglages', async ({ page }) => {
+  await open(page);
+  const row = page.locator('header .row').first();
+  await expect(row.locator('#pop')).toBeVisible();
+  await expect(row.getByRole('button', { name: 'Réglages' })).toBeVisible();
+  await expect(page.locator('header .row')).toHaveCount(1);
 });
 
 for (const scheme of ['light', 'dark']) {
-  test(`onglets : 48 px et contraste en thème ${scheme === 'light' ? 'clair' : 'sombre'}`, async ({ page }) => {
+  test(`bande de jours : 48 px et contraste en thème ${scheme === 'light' ? 'clair' : 'sombre'}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });
     await open(page);
     await expect(page.locator('.day')).toHaveCount(1);
-    const small = await page.getByRole('tab').evaluateAll(els => els.map(e => e.getBoundingClientRect()).filter(r => r.width < 48 || r.height < 48).length);
+    const small = await days(page).evaluateAll(els => els.map(e => e.getBoundingClientRect()).filter(r => r.width < 48 || r.height < 48).length);
     expect(small).toBe(0);
+    expect(await contrastFailures(page)).toEqual([]);
+    await pickDay(page, /mercredi 2/);
     expect(await contrastFailures(page)).toEqual([]);
   });
 }

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openWeek as open, fakeApi, contrastFailures } from './helpers.mjs';
+import { open, pickDay, fakeApi, contrastFailures } from './helpers.mjs';
 
 test('Réglages › À propos : signature et version non vide', async ({ page }) => {
   await open(page);
@@ -40,7 +40,6 @@ async function inZone(browser, timezoneId, now) {
   await page.clock.setFixedTime(new Date(now));
   await fakeApi(page);
   await page.goto('http://localhost:4173/');
-  await page.getByRole('tab', { name: 'Semaine' }).click();
   return { ctx, page };
 }
 
@@ -85,6 +84,7 @@ test('stockage en échec : le choix s’applique et un message le signale', asyn
   await page.locator('#pop').selectOption('.Primaire');
   await expect(page.locator('#banner')).toBeVisible();
   await expect(page.locator('#banner')).toContainText('Choix non mémorisé');
+  await pickDay(page, /vendredi 4/);   // Primaire n'a de menu que le vendredi dans la fausse API
   await expect(page.locator('main li')).toHaveText(/Poisson pane/);
 });
 
@@ -111,20 +111,21 @@ test('Réglages › À propos : logo AM.31 en bouton de 48 px, double appui alte
   await expect(page.locator('#about a')).toHaveCount(0);
 });
 
-test('mention d’allergènes permanente sous les onglets', async ({ page }) => {
+test('mention d’allergènes permanente dans l’en-tête', async ({ page }) => {
   await open(page);
   await expect(page.locator('header .allergies')).toContainText('Allergènes indicatifs : en cas de doute, demande à la cantine.');
 });
 
-test('grand écran : en-tête borné et semaine sur deux colonnes', async ({ browser }) => {
+// La semaine sur deux colonnes a disparu avec la bande de jours (un seul jour affiché, choix d'Antoni) :
+// on vérifie que la carte du jour reste bornée et l'en-tête aussi.
+test('grand écran : en-tête et carte du jour bornés', async ({ browser }) => {
   const ctx = await browser.newContext({ locale: 'fr-FR', serviceWorkers: 'block', viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
   await fakeApi(page);
   await page.goto('http://localhost:4173/');
-  await page.getByRole('tab', { name: 'Semaine' }).click();
   await expect(page.locator('.day').first()).toBeVisible();
-  const cols = await page.evaluate(() => getComputedStyle(document.getElementById('out')).gridTemplateColumns.split(' ').length);
-  expect(cols).toBe(2);
+  const carte = await page.evaluate(() => document.querySelector('.day').getBoundingClientRect().width);
+  expect(carte).toBeLessThanOrEqual(960);
   const larg = await page.evaluate(() => document.querySelector('header .row').getBoundingClientRect().width);
   expect(larg).toBeLessThanOrEqual(960);
   await ctx.close();
