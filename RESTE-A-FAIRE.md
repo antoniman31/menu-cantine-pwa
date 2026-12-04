@@ -12,5 +12,4 @@
 - **À vérifier sur le S26** : « Semaine N » lisible au-dessus des dates ; bouton « Aujourd'hui » (apparaît en changeant de jour ou de semaine, ne recouvre pas les allergènes, ramène au bon jour).
 - **À vérifier sur le S26** : jours « Lun. 30 » sur une ligne, lisibles ; un appui juste au-dessus ou en dessous d'un jour le sélectionne bien (zone tactile de 48 px).
 - **À vérifier sur le S26** : police de la fiche d'origine : lisible, la fiche défile un peu, allergènes et mention restent visibles en bas.
-- **À vérifier sur le S26** : pastille « Suite » apparaît quand la fiche dépasse, ne recouvre ni le pied ni « Aujourd'hui », défile jusqu'en bas et disparaît.
-- **À vérifier sur le S26** : fiche comme en PR #20 (titres au-dessus, espaces larges) : défilement avec pastille « Suite », pied collé toujours lisible.
+- **À vérifier sur le S26** : espace de 16 px entre les jours et la fiche, et entre la fiche et le bas de l'écran.

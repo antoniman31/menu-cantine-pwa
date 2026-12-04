@@ -154,3 +154,7 @@ Demande d'Antoni : une indication qu'il faut défiler pour voir toute la fiche (
 ### Fiche remise comme en PR #20 — 04/12/2026
 
 Demande d'Antoni (capture « fit-trio » : un bloc par service, titre au-dessus, « Pain » au-dessus de « Baguette », grands espaces), choix « la fiche seulement ». Retour aux règles CSS de la PR #20 pour `.svc`, `.svc-title`, `.feature`, `.dish.item`, `li.ou`, `.alg-sum`, `.day` (marges et rembourrage), et au titre « Plat · midi ». Gardés : jours sur une ligne, n° de semaine, « Aujourd'hui », pastille « Suite », pied collé, police d'origine. Tests : titres au-dessus (au lieu de « à gauche »), « Plat · midi » ; les tests « pied sous les blocs » se mesurent en bas de page (le pied collé est alors à sa place naturelle). `CACHE` passe à v31.
+
+### Pastille « Suite » retirée, espace autour de la fiche — 04/12/2026
+
+Demande d'Antoni : supprimer la pastille « Suite » (PR #23) et agrandir l'espace entre les jours et la fiche. Mesuré avant : 12 px entre le bas des jours et le haut de la fiche, 20 px en bas de page. Choix d'Antoni : 16 px en haut, et le même en bas. Fait : `main` passe à 8 px de rembourrage haut, `.day` à 8 px de marge basse (jetons `--sp-2`). Retiré : bouton, CSS, JS et tests de « Suite ». Nouveau test : 16 px haut et bas, vu échouer sur l'ancien code (12 px reçus). `CACHE` passe à v32.

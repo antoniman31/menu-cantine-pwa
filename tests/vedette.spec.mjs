@@ -182,3 +182,14 @@ test('pied collé en bas : allergènes et mention restent visibles quand la fich
   expect(m.scroll).toBeGreaterThan(m.h);          // la page défile bien
   expect(m.bas).toBeLessThanOrEqual(m.h + 1);     // mais le pied est à l'écran sans défiler
 });
+
+// Antoni : la fiche ne doit pas coller aux jours ni au bas de la page : 16 px de chaque côté (mesuré : 12 px en haut avant).
+test('fiche : 16 px entre les jours et la fiche, et entre la fiche et le bas de la page', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('.day')).toBeVisible();
+  const haut = await page.evaluate(() => document.querySelector('.day').getBoundingClientRect().top - Math.max(...[...document.querySelectorAll('#days [role=tab]')].map(e => e.getBoundingClientRect().bottom)));
+  expect(haut).toBeGreaterThanOrEqual(16);
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  const bas = await page.evaluate(() => document.documentElement.scrollHeight - (document.querySelector('.day').getBoundingClientRect().bottom + scrollY));
+  expect(bas).toBeGreaterThanOrEqual(16);
+});
