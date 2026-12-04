@@ -77,6 +77,7 @@ jobs:
         run: |
           mkdir _site
           cp index.html sw.js manifest.json icon-192.png icon-512.png _site/
+          cp -r logo _site/
           VERSION="$(git rev-parse --short HEAD) · $(TZ=Europe/Paris date '+%d/%m/%Y %H:%M')"
           sed -i "s|__VERSION__|${VERSION}|" _site/index.html
           if grep -q '__VERSION__' _site/index.html; then echo "Version non injectée"; exit 1; fi
