@@ -31,7 +31,7 @@
     --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
     --r-s:4px; --r-m:8px; --r-l:12px; --r-xl:16px;
     --fs-xs:.7rem; --fs-s:.8rem; --fs-m:1rem; --fs-l:1.1rem; --fs-xl:1.15rem; --fs-xxl:1.4rem; --fs-fiche:.9rem; --fs-fiche-l:1.05rem;
-    --tap:48px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px; --bar:4px; --grab-w:32px;
+    --tap:48px; --jour-h:40px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px; --bar:4px; --grab-w:32px;
     color-scheme:light;
   }
   :root[data-theme=dark] {
@@ -74,8 +74,10 @@
   .seg.pub .opt:has(:checked) input:focus-visible { outline-color:var(--acc); }
   /* Bande de jours : un jour avec menu est en gras ; sans menu, police normale, grisé et désactivé (sans opacité, pour garder le contraste). */
   .days { display:grid; grid-template-columns:repeat(5, 1fr); gap:var(--sp-1); margin-top:var(--sp-1); }
-  .days [role=tab] { display:flex; flex-direction:column; align-items:center; gap:var(--gap-xs); background:transparent; padding:var(--sp-1) 0; min-width:0; font-weight:400; line-height:1.2; border-radius:var(--r-l); }
+  /* Une seule ligne « Lun. 30 » : le bouton est dessiné plus bas (--jour-h) pour gagner de la place, mais sa zone tactile reste de 48 px grâce au ::before (marge vide au-dessus et en dessous). */
+  .days [role=tab] { position:relative; display:flex; flex-direction:row; justify-content:center; align-items:center; gap:var(--sp-1); background:transparent; padding:0; min-height:var(--jour-h); white-space:nowrap; min-width:0; font-weight:400; line-height:1.2; border-radius:var(--r-l); }
   .days [role=tab].has { font-weight:700; }
+  .days [role=tab]::before { content:''; position:absolute; inset:calc((var(--tap) - var(--jour-h)) / -2) 0; }
   .days .wd { font-size:var(--fs-s); }
   .days [role=tab]:disabled { color:color-mix(in srgb, var(--on-acc) 72%, var(--acc)); cursor:default; }   /* grisé, mais assez clair pour rester lisible */
   .days [role=tab][aria-selected=true] { background:var(--on-acc); color:var(--acc); }

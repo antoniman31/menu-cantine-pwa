@@ -94,8 +94,8 @@ for (const scheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: scheme });
     await open(page);
     await expect(page.locator('.day')).toHaveCount(1);
-    const small = await days(page).evaluateAll(els => els.map(e => e.getBoundingClientRect()).filter(r => r.width < 48 || r.height < 48).length);
-    expect(small).toBe(0);
+    const small = await days(page).evaluateAll(els => els.map(e => e.getBoundingClientRect()).filter(r => r.width < 48).length);
+    expect(small).toBe(0);   // la hauteur est dessinée à 40 px, la zone tactile de 48 px est vérifiée dans menu.spec.mjs (::before)
     expect(await contrastFailures(page)).toEqual([]);
     // Jour grisé : exempté par le RGAA/WCAG, mais on garde au moins 3:1 pour qu'il reste lisible.
     const ratio = await page.getByRole('tab', { name: /mercredi 2/ }).evaluate(e => {
