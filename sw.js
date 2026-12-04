@@ -1,10 +1,12 @@
 // Réseau d'abord, cache en secours.
 // Deux caches : la coque de l'appli (versionnée par CACHE) et les données de la mairie (menus, plats, denrées),
 // gardées à part pour survivre aux mises à jour de l'appli et bornées à MAX_DONNEES réponses.
-const CACHE = 'cantine-v36';
+const CACHE = 'cantine-v37';
 const DONNEES = 'cantine-donnees';
-// Une semaine consultée = 3 réponses (menus, plats, denrées) : 12 réponses gardent les 4 dernières semaines vues.
-const MAX_DONNEES = 12;
+// Plafond de sécurité, jamais atteint avec les durées de Réglages (la page supprime par date) : il ne sert qu'à l'option « Illimité ».
+// Une semaine consultée = 3 réponses (menus, plats, denrées) : 2000 réponses font environ 660 semaines pour un seul public (estimation).
+// (Il valait 12 jusqu'ici : le cache ne gardait que ~4 semaines, quelle que soit la durée choisie.)
+const MAX_DONNEES = 2000;
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png',
   'logo/am31-masque-contour.png', 'logo/am31-masque-remplissage.png', 'logo/am31-masque-reflets.png'];
 
