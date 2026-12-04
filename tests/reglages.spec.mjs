@@ -5,6 +5,11 @@ const reglages = async page => {
   await page.getByRole('button', { name: 'Réglages' }).click();
   return page.getByRole('dialog', { name: 'Réglages' });
 };
+// La section « Allergènes à surveiller » est repliée par défaut : on la déplie avant de cocher.
+async function deplier(dlg) {
+  if (!(await dlg.locator('#watch-box').evaluate(d => d.open))) await dlg.locator('#watch-box > summary').click();
+  await expect(dlg.locator('#watch')).toBeVisible();
+}
 // Fermer remonte l'historique (geste retour) : on attend la fin avant un éventuel rechargement.
 async function fermer(page) {
   await page.getByRole('dialog', { name: 'Réglages' }).getByRole('button', { name: 'Fermer' }).click();
@@ -29,6 +34,7 @@ test('thème : trois boutons sur une seule ligne, de 48 px', async ({ page }) =>
 test('allergène surveillé : case cochée, choix gardé, pastilles marquées et bandeau sur la carte', async ({ page }) => {
   await open(page);
   const dlg = await reglages(page);
+  await deplier(dlg);
   await expect(dlg.locator('#watch').getByRole('checkbox')).toHaveCount(14);
   const gluten = dlg.getByRole('checkbox', { name: /^Gluten/ });
   await expect(gluten).not.toBeChecked();
@@ -134,6 +140,7 @@ test('À propos centré : titre, logo, mention et version sur l’axe du volet',
 test('sélecteur d’allergènes : deux colonnes, ordre fixe, cases de 48 px, exemples du texte officiel', async ({ page }) => {
   await open(page);
   const dlg = await reglages(page);
+  await deplier(dlg);
   const cases = dlg.locator('#watch label');
   await expect(cases.locator('.ck-nom')).toHaveText(['Gluten', 'Lait', 'Œuf', 'Arachide', 'Fruits à coque', 'Poisson', 'Crustacés',
     'Mollusques', 'Soja', 'Sésame', 'Céleri', 'Moutarde', 'Sulfites', 'Lupin']);
@@ -168,12 +175,14 @@ test('depuis le détail d’un plat : surveiller un allergène, puis Annuler', a
   await page.keyboard.press('Escape');
   await expect(page.locator('.watch-alert')).toHaveText('Gluten dans 3 plats du jour');
   const dlg = await reglages(page);
+  await deplier(dlg);
   await expect(dlg.getByRole('checkbox', { name: /^Gluten/ })).toBeChecked();
 });
 
 test('formes : plus aucune pilule dans Réglages, thème compris ; goûter et labels en cases à cocher', async ({ page }) => {
   await open(page);
   const dlg = await reglages(page);
+  await deplier(dlg);
   await dlg.getByRole('checkbox', { name: /^Gluten/ }).check();   // fait apparaître le compteur
   await expect(dlg.locator('#watch-count')).toBeVisible();
   const pilules = await dlg.evaluate(d => [...d.querySelectorAll('*')].filter(e => {
@@ -190,4 +199,39 @@ test('formes : plus aucune pilule dans Réglages, thème compris ; goûter et la
     expect(r.h).toBeGreaterThanOrEqual(48);
     expect(r.appearance).not.toBe('none');   // case native, pas redessinée
   }
+});
+
+test('allergènes à surveiller : section repliée par défaut avec chevron et compteur, état mémorisé', async ({ page }) => {
+  await page.addInitScript(() => { if (!sessionStorage.getItem('init')) { sessionStorage.setItem('init', '1'); localStorage.setItem('surveilles', '["gluten","lait"]'); } });
+  await open(page);
+  const dlg = await reglages(page);
+  const tete = dlg.locator('#watch-box > summary');
+  await expect(tete).toBeVisible();
+  expect((await tete.boundingBox()).height).toBeGreaterThanOrEqual(48);
+  await expect(dlg.locator('#watch')).toBeHidden();                   // repliée : les 14 cases ne prennent pas de place
+  await expect(dlg.locator('#watch-count')).toHaveText('2');          // mais le compteur reste lisible
+  await expect(tete.locator('svg')).toHaveCount(1);                   // chevron Material (expand_more)
+  await tete.click();
+  await expect(dlg.locator('#watch')).toBeVisible();
+  const ouvert = await tete.locator('svg').evaluate(s => getComputedStyle(s).transform);
+  expect(ouvert).not.toBe('none');                                    // chevron retourné quand c'est ouvert
+  await fermer(page);
+  await page.reload();
+  const dlg2 = await reglages(page);
+  await expect(dlg2.locator('#watch')).toBeVisible();                 // l'état ouvert est gardé
+  await dlg2.locator('#watch-box > summary').click();
+  await expect(dlg2.locator('#watch')).toBeHidden();
+  await fermer(page);
+  await page.reload();
+  await expect(await (await reglages(page)).locator('#watch')).toBeHidden();
+});
+
+test('allergènes à surveiller : au clavier, Entrée déplie et replie', async ({ page }) => {
+  await open(page);
+  const dlg = await reglages(page);
+  await dlg.locator('#watch-box > summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(dlg.locator('#watch')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(dlg.locator('#watch')).toBeHidden();
 });

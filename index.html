@@ -137,7 +137,13 @@
   .seg .opt:has(:checked) { background:var(--acc); color:var(--on-acc); font-weight:700; }
   .seg input:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:calc(-1 * var(--focus)); }
   /* Allergènes surveillés : cases à cocher natives sur deux colonnes, ordre fixe (cocher ne déplace rien). */
-  .sec-head { display:flex; align-items:center; gap:var(--sp-2); }
+  /* Allergènes à surveiller : section repliable (details natif : clavier et lecteur d'écran gérés par le navigateur). */
+  #watch-box > summary { display:flex; align-items:center; gap:var(--sp-2); min-height:var(--tap); cursor:pointer; list-style:none; }
+  #watch-box > summary::-webkit-details-marker { display:none; }
+  #watch-box > summary h4 { margin:0; flex:1; }
+  #watch-box > summary:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); border-radius:var(--r-m); }
+  #watch-box .chev { flex:none; color:var(--acc-txt); }
+  #watch-box[open] .chev { transform:rotate(180deg); }
   .cnt { font-size:var(--fs-xs); font-weight:700; background:var(--acc); color:var(--on-acc); border-radius:var(--r-s); padding:var(--gap-xs) var(--sp-2); }
   .ck-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--sp-2); }
   .ck { display:flex; align-items:center; gap:var(--sp-2); min-height:var(--tap); padding:var(--sp-1) var(--sp-2); border:var(--hair) solid var(--mut); border-radius:var(--r-m); cursor:pointer; overflow-wrap:anywhere; }
@@ -215,10 +221,12 @@
 <dialog id="settings" class="sheet" aria-labelledby="settings-title">
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h3 id="settings-title">Réglages</h3><button type="button" class="icon-btn" data-close aria-label="Fermer"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/></svg></button></div>
-  <section aria-labelledby="watch-title">
-    <div class="sec-head"><h4 id="watch-title">Allergènes à surveiller</h4><span class="cnt" id="watch-count" hidden></span></div>
-    <div class="ck-grid" id="watch"></div>
-    <p class="note">Indicatif : la mairie ne publie pas tous les allergènes, l’absence d’alerte ne garantit rien.</p>
+  <section>
+    <details id="watch-box">
+      <summary><h4 id="watch-title">Allergènes à surveiller</h4><span class="cnt" id="watch-count" hidden></span><svg class="ic chev" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-362q-8 0-15-2.5t-13-8.5L268-557q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-373q-6 6-13 8.5t-15 2.5Z"/></svg></summary>
+      <div class="ck-grid" id="watch"></div>
+      <p class="note">Indicatif : la mairie ne publie pas tous les allergènes, l’absence d’alerte ne garantit rien.</p>
+    </details>
   </section>
   <section aria-labelledby="aff-title">
     <h4 id="aff-title">Affichage</h4>
@@ -705,6 +713,10 @@ function setWatch(k, on) {
 }
 $('watch-count').textContent = watched.size;
 $('watch-count').hidden = !watched.size;
+// Section repliée par défaut (tous les enfants n'en ont pas besoin) ; le choix d'ouvrir est gardé.
+const boiteSurv = $('watch-box');
+boiteSurv.open = read('ouvert-surveilles') === '1';
+boiteSurv.ontoggle = () => save('ouvert-surveilles', boiteSurv.open ? '1' : '0');
 
 // Affichage : goûter et pastilles de labels (vrai par défaut ; seul « 0 » stocké les coupe).
 const opts = { gouter: read('opt-gouter') !== '0', labels: read('opt-labels') !== '0' };
