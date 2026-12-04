@@ -28,7 +28,7 @@
     --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
     --r-s:4px; --r-m:8px; --r-l:12px; --r-xl:16px; --r-pill:999px;
     --fs-xs:.7rem; --fs-s:.8rem; --fs-m:1rem; --fs-l:1.1rem; --fs-xl:1.15rem;
-    --tap:48px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px; --dot:6px;
+    --tap:48px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px; --dot:6px; --bar:4px;
     color-scheme:light;
   }
   :root[data-theme=dark] {
@@ -89,6 +89,19 @@
   .t { font-size:var(--fs-xs); border-radius:var(--r-s); padding:var(--hair) var(--sp-2); }
   .t.l { background:var(--lbl-bg); color:var(--lbl-txt); }
   .t.a { background:var(--alg-bg); color:var(--alg-txt); }
+  .t.v { display:inline-flex; align-items:center; gap:var(--gap-xs); background:var(--lbl-bg); color:var(--lbl-txt); }
+  .t.v svg { width:1.2em; height:1.2em; fill:currentColor; }
+  /* Plat en vedette : le ou les plats (catégorie 02) en grand, empilés ; les légumes (03) dessous, en « + … ». */
+  .feature { border-left:var(--bar) solid var(--acc); border-radius:var(--r-m); background:var(--bg); padding:var(--sp-2) var(--sp-3); margin:var(--sp-2) 0 var(--sp-3); }
+  .feature-title { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; }
+  .feature li { padding:0; }
+  .dish.main .name { font-size:var(--fs-l); font-weight:700; }
+  /* Entrée, laitage, dessert, pain : tuiles sur deux colonnes (minmax pour qu'un mot long ne fasse pas déborder). */
+  .tiles { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--sp-2); }
+  .tiles li { padding:0; }
+  .dish.tile { flex-direction:column; gap:var(--gap-xs); height:100%; padding:var(--sp-2); border:var(--hair) solid var(--line); overflow-wrap:anywhere; }
+  .dish.tile .cat { min-width:0; padding:0; }
+  .alg-sum { font-size:var(--fs-s); color:var(--alg-txt); margin:var(--sp-2) 0 0; }
   dialog.sheet { margin:auto 0 0; width:100%; max-width:100%; max-height:80vh; border:0; border-radius:var(--r-xl) var(--r-xl) 0 0; padding:var(--sp-4) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom)); background:var(--card); color:var(--txt); }
   @media (min-width:640px) { dialog.sheet { margin:auto; max-width:var(--sheet-max); border-radius:var(--r-xl); } }
   dialog.sheet::backdrop { background:var(--scrim); }
@@ -149,6 +162,7 @@
 <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
   <div class="sheet-head"><h3 id="sheet-title">Détail du plat</h3><button type="button" class="icon-btn" data-close aria-label="Fermer"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/></svg></button></div>
   <p class="sub" id="sheet-sub"></p>
+  <p class="sub" id="sheet-veg" hidden>Végétarien : déduit du libellé, indicatif.</p>
   <ul class="ing" id="sheet-ing"></ul>
   <p class="note">Source : Toulouse Métropole open data. Allergènes et labels déduits des ingrédients de la recette.</p>
 </dialog>
@@ -239,6 +253,31 @@ function groupDays(rows) {
   }
   return days;
 }
+// Végétarien : la source ne le dit pas ; on le déduit du libellé (« veggie », « végé… »), d'où la mention « indicatif ».
+const isVeg = x => /veggi|vege/.test(String(x.libelle_plat ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
+const ECO = 'M216-176q-45-45-70.5-104T120-402q0-63 24-124.5T222-642q60-60 169.5-91T675-759q26 1 48 11t39 27q17 17 27 39.5t11 48.5q2 82-4.5 151.5t-21 125.5q-14.5 56-37 99.5T684-182q-53 53-112.5 77.5T450-80q-65 0-127-25.5T216-176Zm112-16q29 17 59.5 24.5T450-160q46 0 91-18.5t86-59.5q18-18 36.5-50.5t32-85Q709-426 716-500.5t2-177.5q-49-2-110.5-1.5T485-670q-61 9-116 29t-90 55q-45 45-62 89t-17 85q0 59 22.5 103.5T262-246q42-80 111-153.5T534-520q-72 63-125.5 142.5T328-192Zm0 0Zm0 0Z';
+function vegTag() {
+  const s = tag('Végétarien', 'v'), NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
+  svg.setAttribute('viewBox', '0 -960 960 960'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+  path.setAttribute('d', ECO); svg.append(path); s.prepend(svg);
+  return s;
+}
+const catOf = x => x.libelle_ordre_plat.slice(0, 2);
+function dish(x, d, cat, kind, prefix = '') {
+  const li = document.createElement('li');
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'dish ' + kind; btn.dataset.code = x.code_plat;
+  const box = document.createElement('span');
+  const n = document.createElement('span'); n.className = 'name'; n.textContent = prefix + tidy(x.libelle_plat);
+  const tg = document.createElement('span'); tg.className = 'tags';
+  if (isVeg(x)) tg.append(vegTag());
+  box.append(n, tg);
+  if (kind === 'tile') { const c = document.createElement('span'); c.className = 'cat'; c.textContent = cat; btn.append(c); }
+  btn.append(box);
+  btn.onclick = () => openSheet(x, d, cat);
+  li.append(btn);
+  return li;
+}
 function dayCard(d, meals, badge, highlight) {
   const sec = document.createElement('section');
   sec.className = 'day' + (highlight ? ' today' : '');
@@ -246,22 +285,29 @@ function dayCard(d, meals, badge, highlight) {
   h.textContent = longDay(d);
   if (badge) { const b = document.createElement('span'); b.className = 'badge'; b.textContent = badge; h.append(' ', b); }
   sec.append(h);
-  for (const m of ['Midi', 'Goûter']) {
-    if (!meals[m]) continue;
-    const t = document.createElement('div'); t.className = 'meal'; t.textContent = m; sec.append(t);
+  const midi = meals.Midi || [];
+  const mains = midi.filter(x => catOf(x) === '02');
+  const sides = mains.length ? midi.filter(x => catOf(x) === '03') : [];
+  const rest = midi.filter(x => !mains.includes(x) && !sides.includes(x));
+  if (mains.length) {
+    const f = document.createElement('div'); f.className = 'feature';
+    const t = document.createElement('div'); t.className = 'feature-title'; t.textContent = 'Plat · midi';
     const ul = document.createElement('ul');
-    for (const x of meals[m]) {
-      const li = document.createElement('li');
-      const c = document.createElement('span'); c.className = 'cat';
-      c.textContent = m === 'Goûter' ? '' : (CAT[x.libelle_ordre_plat.slice(0, 2)] || '');
-      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'dish'; btn.dataset.code = x.code_plat;
-      const box = document.createElement('span');
-      const n = document.createElement('span'); n.className = 'name'; n.textContent = tidy(x.libelle_plat);
-      const tg = document.createElement('span'); tg.className = 'tags';
-      box.append(n, tg); btn.append(c, box);
-      btn.onclick = () => openSheet(x, d, c.textContent);
-      li.append(btn); ul.append(li);
-    }
+    ul.append(...mains.map(x => dish(x, d, 'Plat', 'main')), ...sides.map(x => dish(x, d, 'Légumes', 'side', '+ ')));
+    f.append(t, ul); sec.append(f);
+  } else if (midi.length) {
+    const t = document.createElement('div'); t.className = 'meal'; t.textContent = 'Midi'; sec.append(t);
+  }
+  if (rest.length) {
+    const ul = document.createElement('ul'); ul.className = 'tiles';
+    ul.append(...rest.map(x => dish(x, d, CAT[catOf(x)] || '', 'tile')));
+    sec.append(ul);
+  }
+  if (midi.length) { const p = document.createElement('p'); p.className = 'alg-sum'; p.hidden = true; sec.append(p); }
+  if (meals['Goûter']) {
+    const t = document.createElement('div'); t.className = 'meal'; t.textContent = 'Goûter'; sec.append(t);
+    const ul = document.createElement('ul');
+    ul.append(...meals['Goûter'].map(x => dish(x, d, '', 'snack')));
     sec.append(ul);
   }
   return sec;
@@ -418,7 +464,16 @@ function decorate(root) {
   for (const b of root.querySelectorAll('.dish')) {
     const c = comp[b.dataset.code], tg = b.querySelector('.tags');
     if (!c) continue;
-    tg.replaceChildren(...[...c.l].map(v => tag(v, 'l')), ...[...c.a].map(v => tag(v, 'a')));
+    tg.replaceChildren(...tg.querySelectorAll('.t.v'), ...[...c.l].map(v => tag(v, 'l')), ...[...c.a].map(v => tag(v, 'a')));
+  }
+  // Allergènes du midi : seulement quand la composition d'au moins un plat est connue, sinon on ne dit rien
+  // (une ligne vide laisserait croire « aucun allergène »).
+  for (const p of root.querySelectorAll('.alg-sum')) {
+    const cs = [...p.closest('.day').querySelectorAll('.dish.main, .dish.side, .dish.tile')].map(b => comp[b.dataset.code]).filter(Boolean);
+    if (!cs.length) continue;
+    const a = Object.values(ALL).filter(v => cs.some(c => c.a.has(v)));
+    p.textContent = 'Allergènes du midi : ' + (a.length ? a.join(', ') : 'aucun signalé par la source');
+    p.hidden = false;
   }
 }
 const tag = (txt, k) => { const s = document.createElement('span'); s.className = 't ' + k; s.textContent = txt; return s; };
@@ -428,6 +483,7 @@ const sheet = $('sheet');
 function openSheet(x, d, cat) {
   $('sheet-title').textContent = tidy(x.libelle_plat);
   $('sheet-sub').textContent = (cat ? cat + ' · ' : '') + fmtDay(day(d), { weekday:'long', day:'numeric', month:'long' });
+  $('sheet-veg').hidden = !isVeg(x);
   const ul = $('sheet-ing'); ul.innerHTML = '';
   const c = comp[x.code_plat];
   if (!c || !c.ing.length) {

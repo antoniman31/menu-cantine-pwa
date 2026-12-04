@@ -2,6 +2,8 @@
   "menus": [
     { "code_plat": "PTF001", "libelle_plat": "TARTE AU FROMAGE", "datemenu": "2026-12-03T00:00:00+00:00", "libelle_repas": "REPAS MIDI", "ordre_plat": 1, "libelle_ordre_plat": "01-ENTREES", "libelle_population_cible": ".Maternelle" },
     { "code_plat": "PRV001", "libelle_plat": "ROTI DE VEAU", "datemenu": "2026-12-03T00:00:00+00:00", "libelle_repas": "REPAS MIDI", "ordre_plat": 2, "libelle_ordre_plat": "02-VIANDES", "libelle_population_cible": ".Maternelle" },
+    { "code_plat": "PGV001", "libelle_plat": "GRATIN DE PATES VEGGIE", "datemenu": "2026-12-03T00:00:00+00:00", "libelle_repas": "REPAS MIDI", "ordre_plat": 3, "libelle_ordre_plat": "02-PLATS", "libelle_population_cible": ".Maternelle" },
+    { "code_plat": "PHV001", "libelle_plat": "HARICOTS VERTS", "datemenu": "2026-12-03T00:00:00+00:00", "libelle_repas": "REPAS MIDI", "ordre_plat": 4, "libelle_ordre_plat": "03-LEGUMES", "libelle_population_cible": ".Maternelle" },
     { "code_plat": "PIN007", "libelle_plat": "BAGUETTE", "datemenu": "2026-12-03T00:00:00+00:00", "libelle_repas": "REPAS MIDI", "ordre_plat": 6, "libelle_ordre_plat": "06-PAIN", "libelle_population_cible": ".Maternelle" },
     { "code_plat": "PFR001", "libelle_plat": "FRUIT  FRAIS", "datemenu": "2026-12-03T00:00:00+00:00", "libelle_repas": "GOUTER ENFANT", "ordre_plat": 7, "libelle_ordre_plat": "07-GOUTERS", "libelle_population_cible": ".Maternelle" },
     { "code_plat": "PDL001", "libelle_plat": "DAHL DE LENTILLES VERTES", "datemenu": "2026-12-04T00:00:00+00:00", "libelle_repas": "REPAS MIDI", "ordre_plat": 2, "libelle_ordre_plat": "02-VIANDES", "libelle_population_cible": ".Maternelle" },
@@ -12,11 +14,13 @@
   "plats": [
     { "code_plat": "PTF001", "code_recette": "$TF001" },
     { "code_plat": "PRV001", "code_recette": "$RV001" },
+    { "code_plat": "PGV001", "code_recette": "$GV001" },
     { "code_plat": "PIN007", "code_recette": "DHA023" },
     { "code_plat": "PDL001", "code_recette": "$DL001" },
     { "code_plat": "PFR001", "code_recette": "DFR001" }
   ],
   "denrees": [
+    { "code_recette": "$GV001", "libelle_recette": "GRATIN PATES VEGGIE", "code_denree": "D7", "libelle_denree": "PATES", "libellelong_denree": "COQUILLETTES", "label": "Agriculture Biologique", "gluten": "X" },
     { "code_recette": "$TF001", "libelle_recette": "TARTE FROMAGE", "code_denree": "D1", "libelle_denree": "PATE BRISEE", "libellelong_denree": "PATE BRISEE PUR BEURRE", "label": null, "gluten": "X", "lait": "X", "ovoproduit": "X" },
     { "code_recette": "$TF001", "libelle_recette": "TARTE FROMAGE", "code_denree": "D2", "libelle_denree": "EMMENTAL", "libellelong_denree": "EMMENTAL RAPE", "label": null, "lait": "X" },
     { "code_recette": "$RV001", "libelle_recette": "ROTI VEAU", "code_denree": "D3", "libelle_denree": "ROTI VEAU", "libellelong_denree": "ROTI DE VEAU", "label": "Label Rouge" },
