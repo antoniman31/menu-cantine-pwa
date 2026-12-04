@@ -13,3 +13,5 @@
 - **À vérifier sur le S26** : police de la fiche d'origine : lisible, la fiche défile un peu, allergènes et mention restent visibles en bas.
 - **À vérifier sur le S26** : espace de 16 px entre les jours et la fiche, et entre la fiche et le bas de l'écran.
 - **À vérifier sur le S26** : Réglages › Données, « Chargé : … » et « Gardé : … » sur une seule ligne ; mention « Allergènes indicatifs » visible sur une semaine sans menu.
+- **À vérifier sur le S26** : vue « Semaine » : bascule Jour / Semaine, cartes lisibles et pastilles, appui sur un jour ouvre ce jour, texte agrandi.
+- **Prévu (PR suivante)** : bouton de recherche entre thème et Réglages, qui ouvre un volet de recherche de plat dans les menus gardés.
