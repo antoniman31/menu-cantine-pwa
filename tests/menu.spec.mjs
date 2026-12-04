@@ -44,11 +44,11 @@ test('changement de semaine et de public, choix mémorisé', async ({ page }) =>
   await expect(page.locator('#week')).toHaveText('7 déc. – 11 déc.');
   await expect(page.locator('.day h2')).toContainText(/mardi 8 décembre/i);   // premier jour avec menu
   await page.locator('#prev').click();
-  await page.locator('#pop').selectOption('.Primaire');
+  await page.getByRole('radio', { name: 'Primaire' }).check();
   await pickDay(page, /vendredi 4/);
   await expect(page.locator('main li')).toHaveText(/Poisson pane/);
   await page.reload();
-  await expect(page.locator('#pop')).toHaveValue('.Primaire');
+  await expect(page.getByRole('radio', { name: 'Primaire' })).toBeChecked();
 });
 
 test('erreur réseau : message et bouton Réessayer qui recharge', async ({ page }) => {

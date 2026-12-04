@@ -81,7 +81,7 @@ for (const theme of ['Clair', 'Sombre']) {
 test('stockage en échec : le choix s’applique et un message le signale', async ({ page }) => {
   await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException('plein', 'QuotaExceededError'); }; });
   await open(page);
-  await page.locator('#pop').selectOption('.Primaire');
+  await page.getByRole('radio', { name: 'Primaire' }).check();
   await expect(page.locator('#banner')).toBeVisible();
   await expect(page.locator('#banner')).toContainText('Choix non mémorisé');
   await pickDay(page, /vendredi 4/);   // Primaire n'a de menu que le vendredi dans la fausse API

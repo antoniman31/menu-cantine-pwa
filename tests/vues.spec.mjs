@@ -69,12 +69,18 @@ test('bande de jours au clavier : flèches gauche et droite', async ({ page }) =
   await expect(selected(page)).toHaveAccessibleName(/vendredi 4/);
 });
 
-test('public en puce dans la barre du haut, à côté des réglages', async ({ page }) => {
+test('public : deux boutons côte à côte sous le titre, réglages à droite', async ({ page }) => {
   await open(page);
-  const row = page.locator('header .row').first();
-  await expect(row.locator('#pop')).toBeVisible();
-  await expect(row.getByRole('button', { name: 'Réglages' })).toBeVisible();
-  await expect(page.locator('header .row')).toHaveCount(1);
+  const bas = await page.locator('header').evaluate(h => {
+    const r = s => h.querySelector(s).getBoundingClientRect();
+    return { titre: r('h1'), ss: r('.sous-titre'), grp: r('[role=radiogroup]'), reg: r('#open-settings'), labels: [...h.querySelectorAll('[role=radiogroup] label')].map(l => l.getBoundingClientRect()) };
+  });
+  expect(bas.reg.left).toBeGreaterThan(bas.titre.right - 1);          // réglages à droite du titre
+  expect(bas.grp.top).toBeGreaterThanOrEqual(bas.ss.bottom - 1);      // boutons sous le titre
+  expect(Math.abs(bas.labels[0].top - bas.labels[1].top)).toBeLessThan(1);
+  for (const b of bas.labels) expect(b.height).toBeGreaterThanOrEqual(48);
+  await expect(page.locator('header select')).toHaveCount(0);
+  await expect(page.getByRole('radio', { name: 'Maternelle' })).toBeChecked();
 });
 
 for (const scheme of ['light', 'dark']) {
@@ -90,15 +96,14 @@ for (const scheme of ['light', 'dark']) {
   });
 }
 
-test('formes : puce du public en rectangle arrondi, badge « Aujourd’hui » aux coins des pastilles', async ({ page }) => {
+test('formes : boutons du public en rectangle arrondi, badge « Aujourd’hui » aux coins des pastilles', async ({ page }) => {
   await open(page);
   await expect(page.locator('.badge')).toBeVisible();
   const r = await page.evaluate(() => {
     const px = (sel) => parseFloat(getComputedStyle(document.querySelector(sel)).borderTopLeftRadius);
-    return { chip: px('.chip'), select: px('.chip select'), badge: px('.badge'), tag: px('.t'), fleche: px('#prev') };
+    return { chip: px('.pub'), badge: px('.badge'), tag: px('.t'), fleche: px('#prev') };
   });
   expect(r.chip).toBe(r.fleche);       // même rayon que les boutons flèches
-  expect(r.select).toBe(r.fleche);
   expect(r.badge).toBe(r.tag);         // même rayon que les pastilles d'allergènes et de labels
   // Aucune forme ronde nulle part sur l'écran principal, le point des jours avec menu compris.
   const rondes = await page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => !e.closest('dialog') && parseFloat(getComputedStyle(e).borderTopLeftRadius) >= 100).map(e => e.tagName + '.' + e.className));
@@ -107,12 +112,13 @@ test('formes : puce du public en rectangle arrondi, badge « Aujourd’hui » au
 
 test('public : seulement Maternelle et Primaire (les menus adultes sont retirés)', async ({ page }) => {
   await open(page);
-  await expect(page.locator('#pop option')).toHaveText(['Maternelle', 'Primaire']);
+  await expect(page.getByRole('radiogroup', { name: 'Public' }).getByRole('radio')).toHaveCount(2);
+  await expect(page.getByRole('radiogroup', { name: 'Public' }).locator('label')).toHaveText(['Maternelle', 'Primaire']);
 });
 
 test('public : un ancien choix « Adultes… » mémorisé retombe sur Maternelle', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('pop', 'Adultes primaire'));
   await open(page);
-  await expect(page.locator('#pop')).toHaveValue('.Maternelle');
+  await expect(page.getByRole('radio', { name: 'Maternelle' })).toBeChecked();
   await expect(page.locator('.day h2')).toContainText(/jeudi 3 décembre/i);   // le menu se charge quand même
 });
