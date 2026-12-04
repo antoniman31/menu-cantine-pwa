@@ -13,11 +13,12 @@ export async function fakeApi(page, { fail = false } = {}) {
     const url = new URL(route.request().url());
     const where = url.searchParams.get('where') || '';
     let body;
-    if (url.pathname.includes('/menus/records')) {
+    if (url.pathname.includes('/menus/')) {
       const [from, to] = [...where.matchAll(/date'([\d-]+)'/g)].map(m => m[1]);
       const pop = (where.match(/libelle_population_cible="([^"]+)"/) || [])[1];
       const results = DATA.menus.filter(r => r.datemenu.slice(0, 10) >= from && r.datemenu.slice(0, 10) < to && r.libelle_population_cible === pop);
-      body = { total_count: results.length, results };
+      // /records renvoie une enveloppe, /exports/json un tableau nu.
+      body = url.pathname.includes('/exports/') ? results : { total_count: results.length, results };
     } else if (url.pathname.includes('plats-extrait-de-datameal')) {
       const v = inValues(where); body = DATA.plats.filter(p => v.includes(p.code_plat));
     } else if (url.pathname.includes('denrees-extrait-de-datameal')) {
@@ -27,10 +28,25 @@ export async function fakeApi(page, { fail = false } = {}) {
   });
 }
 
-export async function open(page, opts) {
-  await page.clock.setFixedTime(NOW);
+export async function open(page, opts = {}) {
+  await page.clock.setFixedTime(opts.now ? new Date(opts.now) : NOW);
   await fakeApi(page, opts);
   await page.goto('./');
+}
+
+// Ouvre l'appli puis l'onglet Semaine (l'appli s'ouvre sur « Aujourd'hui »).
+export async function openWeek(page, opts) {
+  await open(page, opts);
+  await page.getByRole('tab', { name: 'Semaine' }).click();
+}
+
+// Glissement au doigt simulé par des événements pointeur de type « touch ».
+export function swipe(page, dx, dy = 0) {
+  return page.evaluate(([dx, dy]) => {
+    const el = document.querySelector('main'), x = 200, y = 400;
+    const ev = (type, cx, cy) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch', isPrimary: true, clientX: cx, clientY: cy }));
+    ev('pointerdown', x, y); ev('pointerup', x + dx, y + dy);
+  }, [dx, dy]);
 }
 
 // Contraste WCAG de chaque texte visible, fond reconstitué en composant les fonds des ancêtres.

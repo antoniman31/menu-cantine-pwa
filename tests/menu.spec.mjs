@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { open, contrastFailures } from './helpers.mjs';
+import { openWeek as open, contrastFailures } from './helpers.mjs';
 
 test('affiche la semaine, le jour courant et l’annonce pour lecteur d’écran', async ({ page }) => {
   await open(page);
