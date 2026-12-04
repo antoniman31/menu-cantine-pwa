@@ -38,4 +38,5 @@ Décidées par Antoni le 16/11/2026, mises à jour le 03/12/2026. Les règles pr
   - certains plats n'ont aucun allergène dans la source alors qu'ils en contiennent sûrement : l'absence de pastille ne garantit rien ;
   - le jeu `menus` ne couvre que quelques semaines autour d'aujourd'hui ;
   - les codes de recette commencent souvent par `$` et peuvent contenir `'` : toujours les échapper dans les clauses `where`.
-- **Commandes** : `npm ci`, `npm run lint`, `npm test` (tests navigateur avec une fausse API, aucune dépendance au réseau de la mairie).
+- **Commandes** : `npm ci`, `npm run lint` (html-validate + syntaxe JS), `npm test` (Playwright, fausse API dans `tests/fixtures`, heure figée au jeudi 03/12/2026 10 h à Paris). En local avec un Chromium déjà installé : `PW_CHROMIUM=/chemin/chromium npm test`.
+- **CI** : `.github/workflows/ci.yml` (jobs `rapide`, `lourd`).

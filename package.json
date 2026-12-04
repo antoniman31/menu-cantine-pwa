@@ -1,0 +1,13 @@
+{
+  "name": "menu-cantine-pwa",
+  "private": true,
+  "description": "PWA du menu des cantines de Toulouse",
+  "scripts": {
+    "lint": "html-validate index.html && node --check sw.js && node scripts/check-inline-js.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "html-validate": "11.25.0"
+  }
+}

@@ -69,13 +69,13 @@
   </div>
 </header>
 <nav class="weeknav row" aria-label="Semaines">
-    <button id="prev" aria-label="Semaine précédente">&#8592;</button>
+    <button type="button" id="prev" aria-label="Semaine précédente">&#8592;</button>
     <div id="week"></div>
-    <button id="next" aria-label="Semaine suivante">&#8594;</button>
+    <button type="button" id="next" aria-label="Semaine suivante">&#8594;</button>
 </nav>
 <p id="status" role="status" class="sr-only"></p>
 <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
-  <div class="sheet-head"><h3 id="sheet-title"></h3><button class="close" id="sheet-close" aria-label="Fermer">&#215;</button></div>
+  <div class="sheet-head"><h3 id="sheet-title">Détail du plat</h3><button type="button" class="close" id="sheet-close" aria-label="Fermer">&#215;</button></div>
   <p class="sub" id="sheet-sub"></p>
   <ul class="ing" id="sheet-ing"></ul>
   <p class="note">Source : Toulouse Métropole open data. Allergènes et labels déduits des ingrédients de la recette.</p>
