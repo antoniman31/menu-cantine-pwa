@@ -131,7 +131,7 @@ test('grand écran : en-tête et carte du jour bornés', async ({ browser }) => 
   await ctx.close();
 });
 
-test('service worker : cache limité à la coque et au dernier menu', async () => {
+test('service worker : coque mise en cache sans empiler les variantes d’URL, logo compris', async () => {
   const sw = (await import('node:fs')).readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   expect(sw).not.toMatch(/put\(e\.request/);
   expect(sw).toMatch(/am31-masque-contour\.png/);

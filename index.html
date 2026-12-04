@@ -204,6 +204,7 @@ function save(k, v) {
   try { localStorage.setItem(k, v); }
   catch (e) {
     const b = $('banner');
+    b.dataset.kind = 'stockage';
     b.textContent = 'Choix non mémorisé : le stockage du navigateur est indisponible ou plein. Il sera perdu à la fermeture de l’appli.';
     b.hidden = false;
   }
@@ -243,7 +244,18 @@ async function fetchMenus(from, to) {
     order_by: 'datemenu,ordre_plat'
   }));
   if (!r.ok) throw new Error(r.status);
+  horsLigne(r.headers.get('x-sauve-le'));
   return r.json();
+}
+// Hors ligne, le service worker sert la dernière copie avec son heure d'enregistrement (en-tête x-sauve-le) : on la dit à l'écran.
+function horsLigne(sauve) {
+  const b = $('banner'), t = sauve ? new Date(sauve) : null;
+  if (t && !isNaN(t)) {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('fr-FR', { timeZone:'Europe/Paris', weekday:'long', day:'numeric', month:'long', hour:'numeric', minute:'2-digit', hourCycle:'h23' })
+      .formatToParts(t).map(x => [x.type, x.value]));
+    b.textContent = `Hors ligne : menu enregistré le ${p.weekday} ${p.day} ${p.month} à ${p.hour} h ${p.minute}. Il a pu changer depuis ; reconnecte-toi pour l’actualiser.`;
+    b.dataset.kind = 'horsligne'; b.hidden = false;
+  } else if (b.dataset.kind === 'horsligne') { b.hidden = true; delete b.dataset.kind; }
 }
 function groupDays(rows) {
   const days = {};
