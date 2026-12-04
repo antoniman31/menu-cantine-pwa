@@ -36,6 +36,22 @@
   ul { margin:0; padding:0; list-style:none; }
   li { padding:3px 0; display:flex; gap:8px; }
   li .cat { color:var(--mut); font-size:.8rem; min-width:5.5em; padding-top:2px; }
+  .dish { all:unset; box-sizing:border-box; display:flex; gap:8px; width:100%; min-height:48px; padding:4px 0; cursor:pointer; border-radius:6px; }
+  .dish:focus-visible { outline:2px solid var(--acc-txt, var(--acc)); outline-offset:2px; }
+  .tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:3px; }
+  .t { font-size:.7rem; border-radius:4px; padding:1px 6px; }
+  .t.l { background:#E3F1E1; color:#1E5D1A; }
+  .t.a { background:#EFECE8; color:#4a4a4a; }
+  @media (prefers-color-scheme: dark) { .t.l { background:#1E3A1C; color:#B9E4B3; } .t.a { background:#333; color:#ddd; } }
+  dialog.sheet { margin:auto 0 0; width:100%; max-width:100%; max-height:80vh; border:0; border-radius:16px 16px 0 0; padding:16px 16px calc(16px + env(safe-area-inset-bottom)); background:var(--card); color:var(--txt); }
+  @media (min-width:640px) { dialog.sheet { margin:auto; max-width:560px; border-radius:16px; } }
+  dialog.sheet::backdrop { background:rgba(0,0,0,.45); }
+  .sheet-head { display:flex; align-items:flex-start; gap:8px; }
+  .sheet-head h3 { flex:1; margin:4px 0 2px; font-size:1.1rem; }
+  .sheet .close { background:transparent; color:var(--txt); font-size:1.5rem; line-height:1; }
+  .sheet .sub, .sheet .note { color:var(--mut); font-size:.85rem; margin:0 0 8px; }
+  .ing { list-style:none; margin:0; padding:0; }
+  .ing li { display:block; padding:8px 0; border-top:1px solid rgba(128,128,128,.25); }
   .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   .msg { text-align:center; color:var(--mut); padding:24px 0; }
 </style>
@@ -58,9 +74,21 @@
     <button id="next" aria-label="Semaine suivante">&#8594;</button>
 </nav>
 <p id="status" role="status" class="sr-only"></p>
+<dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-head"><h3 id="sheet-title"></h3><button class="close" id="sheet-close" aria-label="Fermer">&#215;</button></div>
+  <p class="sub" id="sheet-sub"></p>
+  <ul class="ing" id="sheet-ing"></ul>
+  <p class="note">Source : Toulouse Métropole open data. Allergènes et labels déduits des ingrédients de la recette.</p>
+</dialog>
 <main id="out"><p class="msg">Chargement…</p></main>
 <script>
-const API = 'https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets/menus/records';
+const DS = 'https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets/';
+const API = DS + 'menus/records';
+const ALL = { arachide:'Arachide', ovoproduit:'Œuf', lait:'Lait', mollusques:'Mollusques', gluten:'Gluten', fruits_a_coque:'Fruits à coque',
+  sulfites:'Sulfites', crustaces:'Crustacés', sesame:'Sésame', lupin:'Lupin', poisson:'Poisson', soja:'Soja', celeri:'Céleri', moutarde:'Moutarde' };
+const LBL = { 'Agriculture Biologique':'Bio', 'Label Rouge':'Label Rouge', 'Indication Géographique Protégée':'IGP', 'Haute Valeur Environnementale':'HVE',
+  'Certification Environnementale de niveau 2':'CE2', 'Bleu Blanc Coeur':'Bleu Blanc Cœur', 'Marine Stewardship Council (Pêche durable)':'MSC' };
+let loadId = 0;
 const CAT = { '01':'Entrée','02':'Plat','03':'Légumes','04':'Laitage','05':'Dessert','06':'Pain','07':'Goûter' };
 const $ = id => document.getElementById(id);
 let offset = 0;
@@ -79,9 +107,10 @@ function monday(off) {
   d.setDate(d.getDate() - ((d.getDay()+6)%7) + off*7);
   return d;
 }
-const tidy = s => s.replace(/\s+/g,' ').trim().toLowerCase().replace(/^./, c => c.toUpperCase());
+const tidy = s => String(s ?? '').replace(/\s+/g,' ').trim().toLowerCase().replace(/^./, c => c.toUpperCase());
 
 async function load() {
+  const id = ++loadId;
   const start = monday(offset), end = new Date(start); end.setDate(end.getDate()+7);
   const fmt = { day:'numeric', month:'short' };
   const last = new Date(end); last.setDate(last.getDate()-3);
@@ -107,6 +136,7 @@ async function load() {
     status('Impossible de charger le menu.');
     return;
   }
+  if (id !== loadId) return;
   if (!rows.length) { out.innerHTML = '<p class="msg">Pas de menu publié pour cette semaine.</p>'; status('Pas de menu publié pour la semaine du ' + label); return; }
 
   const days = {};
@@ -131,8 +161,13 @@ async function load() {
         const li = document.createElement('li');
         const c = document.createElement('span'); c.className = 'cat';
         c.textContent = m === 'Goûter' ? '' : (CAT[x.libelle_ordre_plat.slice(0,2)] || '');
-        const n = document.createElement('span'); n.textContent = tidy(x.libelle_plat);
-        li.append(c, n); ul.append(li);
+        const btn = document.createElement('button'); btn.className = 'dish'; btn.dataset.code = x.code_plat;
+        const box = document.createElement('span');
+        const n = document.createElement('span'); n.className = 'name'; n.textContent = tidy(x.libelle_plat);
+        const tg = document.createElement('span'); tg.className = 'tags';
+        box.append(n, tg); btn.append(c, box);
+        btn.onclick = () => openSheet(x, d, c.textContent);
+        li.append(btn); ul.append(li);
       }
       sec.append(ul);
     }
@@ -141,7 +176,78 @@ async function load() {
   const n = Object.keys(days).length;
   status('Semaine du ' + label + ', ' + n + (n > 1 ? ' jours' : ' jour'));
   if (offset === 0) out.querySelector('.today')?.scrollIntoView({ block:'start' });
+  enrich(rows, id);
 }
+
+// Composition : menus.code_plat -> plats.code_recette -> denrees (allergènes, labels)
+let comp = {};
+const inList = a => '(' + a.map(v => "'" + v.replace(/'/g, "''") + "'").join(',') + ')';
+async function exp(ds, where, select) {
+  const r = await fetch(DS + ds + '/exports/json?' + new URLSearchParams({ where, select }));
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+async function enrich(rows, id) {
+  try {
+    const codes = [...new Set(rows.map(x => x.code_plat))];
+    const plats = await exp('plats-extrait-de-datameal', 'code_plat in ' + inList(codes), 'code_plat,code_recette');
+    const recs = [...new Set(plats.map(x => x.code_recette))];
+    const den = recs.length ? await exp('denrees-extrait-de-datameal', 'code_recette in ' + inList(recs),
+      'code_recette,libelle_recette,code_denree,libelle_denree,libellelong_denree,label,' + Object.keys(ALL).join(',')) : [];
+    if (id !== loadId) return;
+    const byRec = {};
+    for (const x of den) (byRec[x.code_recette] ??= []).push(x);
+    comp = {};
+    for (const p of plats) {
+      const c = comp[p.code_plat] ??= { ing: [], seen: new Set(), a: new Set(), l: new Set() };
+      for (const x of byRec[p.code_recette] || []) {
+        const key = x.code_denree || x.code_recette;   // sans code_denree, la recette est elle-même la denrée
+        if (c.seen.has(key)) continue;
+        c.seen.add(key);
+        const a = Object.keys(ALL).filter(k => x[k]).map(k => ALL[k]);
+        const l = x.label ? (LBL[x.label] || x.label) : null;
+        a.forEach(v => c.a.add(v)); if (l) c.l.add(l);
+        c.ing.push({ name: tidy(x.libellelong_denree || x.libelle_denree || x.libelle_recette || key), a, l });
+      }
+    }
+    for (const b of document.querySelectorAll('.dish')) {
+      const c = comp[b.dataset.code], tg = b.querySelector('.tags');
+      if (!c) continue;
+      for (const v of c.l) tg.append(tag(v, 'l'));
+      for (const v of c.a) tg.append(tag(v, 'a'));
+    }
+  } catch (e) { console.warn("composition", e); /* le menu reste lisible */ }
+}
+const tag = (txt, k) => { const s = document.createElement('span'); s.className = 't ' + k; s.textContent = txt; return s; };
+
+// Volet de détail par ingrédient
+const sheet = $('sheet');
+function openSheet(x, d, cat) {
+  $('sheet-title').textContent = tidy(x.libelle_plat);
+  const day = new Date(d + 'T12:00').toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+  $('sheet-sub').textContent = (cat ? cat + ' · ' : '') + day;
+  const ul = $('sheet-ing'); ul.innerHTML = '';
+  const c = comp[x.code_plat];
+  if (!c || !c.ing.length) {
+    const li = document.createElement('li'); li.textContent = 'Composition non publiée pour ce plat.'; ul.append(li);
+  } else for (const i of [...c.ing].sort((u, v) => (v.a.length + !!v.l) - (u.a.length + !!u.l))) {
+    const li = document.createElement('li');
+    const n = document.createElement('div'); n.textContent = i.name;
+    const tg = document.createElement('div'); tg.className = 'tags';
+    if (i.l) tg.append(tag(i.l, 'l'));
+    i.a.forEach(v => tg.append(tag(v, 'a')));
+    li.append(n, tg); ul.append(li);
+  }
+  sheet.showModal();
+  history.pushState({ sheet: 1 }, '');
+}
+$('sheet-close').onclick = () => sheet.close();
+sheet.addEventListener('click', e => {                                              // toucher hors du volet
+  const r = sheet.getBoundingClientRect();
+  if (e.target === sheet && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right)) sheet.close();
+});
+sheet.addEventListener('close', () => { if (history.state?.sheet) history.back(); });
+addEventListener('popstate', () => { if (sheet.open) sheet.close(); });            // geste retour Android
 load();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
