@@ -8,3 +8,4 @@
 - **À vérifier sur le S26** : jours sans menu grisés (lisibles mais clairement inactifs), glisser qui saute les jours sans menu.
 - **À vérifier sur le S26** : nouveau jaune clair de l'icône (écran d'accueil après réinstallation ou mise à jour de l'appli) et de « Toulouse » dans l'en-tête.
 - **À vérifier sur le S26** : Réglages › Données (liste « Garder les anciens menus », ligne « Enregistré » avec une vraie taille, « Vider l'historique » en deux appuis), et qu'une semaine passée reste consultable hors ligne après la durée choisie.
+- **À vérifier sur le S26** : la fiche tient sur l'écran sans défiler pour un jour chargé (le menu de test est un cas moyen), texte lisible, allergènes du midi et mention visibles en bas ; « Toulouse » en jaune occitan lisible sur le rouge (dérogation) ; icône jaune d'origine après mise à jour.
