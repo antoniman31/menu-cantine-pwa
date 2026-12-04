@@ -132,3 +132,5 @@ Retour d'Antoni : la fiche dépassait l'écran (page de 1112 px mesurée à 384�
 Un test impose maintenant : page ≤ hauteur de l'écran à 384×832, allergènes et mention dans l'écran, pied collé à 200 %.
 
 Jaune : retour au jaune occitan d'origine #FFD100 pour l'icône (restaurée depuis l'historique git) et pour « Toulouse », sur demande d'Antoni. « Toulouse » retombe à 3,4:1 (calcul) sous le seuil de 4,5:1 : **dérogation décidée par Antoni, seule de l'appli** ; elle est portée par `data-derogation="contraste"` sur ce seul élément, et un test vérifie qu'aucun autre n'en profite et que le contraste reste ≥ 3:1.
+
+Correction après CI rouge (même lot) : le test « la fiche tient à 384×832 » a échoué en CI (page de 840 px, 832 en local) : les polices du serveur de CI ne sont pas celles de ma machine, la fiche n'avait aucune marge. Cause réelle, pas un test instable (échec identique au rejeu). Correction : marges réduites pour avoir de la réserve (contenu naturel mesuré 838 px avant, 814 px après, sans la hauteur minimale de la page) ; le test n'est pas assoupli. La police réelle du S26 peut encore différer : à vérifier sur l'appareil.
