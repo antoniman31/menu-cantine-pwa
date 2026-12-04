@@ -26,14 +26,16 @@ test('thème : trois boutons sur une seule ligne, de 48 px', async ({ page }) =>
   for (const b of boxes) expect(b.height).toBeGreaterThanOrEqual(48);
 });
 
-test('allergène surveillé : bouton pressé, choix gardé, pastilles marquées et bandeau sur la carte', async ({ page }) => {
+test('allergène surveillé : case cochée, choix gardé, pastilles marquées et bandeau sur la carte', async ({ page }) => {
   await open(page);
   const dlg = await reglages(page);
-  await expect(dlg.locator('#watch button')).toHaveCount(14);
-  const gluten = dlg.getByRole('button', { name: 'Gluten', exact: true });
-  await expect(gluten).toHaveAttribute('aria-pressed', 'false');
-  await gluten.click();
-  await expect(gluten).toHaveAttribute('aria-pressed', 'true');
+  await expect(dlg.locator('#watch').getByRole('checkbox')).toHaveCount(14);
+  const gluten = dlg.getByRole('checkbox', { name: /^Gluten/ });
+  await expect(gluten).not.toBeChecked();
+  await expect(dlg.locator('#watch-count')).toBeHidden();
+  await gluten.check();
+  await expect(gluten).toBeChecked();
+  await expect(dlg.locator('#watch-count')).toHaveText('1');
   await expect(dlg).toContainText('l’absence d’alerte ne garantit rien');
   await fermer(page);
   await expect(page.locator('.watch-alert')).toHaveText('Gluten dans 3 plats du jour');
@@ -60,7 +62,7 @@ test('valeur stockée invalide : ignorée sans planter', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('surveilles', '["gluten", 5, "<img>", "lait"]'));
   await page.reload();
   const dlg = await reglages(page);
-  await expect(dlg.locator('#watch [aria-pressed=true]')).toHaveText(['Lait', 'Gluten']);
+  await expect(dlg.locator('#watch label:has(:checked) .ck-nom')).toHaveText(['Gluten', 'Lait']);
 });
 
 test('afficher le goûter : interrupteur mémorisé', async ({ page }) => {
@@ -127,4 +129,44 @@ test('À propos centré : titre, logo, mention et version sur l’axe du volet',
   for (const d of centres) expect(d).toBeLessThan(2);
   const logo = await dlg.locator('#logo-am31').boundingBox();
   expect(logo.height).toBeGreaterThanOrEqual(48);
+});
+
+test('sélecteur d’allergènes : deux colonnes, ordre fixe, cases de 48 px, exemples du texte officiel', async ({ page }) => {
+  await open(page);
+  const dlg = await reglages(page);
+  const cases = dlg.locator('#watch label');
+  await expect(cases.locator('.ck-nom')).toHaveText(['Gluten', 'Lait', 'Œuf', 'Arachide', 'Fruits à coque', 'Poisson', 'Crustacés',
+    'Mollusques', 'Soja', 'Sésame', 'Céleri', 'Moutarde', 'Sulfites', 'Lupin']);
+  const r = await cases.evaluateAll(els => els.map(e => e.getBoundingClientRect()));
+  expect(Math.abs(r[0].top - r[1].top)).toBeLessThan(1);
+  expect(r[1].left).toBeGreaterThan(r[0].right - 1);
+  for (const b of r) expect(b.height).toBeGreaterThanOrEqual(48);
+  await expect(cases.nth(0)).toContainText('blé, seigle, orge, avoine');
+  await expect(cases.nth(4)).toContainText('amandes, noisettes, noix');
+  await dlg.getByRole('checkbox', { name: /^Lait/ }).check();
+  await expect(cases.locator('.ck-nom').nth(1)).toHaveText('Lait');   // cocher ne réordonne pas
+});
+
+test('depuis le détail d’un plat : surveiller un allergène, puis Annuler', async ({ page }) => {
+  await open(page);
+  await page.locator('.dish', { hasText: 'Tarte' }).click();
+  const chips = page.locator('#sheet-watch button');
+  await expect(chips).toHaveText(['Œuf', 'Lait', 'Gluten']);
+  for (const b of await chips.evaluateAll(els => els.map(e => e.getBoundingClientRect()))) expect(b.height).toBeGreaterThanOrEqual(48);
+  const gluten = page.locator('#sheet-watch').getByRole('button', { name: 'Gluten' });
+  await expect(gluten).toHaveAttribute('aria-pressed', 'false');
+  await gluten.click();
+  await expect(gluten).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#snack')).toContainText('Gluten surveillé');
+  await expect(page.locator('#sheet .ing .t.hit').first()).toHaveText('Gluten');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('surveilles'))).toBe('["gluten"]');
+  await page.locator('#snack').getByRole('button', { name: 'Annuler' }).click();
+  await expect(gluten).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#sheet .ing .t.hit')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('surveilles'))).toBe('[]');
+  await gluten.click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.watch-alert')).toHaveText('Gluten dans 3 plats du jour');
+  const dlg = await reglages(page);
+  await expect(dlg.getByRole('checkbox', { name: /^Gluten/ })).toBeChecked();
 });
