@@ -34,10 +34,9 @@ export async function open(page, opts = {}) {
   await page.goto('./');
 }
 
-// Ouvre l'appli puis l'onglet Semaine (l'appli s'ouvre sur « Aujourd'hui »).
-export async function openWeek(page, opts) {
-  await open(page, opts);
-  await page.getByRole('tab', { name: 'Semaine' }).click();
+// Choisit un jour dans la bande (lun. … ven.) par son nom accessible, ex. /vendredi 4/.
+export function pickDay(page, name) {
+  return page.getByRole('tab', { name }).click();
 }
 
 // Glissement au doigt simulé par des événements pointeur de type « touch ».

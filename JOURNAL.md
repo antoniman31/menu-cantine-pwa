@@ -45,3 +45,7 @@ Couleurs (rouge `#D52B1E`, jaune `#FFD100`) inchangées : elles sont celles de T
 ### Règles communes mises à jour — 04/12/2026
 
 Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 654227d), par la propagation automatique.
+
+### Bande de jours et puce du public — 04/12/2026
+
+Piste 2 des maquettes UI, validée par Antoni. Les onglets « Aujourd'hui / Demain / Semaine » du lot D sont retirés, remplacés par une bande lun.–ven. sous les flèches de semaine (boutons `role=tab` de 48 px au moins, point sous les jours avec menu, nom accessible « jeudi 3 décembre, menu publié »). Un seul jour est affiché ; la vue « semaine sur deux colonnes » dès 840 px disparaît avec elle (le test « grand écran » vérifie désormais que l'en-tête et la carte du jour restent bornés). Glisser ou flèches du clavier : jour par jour, avec passage à la semaine voisine aux bords. Une requête par semaine et par public, gardée en mémoire ; la composition (allergènes, labels) se cumule et décore le jour affiché. Le public passe dans une puce (select natif conservé) à côté des réglages ; le titre devient « Cantine » pour laisser la place. `CACHE` passe à `cantine-v8`. Qualité : tests de `vues.spec.mjs` réécrits (12), tous vus échouer sur l'ancien code ; 35 tests verts, lint vert.

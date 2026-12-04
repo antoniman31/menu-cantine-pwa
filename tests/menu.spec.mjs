@@ -1,13 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { openWeek as open, contrastFailures } from './helpers.mjs';
+import { open, pickDay, contrastFailures } from './helpers.mjs';
 
 test('affiche la semaine, le jour courant et l’annonce pour lecteur d’écran', async ({ page }) => {
   await open(page);
   await expect(page.locator('#week')).toHaveText('30 nov. – 4 déc.');
-  await expect(page.locator('.day')).toHaveCount(2);
+  await expect(page.locator('.day')).toHaveCount(1);
   await expect(page.locator('.day.today h2')).toContainText(/jeudi 3 décembre/i);
   await expect(page.locator('.day.today .badge')).toHaveText("Aujourd'hui");
-  await expect(page.locator('#status')).toHaveText('Semaine du 30 nov. – 4 déc., 2 jours');
+  await expect(page.locator('#status')).toHaveText(/jeudi 3 décembre, menu publié/i);
   await expect(page.locator('.meal', { hasText: 'Goûter' })).toHaveCount(1);
 });
 
@@ -21,6 +21,7 @@ test('pastilles labels et allergènes, y compris recette qui est elle-même l’
 
 test('volet de détail par ingrédient : ouverture, fermeture bouton, retour et Échap', async ({ page }) => {
   await open(page);
+  await pickDay(page, /vendredi 4/);
   const dahl = page.locator('.dish', { hasText: 'Dahl' });
   await expect(dahl.locator('.t.l')).toHaveText('Bio');
   await dahl.click();
@@ -41,9 +42,10 @@ test('changement de semaine et de public, choix mémorisé', async ({ page }) =>
   await open(page);
   await page.locator('#next').click();
   await expect(page.locator('#week')).toHaveText('7 déc. – 11 déc.');
-  await expect(page.locator('.day')).toHaveCount(1);
+  await expect(page.locator('.day h2')).toContainText(/mardi 8 décembre/i);   // premier jour avec menu
   await page.locator('#prev').click();
   await page.locator('#pop').selectOption('.Primaire');
+  await pickDay(page, /vendredi 4/);
   await expect(page.locator('main li')).toHaveText(/Poisson pane/);
   await page.reload();
   await expect(page.locator('#pop')).toHaveValue('.Primaire');
@@ -57,7 +59,7 @@ test('erreur réseau : message et bouton Réessayer qui recharge', async ({ page
   const { fakeApi } = await import('./helpers.mjs');
   await fakeApi(page);
   await page.locator('.retry').click();
-  await expect(page.locator('.day')).toHaveCount(2);
+  await expect(page.locator('.day')).toHaveCount(1);
 });
 
 test('zones tactiles d’au moins 48 × 48 px', async ({ page }) => {
@@ -77,6 +79,7 @@ for (const scheme of ['light', 'dark']) {
     expect(await contrastFailures(page)).toEqual([]);
     await expect(page.locator('.t').first()).toBeVisible();
     expect(await contrastFailures(page)).toEqual([]);
+    await pickDay(page, /vendredi 4/);
     await page.locator('.dish', { hasText: 'Dahl' }).click();
     expect(await contrastFailures(page)).toEqual([]);
   });

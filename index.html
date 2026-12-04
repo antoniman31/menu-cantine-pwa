@@ -28,7 +28,7 @@
     --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
     --r-s:4px; --r-m:8px; --r-l:12px; --r-xl:16px; --r-pill:999px;
     --fs-xs:.7rem; --fs-s:.8rem; --fs-m:1rem; --fs-l:1.1rem; --fs-xl:1.15rem;
-    --tap:48px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px;
+    --tap:48px; --icon:24px; --focus:3px; --hair:1px; --ring:2px; --gap-xs:2px; --content-max:640px; --content-wide:960px; --col-max:var(--content-max); --sheet-max:560px; --cat-w:5.5em; --sticky-gap:80px; --dot:6px;
     color-scheme:light;
   }
   :root[data-theme=dark] {
@@ -46,7 +46,7 @@
   .weeknav { position:sticky; top:0; z-index:1; padding-top:var(--sp-1); padding-bottom:var(--sp-2); }
   h1 { flex:1; margin:0; font-size:var(--fs-xl); }
   .row { display:flex; gap:var(--sp-2); align-items:center; }
-  header .row + .row { margin-top:var(--sp-1); }
+  header .row { flex-wrap:wrap; }   /* texte agrandi : la puce passe à la ligne plutôt que de déborder */
   select, button { font:inherit; border:0; border-radius:var(--r-m); padding:var(--sp-2) var(--sp-3); min-height:var(--tap); }
   button:focus-visible, select:focus-visible { outline:var(--focus) solid var(--on-acc); outline-offset:var(--ring); }
   select { flex:1; background:var(--field-bg); color:var(--field-txt); }
@@ -56,17 +56,24 @@
   .ic { width:var(--icon); height:var(--icon); fill:currentColor; }
   .retry { display:block; margin:0 auto; background:var(--acc); padding:var(--sp-2) var(--sp-5); }
   .retry:focus-visible { outline-color:var(--acc-txt); }
-  .tabs { display:flex; margin:var(--sp-2) 0 var(--sp-1); border:var(--hair) solid var(--on-acc); border-radius:var(--r-pill); overflow:hidden; }
-  .tabs [role=tab] { flex:1; background:transparent; color:var(--on-acc); border-radius:0; font-weight:600; padding:0 var(--sp-1); }
-  .tabs [role=tab] + [role=tab] { border-left:var(--hair) solid var(--on-acc); }
-  .tabs [role=tab][aria-selected=true] { background:var(--on-acc); color:var(--acc); }
-  .tabs [role=tab]:focus-visible { outline-offset:-6px; outline-color:currentColor; }
+  /* Puce du public : le select natif garde son menu système, on ne restyle que la puce. */
+  .chip { display:inline-flex; min-width:0; max-width:100%; align-items:center; gap:var(--sp-1); min-height:var(--tap); padding-left:var(--sp-2); border:var(--hair) solid var(--on-acc); border-radius:var(--r-pill); }
+  .chip:focus-within { outline:var(--focus) solid var(--on-acc); outline-offset:var(--ring); }
+  .chip select { flex:1; min-width:0; background:transparent; color:var(--on-acc); padding-left:0; border-radius:var(--r-pill); max-width:10em; }
+  .chip select:focus-visible { outline:none; }
+  .chip option { background:var(--field-bg); color:var(--field-txt); }
+  /* Bande de jours : un jour avec menu est en gras avec un point ; sans menu, police normale et pas de point (sans opacité, pour garder le contraste). */
+  .days { display:grid; grid-template-columns:repeat(5, 1fr); gap:var(--sp-1); margin-top:var(--sp-1); }
+  .days [role=tab] { display:flex; flex-direction:column; align-items:center; gap:var(--gap-xs); background:transparent; padding:var(--sp-1) 0; min-width:0; font-weight:400; line-height:1.2; border-radius:var(--r-l); }
+  .days [role=tab].has { font-weight:700; }
+  .days .wd { font-size:var(--fs-s); }
+  .days .dot { width:var(--dot); height:var(--dot); border-radius:var(--r-pill); background:currentColor; }
+  .days [role=tab][aria-selected=true] { background:var(--on-acc); color:var(--acc); }
+  .days [role=tab]:focus-visible { outline-offset:var(--gap-xs); }
   [hidden] { display:none !important; }
   main { touch-action:pan-y; }   /* le navigateur garde le défilement vertical, les gestes horizontaux sont pour nous */
   #week { flex:1; text-align:center; font-weight:600; }
-  main { padding:var(--sp-3) max(var(--sp-3), env(safe-area-inset-right)) calc(var(--sp-3) + env(safe-area-inset-bottom)) max(var(--sp-3), env(safe-area-inset-left)); max-width:var(--col-max); margin:0 auto; }
-  /* Semaine seulement (plusieurs jours) : deux colonnes dès 840 px ; un message ou une erreur reste pleine largeur. */
-  @media (min-width:840px) { #out:has(.day + .day) { display:grid; grid-template-columns:1fr 1fr; column-gap:var(--sp-3); align-items:start; } #out > :not(.day) { grid-column:1 / -1; } }
+  main { padding:var(--sp-3) max(var(--sp-3), env(safe-area-inset-right)) calc(var(--sp-3) + env(safe-area-inset-bottom)) max(var(--sp-3), env(safe-area-inset-left)); max-width:var(--content-max); margin:0 auto; }
   .day { background:var(--card); border-radius:var(--r-l); padding:var(--sp-3) var(--sp-4); margin-bottom:var(--sp-3); box-shadow:var(--shadow); scroll-margin-top:var(--sticky-gap); }
   .day.today { outline:var(--ring) solid var(--acc-txt); }
   .day h2 { margin:0 0 var(--sp-2); font-size:var(--fs-m); }
@@ -116,28 +123,26 @@
 <body>
 <header>
   <div class="row">
-    <h1>Menu cantine Toulouse</h1>
+    <h1>Cantine</h1>
+    <label class="chip"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-240v-32q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v32q0 33-23.5 56.5T720-160H240q-33 0-56.5-23.5T160-240Zm80 0h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T560-640q0-33-23.5-56.5T480-720q-33 0-56.5 23.5T400-640q0 33 23.5 56.5T480-560Zm0-80Zm0 400Z"/></svg>
+      <select id="pop" aria-label="Public">
+        <option value=".Maternelle">Maternelle</option>
+        <option value=".Primaire">Primaire</option>
+        <option value="Adultes maternelle">Adultes maternelle</option>
+        <option value="Adultes primaire">Adultes primaire</option>
+      </select>
+    </label>
     <button type="button" id="open-settings" class="icon-btn" aria-label="Réglages"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M433-80q-27 0-46.5-18T363-142l-9-66q-13-5-24.5-12T307-235l-62 26q-25 11-50 2t-39-32l-47-82q-14-23-8-49t27-43l53-40q-1-7-1-13.5v-27q0-6.5 1-13.5l-53-40q-21-17-27-43t8-49l47-82q14-23 39-32t50 2l62 26q11-8 23-15t24-12l9-66q4-26 23.5-44t46.5-18h94q27 0 46.5 18t23.5 44l9 66q13 5 24.5 12t22.5 15l62-26q25-11 50-2t39 32l47 82q14 23 8 49t-27 43l-53 40q1 7 1 13.5v27q0 6.5-2 13.5l53 40q21 17 27 43t-8 49l-48 82q-14 23-39 32t-50-2l-60-26q-11 8-23 15t-24 12l-9 66q-4 26-23.5 44T527-80h-94Zm7-80h79l14-106q31-8 57.5-23.5T639-327l99 41 39-68-86-65q5-14 7-29.5t2-31.5q0-16-2-31.5t-7-29.5l86-65-39-68-99 42q-22-23-48.5-38.5T533-694l-13-106h-79l-14 106q-31 8-57.5 23.5T321-633l-99-41-39 68 86 64q-5 15-7 30t-2 32q0 16 2 31t7 30l-86 65 39 68 99-42q22 23 48.5 38.5T427-266l13 106Zm42-180q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Zm-2-140Z"/></svg></button>
-  </div>
-  <div class="row">
-    <select id="pop" aria-label="Public">
-      <option value=".Maternelle">Maternelle</option>
-      <option value=".Primaire">Primaire</option>
-      <option value="Adultes maternelle">Adultes maternelle</option>
-      <option value="Adultes primaire">Adultes primaire</option>
-    </select>
-  </div>
-  <div class="tabs" role="tablist" aria-label="Affichage">
-    <button type="button" role="tab" id="tab-today" data-view="today" aria-selected="true" aria-controls="out">Aujourd'hui</button>
-    <button type="button" role="tab" id="tab-tomorrow" data-view="tomorrow" aria-selected="false" aria-controls="out" tabindex="-1">Demain</button>
-    <button type="button" role="tab" id="tab-week" data-view="week" aria-selected="false" aria-controls="out" tabindex="-1">Semaine</button>
   </div>
   <p class="allergies">Allergènes indicatifs : en cas de doute, demande à la cantine.</p>
 </header>
-<nav class="weeknav row" id="weeknav" aria-label="Semaines" hidden>
+<nav class="weeknav" id="weeknav" aria-label="Semaines">
+  <div class="row">
   <button type="button" id="prev" class="icon-btn" aria-label="Semaine précédente"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="m313-440 196 196q12 12 11.5 28T508-188q-12 11-28 11.5T452-188L188-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l264-264q11-11 27.5-11t28.5 11q12 12 12 28.5T508-715L313-520h447q17 0 28.5 11.5T800-480q0 17-11.5 28.5T760-440H313Z"/></svg></button>
   <div id="week"></div>
   <button type="button" id="next" class="icon-btn" aria-label="Semaine suivante"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M647-440H200q-17 0-28.5-11.5T160-480q0-17 11.5-28.5T200-520h447L451-716q-12-12-11.5-28t12.5-28q12-11 28-11.5t28 11.5l264 264q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L508-188q-11 11-27.5 11T452-188q-12-12-12-28.5t12-28.5l195-195Z"/></svg></button>
+  </div>
+  <div class="days" id="days" role="tablist" aria-label="Jours de la semaine"></div>
 </nav>
 <p id="status" role="status" class="sr-only"></p>
 <p id="banner" class="banner" role="alert" hidden></p>
@@ -166,7 +171,7 @@
     </div>
   </section>
 </dialog>
-<main id="out" role="tabpanel" aria-labelledby="tab-today"><p class="msg">Chargement…</p></main>
+<main id="out" role="tabpanel"><p class="msg">Chargement…</p></main>
 <script>
 const DS = 'https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets/';
 const API = DS + 'menus/records';
@@ -193,9 +198,9 @@ function save(k, v) {
 const pop = $('pop');
 pop.value = read('pop') || '.Maternelle';
 if (!pop.value) pop.value = '.Maternelle';   // valeur stockée inconnue : on revient au défaut
-pop.onchange = () => { save('pop', pop.value); load(); };
-$('prev').onclick = () => { offset--; load(); };
-$('next').onclick = () => { offset++; load(); };
+pop.onchange = () => { save('pop', pop.value); goWeek(offset, 'keep'); };
+$('prev').onclick = () => goWeek(offset - 1, 'auto');
+$('next').onclick = () => goWeek(offset + 1, 'auto');
 
 // Dates : « aujourd'hui » est calculé en heure de Paris, quel que soit le fuseau de l'appareil.
 // Les jours sont ensuite manipulés à midi UTC, ce qui rend les calculs insensibles aux changements d'heure.
@@ -212,14 +217,13 @@ function monday(off) {
 }
 const tidy = s => String(s ?? '').replace(/\s+/g,' ').trim().toLowerCase().replace(/^./, c => c.toUpperCase());
 
-// Vues : « Aujourd'hui », « Demain » (prochain jour avec menu) ou « Semaine ». On ouvre toujours sur « Aujourd'hui ».
-const VIEWS = ['today', 'tomorrow', 'week'];
-let view = 'today';
+// Bande de jours : on affiche un seul jour (sel) de la semaine courante (offset), choisi dans la bande lun. … ven.
+let sel = null, week = [], cur = {};
 const status = t => { $('status').textContent = t; };
 const longDay = d => fmtDay(day(d), { weekday:'long', day:'numeric', month:'long' });
 
 async function fetchMenus(from, to) {
-  // exports/json n'est pas limité à 100 lignes, utile pour la plage de 14 jours des vues jour.
+  // exports/json n'est pas limité à 100 lignes (une semaine dépasse parfois 100 plats, tous publics confondus).
   const r = await fetch(DS + 'menus/exports/json?' + new URLSearchParams({
     where: `datemenu>=date'${iso(from)}' and datemenu<date'${iso(to)}' and libelle_population_cible="${pop.value}"`,
     order_by: 'datemenu,ordre_plat'
@@ -265,99 +269,105 @@ function dayCard(d, meals, badge, highlight) {
 const msg = text => { const p = document.createElement('p'); p.className = 'msg'; p.textContent = text; return p; };
 function showError(out) {
   out.replaceChildren(msg('Impossible de charger le menu : pas de connexion ou serveur de la mairie indisponible. Vérifie ta connexion puis touche « Réessayer ».'));
-  const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'retry'; retry.textContent = 'Réessayer'; retry.onclick = load;
+  const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'retry'; retry.textContent = 'Réessayer'; retry.onclick = () => goWeek(offset, 'keep');
   out.append(retry);
   status('Impossible de charger le menu.');
 }
 
-async function load() {
+// Une requête par semaine et par public, gardée pour la session : changer de jour ne recharge rien.
+const weeks = new Map();
+async function weekData(start) {
+  const key = pop.value + '|' + iso(start);
+  if (!weeks.has(key)) {
+    const rows = await fetchMenus(start, addDays(start, 7));
+    weeks.set(key, groupDays(rows));
+    enrich(rows);
+  }
+  return weeks.get(key);
+}
+
+// Change de semaine. pick : un indice 0-4 (jour imposé), 'auto' (aujourd'hui s'il est dans la semaine, sinon
+// le premier jour avec menu) ou 'keep' (garde le jour choisi s'il est dans la semaine).
+async function goWeek(off, pick, focus) {
   const id = ++loadId;
-  $('weeknav').hidden = view !== 'week';
+  offset = off;
+  const start = monday(off);
+  week = [0, 1, 2, 3, 4].map(i => iso(addDays(start, i)));
+  const fmt = { day:'numeric', month:'short' };
+  $('week').textContent = fmtDay(start, fmt) + ' – ' + fmtDay(addDays(start, 4), fmt);
+  if (typeof pick === 'number') sel = week[pick];
+  cur = {};
+  drawStrip(focus);
   const out = $('out');
   out.replaceChildren(msg('Chargement…'));
-  return view === 'week' ? loadWeek(id, out) : loadDay(id, out);
-}
-
-async function loadDay(id, out) {
-  const today = parisToday(), from = day(today);
   status('Chargement du menu');
-  let rows;
-  try { rows = await fetchMenus(from, addDays(from, 14)); } catch (e) { if (id === loadId) showError(out); return; }
+  let days;
+  try { days = await weekData(start); } catch (e) { if (id === loadId) showError(out); return; }
   if (id !== loadId) return;
-  const days = groupDays(rows), dates = Object.keys(days).sort();
-  const next = dates.find(d => d > today);
-  out.replaceChildren();
-  let shown;
-  if (view === 'today') {
-    if (days[today]) {
-      shown = today;
-      out.append(dayCard(today, days[today], "Aujourd'hui", true));
-      status("Aujourd'hui, " + longDay(today));
-    } else {
-      out.append(msg('Pas de cantine aujourd’hui.' + (next ? ' Prochain menu :' : '')));
-      if (next) { shown = next; out.append(dayCard(next, days[next], iso(addDays(from, 1)) === next ? 'Demain' : '', false)); }
-      status('Pas de cantine aujourd’hui.' + (next ? ' Prochain menu : ' + longDay(next) : ''));
-    }
-  } else if (next) {
-    shown = next;
-    const isTomorrow = iso(addDays(from, 1)) === next;
-    out.append(dayCard(next, days[next], isTomorrow ? 'Demain' : '', false));
-    status((isTomorrow ? 'Demain, ' : 'Prochain menu : ') + longDay(next));
-  }
-  if (!shown) {
-    if (view === 'tomorrow' || !days[today]) {
-      out.append(msg('Aucun menu publié pour les deux prochaines semaines : la mairie ne publie que quelques semaines à l’avance.'));
-      status('Aucun menu publié pour les deux prochaines semaines.');
-    }
-    return;
-  }
-  enrich(Object.values(days[shown]).flat(), id);
+  cur = days;
+  const today = parisToday();
+  if (pick === 'auto' || (pick === 'keep' && !week.includes(sel)))
+    sel = week.includes(today) ? today : week.find(d => days[d]) || week[0];
+  drawStrip(focus);
+  render();
 }
 
-async function loadWeek(id, out) {
-  const start = monday(offset), end = addDays(start, 7);
-  const fmt = { day:'numeric', month:'short' };
-  const label = fmtDay(start, fmt) + ' – ' + fmtDay(addDays(start, 4), fmt);
-  $('week').textContent = label;
-  status('Chargement de la semaine du ' + label);
-  let rows;
-  try { rows = await fetchMenus(start, end); } catch (e) { if (id === loadId) showError(out); return; }
-  if (id !== loadId) return;
-  if (!rows.length) {
+function drawStrip(focus) {
+  const strip = $('days');
+  strip.replaceChildren(...week.map((d, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'tab'); b.id = 'jour-' + i;
+    b.setAttribute('aria-controls', 'out');
+    const on = d === sel, has = !!cur[d];
+    b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
+    b.className = has ? 'has' : '';
+    // Le nom accessible dit la date complète et s'il y a un menu, ce que le point ne dit qu'à l'œil.
+    b.setAttribute('aria-label', longDay(d) + (Object.keys(cur).length ? (has ? ', menu publié' : ', pas de menu') : ''));
+    const wd = document.createElement('span'); wd.className = 'wd'; wd.textContent = fmtDay(day(d), { weekday:'short' });
+    const dn = document.createElement('span'); dn.textContent = day(d).getUTCDate();
+    b.append(wd, dn);
+    if (has) { const dot = document.createElement('span'); dot.className = 'dot'; b.append(dot); }
+    b.onclick = () => select(i);
+    b.onkeydown = e => {
+      const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (dir) { e.preventDefault(); step(dir, true); }
+    };
+    return b;
+  }));
+  const s = week.indexOf(sel);
+  if (s >= 0) { $('out').setAttribute('aria-labelledby', 'jour-' + s); if (focus) $('jour-' + s).focus(); }
+}
+
+function select(i, focus) { sel = week[i]; drawStrip(focus); render(); }
+
+// Jour suivant ou précédent ; après vendredi (ou avant lundi), on passe à la semaine voisine.
+function step(dir, focus) {
+  const i = week.indexOf(sel) + dir;
+  if (i >= 0 && i < week.length) select(i, focus);
+  else goWeek(offset + dir, dir > 0 ? 0 : 4, focus);
+}
+
+function render() {
+  const out = $('out'), today = parisToday(), meals = cur[sel];
+  if (!Object.keys(cur).length) {
     out.replaceChildren(msg('Aucun menu publié pour cette semaine : la mairie ne publie que quelques semaines à l’avance.'));
-    status('Pas de menu publié pour la semaine du ' + label);
+    status('Pas de menu publié pour la semaine du ' + $('week').textContent);
     return;
   }
-  const days = groupDays(rows), today = parisToday();
-  out.replaceChildren(...Object.keys(days).sort().map(d => dayCard(d, days[d], d === today ? "Aujourd'hui" : '', d === today)));
-  const n = Object.keys(days).length;
-  status('Semaine du ' + label + ', ' + n + (n > 1 ? ' jours' : ' jour'));
-  if (offset === 0) out.querySelector('.today')?.scrollIntoView({ block:'start' });
-  enrich(rows, id);
-}
-
-// Onglets (motif ARIA « tabs ») : clic, flèches gauche/droite au clavier.
-const tabs = [...document.querySelectorAll('[role=tab]')];
-function setView(v, focus) {
-  view = v;
-  for (const t of tabs) {
-    const on = t.dataset.view === v;
-    t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
-    if (on) { $('out').setAttribute('aria-labelledby', t.id); if (focus) t.focus(); }
+  if (!meals) {
+    const next = week.find(d => d > sel && cur[d]);
+    const t = 'Pas de cantine ce jour-là.' + (next ? ' Prochain menu : ' + longDay(next) + '.' : '');
+    out.replaceChildren(msg(t));
+    status(longDay(sel) + ', pas de cantine.');
+    return;
   }
-  load();
-}
-for (const t of tabs) {
-  t.onclick = () => setView(t.dataset.view);
-  t.onkeydown = e => {
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (!step) return;
-    e.preventDefault();
-    setView(VIEWS[(VIEWS.indexOf(view) + step + VIEWS.length) % VIEWS.length], true);
-  };
+  const badge = sel === today ? "Aujourd'hui" : sel === iso(addDays(day(today), 1)) ? 'Demain' : '';
+  out.replaceChildren(dayCard(sel, meals, badge, sel === today));
+  decorate(out);
+  status((badge ? badge + ', ' : '') + longDay(sel) + ', menu publié');
 }
 
-// Glisser au doigt : un geste horizontal net d'au moins 60 px change d'onglet (de semaine dans l'onglet Semaine).
+// Glisser au doigt : un geste horizontal net d'au moins 60 px change de jour.
 // Un geste surtout vertical reste un défilement normal.
 let touchStart = null;
 const main = $('out');
@@ -368,31 +378,27 @@ main.addEventListener('pointerup', e => {
   const dx = e.clientX - touchStart.x, dy = e.clientY - touchStart.y;
   touchStart = null;
   if (Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
-  const dir = dx < 0 ? 1 : -1;
-  if (view === 'week') { offset += dir; load(); return; }
-  const i = VIEWS.indexOf(view) + dir;
-  if (i >= 0 && i < VIEWS.length) setView(VIEWS[i]);
+  step(dx < 0 ? 1 : -1);
 });
 
-// Composition : menus.code_plat -> plats.code_recette -> denrees (allergènes, labels)
-let comp = {};
+// Composition : menus.code_plat -> plats.code_recette -> denrees (allergènes, labels).
+// Chargée une fois par semaine et cumulée dans comp ; le jour affiché est décoré dès qu'elle arrive.
+const comp = {};
 const inList = a => '(' + a.map(v => "'" + v.replace(/'/g, "''") + "'").join(',') + ')';
 async function exp(ds, where, select) {
   const r = await fetch(DS + ds + '/exports/json?' + new URLSearchParams({ where, select }));
   if (!r.ok) throw new Error(r.status);
   return r.json();
 }
-async function enrich(rows, id) {
+async function enrich(rows) {
   try {
     const codes = [...new Set(rows.map(x => x.code_plat))];
     const plats = await exp('plats-extrait-de-datameal', 'code_plat in ' + inList(codes), 'code_plat,code_recette');
     const recs = [...new Set(plats.map(x => x.code_recette))];
     const den = recs.length ? await exp('denrees-extrait-de-datameal', 'code_recette in ' + inList(recs),
       'code_recette,libelle_recette,code_denree,libelle_denree,libellelong_denree,label,' + Object.keys(ALL).join(',')) : [];
-    if (id !== loadId) return;
     const byRec = {};
     for (const x of den) (byRec[x.code_recette] ??= []).push(x);
-    comp = {};
     for (const p of plats) {
       const c = comp[p.code_plat] ??= { ing: [], seen: new Set(), a: new Set(), l: new Set() };
       for (const x of byRec[p.code_recette] || []) {
@@ -405,13 +411,15 @@ async function enrich(rows, id) {
         c.ing.push({ name: tidy(x.libellelong_denree || x.libelle_denree || x.libelle_recette || key), a, l });
       }
     }
-    for (const b of document.querySelectorAll('.dish')) {
-      const c = comp[b.dataset.code], tg = b.querySelector('.tags');
-      if (!c) continue;
-      for (const v of c.l) tg.append(tag(v, 'l'));
-      for (const v of c.a) tg.append(tag(v, 'a'));
-    }
+    decorate($('out'));
   } catch (e) { console.warn("composition", e); /* le menu reste lisible */ }
+}
+function decorate(root) {
+  for (const b of root.querySelectorAll('.dish')) {
+    const c = comp[b.dataset.code], tg = b.querySelector('.tags');
+    if (!c) continue;
+    tg.replaceChildren(...[...c.l].map(v => tag(v, 'l')), ...[...c.a].map(v => tag(v, 'a')));
+  }
 }
 const tag = (txt, k) => { const s = document.createElement('span'); s.className = 't ' + k; s.textContent = txt; return s; };
 
@@ -477,7 +485,7 @@ const version = $('version');
 if (version.textContent.startsWith('__')) version.textContent = 'de développement (non déployée par la CI)';
 $('open-settings').onclick = () => openModal($('settings'));
 
-load();
+goWeek(0, 'auto');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body>
