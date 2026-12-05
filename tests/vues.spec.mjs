@@ -30,7 +30,7 @@ test('plus de points ; jour sans menu grisé et non cliquable, jour avec menu no
 test('jour sélectionné sans menu (aujourd’hui) : reste actif, message affiché', async ({ page }) => {
   await open(page, { now: '2026-12-02T10:00:00+01:00' });   // mercredi, sans menu
   await expect(selected(page)).toBeEnabled();
-  await expect(page.locator('main .msg')).toContainText('Pas de cantine ce jour-là');
+  await expect(page.locator('main .msg')).toContainText('Pas de menu ce jour-là');
   await expect(page.locator('main .msg')).toContainText('Prochain menu : jeudi 3 décembre');
 });
 

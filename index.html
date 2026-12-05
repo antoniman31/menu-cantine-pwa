@@ -291,7 +291,7 @@
     <div class="chips" id="sheet-watch"></div>
   </div>
   <ul class="ing" id="sheet-ing"></ul>
-  <p class="note">Source : Toulouse Métropole open data. Allergènes et labels déduits des ingrédients de la recette.</p>
+  <p class="note">Source : Toulouse Métropole open data. Allergènes et labels déduits des ingrédients.</p>
   <div class="snack" id="snack" role="status" hidden><span></span><button type="button">Annuler</button></div>
 </dialog>
 <dialog id="search" class="sheet" aria-labelledby="search-title">
@@ -334,8 +334,8 @@
       </select><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-362q-8 0-15-2.5t-13-8.5L268-557q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-373q-6 6-13 8.5t-15 2.5Z"/></svg></span>
     </div>
     <div class="row-data"><p id="stock" role="status">Gardé : calcul…</p><button type="button" id="vider">Vider l’historique</button></div>
-    <p class="note">« Illimité » garde tout depuis la première connexion, jusqu’à un plafond de sécurité de 2 000 réponses (les plus anciennes partent en premier).</p>
-    <p class="note">Source : Toulouse Métropole open data. Les menus passés ne sont plus publiés par la mairie : seul cet appareil les garde.</p>
+    <p class="note">« Illimité » garde tout, jusqu’à 2 000 réponses (les plus anciennes partent d’abord).</p>
+    <p class="note">Source : Toulouse Métropole open data. Seul cet appareil garde les menus passés.</p>
   </section>
   <section id="about" aria-labelledby="about-title">
     <h4 id="about-title">À propos</h4>
@@ -376,7 +376,7 @@ function save(k, v) {
   catch (e) {
     const b = $('banner');
     b.dataset.kind = 'stockage';
-    b.textContent = 'Choix non mémorisé : le stockage du navigateur est indisponible ou plein. Il sera perdu à la fermeture de l’appli.';
+    b.textContent = 'Choix non mémorisé : stockage du navigateur indisponible ou plein.';
     b.hidden = false;
   }
 }
@@ -453,7 +453,7 @@ function quandParis(t, court) {
 function horsLigne(sauve) {
   const b = $('banner'), t = sauve ? new Date(sauve) : null;
   if (t && !isNaN(t)) {
-    b.textContent = `Hors ligne : menu enregistré le ${quandParis(t)}. Il a pu changer depuis ; reconnecte-toi pour l’actualiser.`;
+    b.textContent = `Hors ligne : menu enregistré le ${quandParis(t)}. Il a pu changer depuis.`;
     b.dataset.kind = 'horsligne'; b.hidden = false;
   } else if (b.dataset.kind === 'horsligne') { b.hidden = true; delete b.dataset.kind; }
 }
@@ -541,7 +541,7 @@ const mention = () => { const p = document.createElement('p'); p.className = 'me
 const msg = text => { const p = document.createElement('p'); p.className = 'msg'; p.textContent = text; return p; };
 function showError(out) {
   razPied();
-  out.replaceChildren(msg('Impossible de charger le menu : pas de connexion ou serveur de la mairie indisponible. Vérifie ta connexion puis touche « Réessayer ».'));
+  out.replaceChildren(msg('Impossible de charger le menu : vérifie ta connexion, puis touche « Réessayer ».'));
   const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'retry'; retry.textContent = 'Réessayer'; retry.onclick = () => goWeek(offset, 'keep');
   out.append(retry);
   status('Impossible de charger le menu.');
@@ -680,9 +680,9 @@ function render() {
   if (vue === 'semaine') { semaineVue(out, today); return; }
   if (!meals) {
     const next = week.find(d => d > sel && cur[d]);
-    const t = 'Pas de cantine ce jour-là.' + (next ? ' Prochain menu : ' + longDay(next) + '.' : '');
+    const t = 'Pas de menu ce jour-là.' + (next ? ' Prochain menu : ' + longDay(next) + '.' : '');
     out.replaceChildren(msg(t));
-    status(longDay(sel) + ', pas de cantine.');
+    status(longDay(sel) + ', pas de menu.');
     return;
   }
   const badge = sel === today ? "Aujourd'hui" : sel === iso(addDays(day(today), 1)) ? 'Demain' : '';
@@ -857,13 +857,13 @@ function chercher() {
   const q = sansAccent($('q').value).trim(), info = $('q-info'), ul = $('q-res');
   ul.replaceChildren();
   const sem = new Set(connus.map(x => iso(lundiDe(x.datemenu.slice(0, 10))))).size;
-  if (!connus.length) { info.textContent = 'Aucun menu gardé sur cet appareil pour l’instant : ouvre quelques semaines d’abord.'; return; }
-  if (q.length < 2) { info.textContent = 'Tape au moins 2 lettres. Je cherche dans ' + sem + (sem > 1 ? ' semaines' : ' semaine') + ' de menus gardés sur cet appareil (ouvertes, ou chargées à l’avance).'; return; }
+  if (!connus.length) { info.textContent = 'Aucun menu gardé pour l’instant : ouvre d’abord quelques semaines.'; return; }
+  if (q.length < 2) { info.textContent = 'Tape 2 lettres au moins. ' + sem + (sem > 1 ? ' semaines gardées' : ' semaine gardée') + ' sur cet appareil.'; return; }
   const trouves = connus.filter(x => sansAccent(x.libelle_plat).includes(q)).sort((a, b) => a.datemenu.localeCompare(b.datemenu) || a.ordre_plat - b.ordre_plat);
   const plus = trouves.length > MAX_RES;
   info.textContent = trouves.length
     ? trouves.length + (trouves.length > 1 ? ' résultats' : ' résultat') + ' dans ' + sem + (sem > 1 ? ' semaines gardées' : ' semaine gardée') + (plus ? ' ; les ' + MAX_RES + ' premiers sont affichés' : '')
-    : 'Aucun plat ne contient « ' + $('q').value.trim() + ' » dans ' + sem + (sem > 1 ? ' semaines gardées' : ' semaine gardée') + '.';
+    : 'Aucun plat « ' + $('q').value.trim() + ' » dans ' + sem + (sem > 1 ? ' semaines gardées' : ' semaine gardée') + '.';
   ul.append(...trouves.slice(0, MAX_RES).map(x => {
     const d = x.datemenu.slice(0, 10), li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
     const dd = document.createElement('span'); dd.className = 'hit-d'; dd.textContent = fmtDay(day(d), { weekday:'short', day:'numeric', month:'short' });
@@ -1043,7 +1043,7 @@ async function elaguer() {
       if (!(t >= limite)) await c.delete(req);   // sans date lisible, on supprime aussi (la semaine sera rechargée)
     }
     await afficherStock();
-  } catch (e) { stock.textContent = 'Historique indisponible : le stockage du navigateur a refusé. Réessaie plus tard ou libère de la place.'; }
+  } catch (e) { stock.textContent = 'Historique indisponible : stockage refusé. Libère de la place.'; }
 }
 async function afficherStock() {
   const c = await caches.open('cantine-donnees');
@@ -1067,7 +1067,7 @@ $('vider').onclick = async () => {
   }
   clearTimeout(confirmerVider); confirmerVider = 0; b.textContent = 'Vider l’historique';
   try { await caches.delete('cantine-donnees'); weeks.clear(); goWeek(offset, 'keep'); await afficherStock(); }
-  catch (e) { stock.textContent = 'Impossible de vider : le stockage du navigateur a refusé. Réessaie.'; }
+  catch (e) { stock.textContent = 'Impossible de vider : stockage refusé. Réessaie.'; }
 };
 elaguer();
 

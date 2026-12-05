@@ -24,7 +24,7 @@ test('recherche : s’ouvre dans un volet en bas, le champ prend le focus, consi
   const box = await page.locator('#search').boundingBox();
   expect(box.y + box.height).toBeGreaterThanOrEqual(832 - 1);      // collé au bas de l'écran
   await expect(page.locator('#q')).toBeFocused();
-  await expect(page.locator('#q-info')).toContainText('Tape au moins 2 lettres');
+  await expect(page.locator('#q-info')).toContainText('Tape 2 lettres au moins');
   await expect(page.locator('#q-info')).toContainText('2 semaines');
   expect((await page.locator('#q').boundingBox()).height).toBeGreaterThanOrEqual(48);
 });
@@ -47,10 +47,10 @@ test('recherche : une lettre ou aucun résultat donnent une phrase claire', asyn
   await open(page);
   await ouvrir(page);
   await page.locator('#q').fill('g');
-  await expect(page.locator('#q-info')).toContainText('Tape au moins 2 lettres');
+  await expect(page.locator('#q-info')).toContainText('Tape 2 lettres au moins');
   await expect(page.locator('#q-res button')).toHaveCount(0);
   await page.locator('#q').fill('xyzzy');
-  await expect(page.locator('#q-info')).toContainText('Aucun plat ne contient « xyzzy »');
+  await expect(page.locator('#q-info')).toContainText('Aucun plat « xyzzy »');
 });
 
 test('recherche : un appui sur un résultat ouvre la vue Jour de ce jour', async ({ page }) => {
