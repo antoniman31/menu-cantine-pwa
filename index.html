@@ -241,6 +241,7 @@
   .row-data { display:flex; align-items:center; gap:var(--sp-3); border-top:var(--hair) solid var(--line); min-height:var(--tap); }
   .ck-grid + .note { margin-top:var(--sp-2); }   /* la note ne colle plus à la dernière rangée de cases */
   .row-data p, .row-data label { flex:1; margin:0; }
+  .row-data, .opt:has(input[type=checkbox]) { padding-block:var(--sp-2); }   /* 8 px d'air : les boutons de 48 px ne touchent plus les filets ni les rangées voisines */
   /* Liste de durée : le select natif garde son menu système, mais sa flèche est l'icône Material (plus celle du navigateur). */
   .sel-wrap { position:relative; display:inline-flex; }
   .sheet .sel-wrap select { flex:none; appearance:none; background:transparent; color:var(--txt); border:var(--hair) solid var(--mut); padding:0 calc(var(--icon) + var(--sp-4)) 0 var(--sp-3); cursor:pointer; }
