@@ -78,15 +78,18 @@
   /* Public : deux boutons radio natifs côte à côte (même mécanique que le thème) ; le choix est en blanc (fond clair, texte de l'accent). */
   /* Public et bouton de vue « J/S » sur une seule ligne dans le panneau blanc (le bouton bascule Jour <-> Semaine ; la vue active est en rouge). */
   .ctrl { display:flex; flex-wrap:wrap; gap:var(--sp-2); }   /* texte agrandi : le bouton J/S passe sous le public plutôt que de déborder */
-  .ctrl .pub { flex:1 1 0; min-width:min(100%, 13rem); margin:0; border-color:var(--acc-txt); }   /* base 0 : la largeur ne dépend plus du texte ; 13 rem : au-delà, le bouton passe à la ligne */
-  #vue-btn { flex:none; display:inline-flex; align-items:center; gap:var(--gap-xs); padding:0 var(--sp-2); background:transparent; color:var(--acc-txt); border:var(--hair) solid var(--acc-txt); font-weight:700; }
-  #vue-btn span { padding:var(--gap-xs) var(--sp-2); border-radius:var(--r-s); }
-  #vue-btn span.on { background:var(--acc); color:var(--on-acc); }
+  .ctrl .pub { flex:1 1 0; min-width:min(100%, 13rem); margin:0; border:0; overflow:visible; gap:var(--gap-xs); }   /* deux boutons collés, séparés par un trou de 2 px (chacun a son contour) */   /* base 0 : la largeur ne dépend plus du texte ; 13 rem : au-delà, le bouton passe à la ligne */
+  #vue-btn { flex:none; display:inline-flex; align-items:stretch; gap:var(--gap-xs); padding:0; background:transparent; border:0; border-radius:0; font-weight:700; min-height:var(--tap); }
+  #vue-btn .sep { display:none; }   /* la barre oblique reste dans le texte du bouton (tests, copier-coller) mais n'est plus dessinée : le trou entre les deux moitiés la remplace */
+  #vue-btn span:not(.sep) { display:grid; place-items:center; min-width:var(--tap); padding:0 var(--sp-3); border:var(--hair) solid var(--acc-txt); color:var(--acc-txt); }
+  #vue-btn span[data-v=jour] { border-radius:var(--r-m) 0 0 var(--r-m); }
+  #vue-btn span[data-v=semaine] { border-radius:0 var(--r-m) var(--r-m) 0; }
+  #vue-btn span.on { background:var(--jaune-app); color:var(--on-jaune); border-color:var(--jaune-app); }   /* choisi : jaune, texte foncé (comme le jour choisi) */
   @media (min-width:640px) { .ctrl { justify-content:center; } .ctrl .pub { flex:none; width:16rem; min-width:0; max-width:100%; } }   /* large : public (16 rem) et « J/S » centrés sur une ligne */
-  .seg.pub .opt { min-height:var(--tap); gap:var(--sp-1); padding:0 var(--sp-3); border-color:var(--acc-txt); color:var(--acc-txt); }
-  .seg.pub .opt + .opt { border-left-color:var(--acc-txt); }
-  .seg.pub .opt:has(:checked) { background:var(--acc); color:var(--on-acc); }
-  .seg.pub .opt:has(:checked) input:focus-visible { outline-color:var(--on-acc); }
+  .seg.pub .opt { min-height:var(--tap); gap:var(--sp-1); padding:0 var(--sp-3); border:var(--hair) solid var(--acc-txt); color:var(--acc-txt); }
+  .seg.pub .opt:first-child { border-radius:var(--r-m) 0 0 var(--r-m); }
+  .seg.pub .opt:last-child { border-radius:0 var(--r-m) var(--r-m) 0; }
+  .seg.pub .opt:has(:checked) { background:var(--jaune-app); color:var(--on-jaune); border-color:var(--jaune-app); }   /* choisi : jaune, texte foncé */
   /* Bande de jours : un jour avec menu est en gras ; sans menu, police normale, grisé et désactivé (sans opacité, pour garder le contraste). */
   .days { display:grid; grid-template-columns:repeat(5, 1fr); gap:0; }   /* sans écart : à 384 px de large, chaque jour garde au moins 48 px */
   /* Une seule ligne « Lun. 30 » : le bouton est dessiné plus bas (--jour-h) pour gagner de la place, mais sa zone tactile reste de 48 px grâce au ::before (marge vide au-dessus et en dessous). */
@@ -96,9 +99,9 @@
   .days .wd { font-size:var(--fs-xs); }
   /* Aujourd'hui : un petit trait jaune sous la date (pas un rond : aucune forme ronde dans l'appli) ; en rouge sur le jour sélectionné, qui est blanc. */
   .days [role=tab].today::after { content:''; position:absolute; left:50%; bottom:var(--gap-xs); width:var(--sp-4); height:var(--sp-1); margin-left:calc(var(--sp-4) / -2); border-radius:var(--r-s); background:var(--acc-txt); }
-  .days [role=tab].today[aria-selected=true]::after { background:var(--jaune-app); }
+  .days [role=tab].today[aria-selected=true]::after { background:var(--acc); }   /* sur le jaune du jour choisi : trait rouge */
   .days [role=tab]:disabled { color:var(--mut); cursor:default; }   /* grisé, mais assez foncé pour rester lisible (5,3:1 sur blanc, calculé) */
-  .days [role=tab][aria-selected=true] { background:var(--acc); color:var(--on-acc); }
+  .days [role=tab][aria-selected=true] { background:var(--jaune-app); color:var(--on-jaune); }
   .days [role=tab]:focus-visible { outline-offset:var(--gap-xs); }
   [hidden] { display:none !important; }
   main { touch-action:pan-y; }   /* le navigateur garde le défilement vertical, les gestes horizontaux sont pour nous */
@@ -278,7 +281,7 @@
       <label class="opt"><input type="radio" name="pop" value=".Maternelle"><span>Maternelle</span></label>
       <label class="opt"><input type="radio" name="pop" value=".Primaire"><span>Primaire</span></label>
     </div>
-    <button type="button" id="vue-btn" aria-label="Vue semaine (J/S)" aria-pressed="false"><span data-v="jour">J</span>/<span data-v="semaine">S</span></button>
+    <button type="button" id="vue-btn" aria-label="Vue semaine (J/S)" aria-pressed="false"><span data-v="jour">J</span><span class="sep" aria-hidden="true">/</span><span data-v="semaine">S</span></button>
   </div>
 </div></div>
 <nav class="weeknav" id="weeknav" aria-label="Semaines">
