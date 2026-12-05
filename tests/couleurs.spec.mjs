@@ -77,19 +77,43 @@ for (const scheme of ['light', 'dark']) {
   });
 }
 
-test('thème sombre : textes et contours « d’accent » en jaune du drapeau (le rouge ne passe pas le contraste sur fond sombre)', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await open(page);
-  await expect(page.locator('.day')).toBeVisible();
-  const c = await page.locator('.pub label:not(:has(:checked))').evaluate(e => { const s = getComputedStyle(e); return { txt: s.color, bord: s.borderTopColor, fond: getComputedStyle(document.querySelector('.panneau')).backgroundColor }; });
-  expect(c.txt).toBe('rgb(255, 216, 0)');
-  expect(c.bord).toBe('rgb(255, 216, 0)');
-  expect(ratio(c.txt, c.fond)).toBeGreaterThanOrEqual(4.5);
-});
+// Plan Y du 05/12/2026 : le rouge n'est jamais un texte (≈ 2,6:1 sur fond sombre) ; il reste en traits et contours, identique en clair et en sombre.
+for (const scheme of ['light', 'dark']) {
+  test(`texte neutre, traits rouges, choix jaune : même rendu en ${scheme === 'light' ? 'clair' : 'sombre'}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await open(page);
+    await expect(page.locator('.day')).toBeVisible();
+    const st = (sel, props) => page.locator(sel).first().evaluate((e, p) => { const s = getComputedStyle(e); return Object.fromEntries(p.map(k => [k, s[k]])); }, props);
+    const txt = (await st('body', ['color'])).color;
+    // Public et J/S non choisis : contour et texte neutres.
+    for (const sel of ['.pub label:not(:has(:checked))', '#vue-btn span[data-v=semaine]']) {
+      const c = await st(sel, ['color', 'borderTopColor']);
+      expect(c.color).toBe(txt);
+      expect(c.borderTopColor).toBe(txt);
+    }
+    // Titre de section : texte neutre + trait rouge à gauche.
+    const t = await st('.svc-title', ['color', 'borderLeftColor', 'borderLeftWidth']);
+    expect(t.color).toBe(txt);
+    expect(t.borderLeftColor).toBe('rgb(193, 0, 10)');
+    expect(t.borderLeftWidth).toBe('4px');
+    // Fiche du jour : contour rouge.
+    expect((await st('.day.today', ['outlineColor'])).outlineColor).toBe('rgb(193, 0, 10)');
+    // Réglages : titres neutres à trait rouge, choix d'Apparence en jaune texte foncé.
+    await page.locator('#open-settings').click();
+    const h = await st('.sheet h4', ['color', 'borderLeftColor']);
+    expect(h.color).toBe(txt);
+    expect(h.borderLeftColor).toBe('rgb(193, 0, 10)');
+    const a = await st('.sheet .seg:not(.pub) .opt:has(:checked)', ['backgroundColor', 'color']);
+    expect(a.backgroundColor).toBe('rgb(255, 216, 0)');
+    expect(ratio(a.color, a.backgroundColor)).toBeGreaterThanOrEqual(4.5);
+  });
+}
 
-test('thème clair : textes et contours d’accent en rouge du drapeau', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light' });
-  await open(page);
-  await expect(page.locator('.day')).toBeVisible();
-  expect(await page.locator('.pub label:not(:has(:checked))').evaluate(e => getComputedStyle(e).color)).toBe('rgb(193, 0, 10)');
+test('thème sombre : l’anneau de focus reste jaune (lisible), thème clair : rouge', async ({ page }) => {
+  for (const [scheme, att] of [['dark', 'rgb(255, 216, 0)'], ['light', 'rgb(193, 0, 10)']]) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await open(page);
+    await expect(page.locator('.day')).toBeVisible();
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--anneau').trim())).toBe(att === 'rgb(255, 216, 0)' ? '#FFD800' : '#C1000A');
+  }
 });
