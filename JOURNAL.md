@@ -210,3 +210,7 @@ Demande d'Antoni : supprimer la date de la fiche (redondante avec le jour choisi
 ### Textes plus courts — 05/12/2026
 
 Relecture de tous les textes du site à la demande d'Antoni (trop verbeux). Raccourcis, en gardant « ce qui s'est passé + comment corriger » : erreur de chargement, bandeau hors ligne, bandeau de stockage refusé, trois messages de la recherche (liste vide, consigne, aucun résultat), note « Illimité », note source de Réglages et du volet, deux messages d'échec de l'historique. Laissé tel quel volontairement : le message de semaine sans menu publié (n° 6), la note des allergènes à surveiller, la mention « Allergènes indicatifs ». « Pas de menu ce jour-là » est maintenant le même texte partout (la vue jour disait « Pas de cantine », l'étiquette de la bande « pas de menu »). Nouveau fichier `tests/textes.spec.mjs` (5 tests, vus échouer sur l'ancien `index.html`) ; tests existants adaptés au nouveau texte. `CACHE` passe à `cantine-v44`. Rien vérifié sur l'appareil réel.
+
+### CI : construction et déploiement séparés — 05/12/2026
+
+Le job `deploiement` envoyait l'artefact Pages et le publiait dans le même job : une relance renvoyait un second artefact « github-pages » et faisait échouer la publication (vu le 05/12/2026). Il est coupé en `construction` (assemble le site, injecte la version, envoie l'artefact) et `deploiement` (`needs: construction`, publie ; permissions, environnement et `concurrency` inchangés). Une relance du seul `deploiement` ne renvoie plus d'artefact. Vérifiable seulement sur le premier déploiement réel depuis main.
