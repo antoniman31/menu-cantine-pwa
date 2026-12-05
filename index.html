@@ -247,12 +247,14 @@
   .sheet .sel-wrap select:focus-visible { outline:var(--focus) solid var(--anneau); outline-offset:var(--ring); }
   .sel-wrap svg { position:absolute; right:var(--sp-2); top:50%; transform:translateY(-50%); color:var(--txt); pointer-events:none; }
   .sheet .sel-wrap option { background:var(--card); color:var(--txt); }
-  .sheet .row-data button { background:transparent; color:var(--txt); border:var(--hair) solid var(--txt); border-radius:var(--r-m); min-height:var(--tap); padding:0 var(--sp-3); font-weight:700; }   /* vrai bouton à contour neutre, comme public et J/S non choisis */
+  .sheet .row-data button, #maj-app { background:transparent; color:var(--txt); border:var(--hair) solid var(--txt); border-radius:var(--r-m); min-height:var(--tap); padding:0 var(--sp-3); font-weight:700; }   /* vrai bouton à contour neutre, comme public et J/S non choisis */
   #about p { margin:var(--sp-1) 0; }
   /* Logo AM.31 : trois masques PNG teintés en direct (couleur de l'appli, ou bleu d'origine après un double appui). */
   #about-title { border-left:0; padding-left:0; }   /* titre centré : pas de trait rouge à gauche, il décalerait le centre */
   /* À propos centré : logo, mention puis version en gris, sur l'axe du volet. */
   #about h4 { text-align:center; }
+  .maj-app { display:flex; flex-direction:column; align-items:center; gap:var(--sp-2); margin-top:var(--sp-3); text-align:center; }
+  .maj-app p { margin:0; color:var(--mut); font-size:var(--fs-s); }
   .signature { display:flex; flex-direction:column; align-items:center; gap:var(--sp-2); text-align:center; }
   .signature p { margin:0; }
   .signature p + p { color:var(--mut); font-size:var(--fs-s); }
@@ -362,6 +364,10 @@
         <p>Fait par AntoniMan31/Claude Code</p>
         <p>Version <span id="version">__VERSION__</span></p>
       </div>
+    </div>
+    <div class="maj-app">
+      <button type="button" id="maj-app">Mettre à jour l’appli</button>
+      <p id="maj-app-msg" role="status"></p>
     </div>
   </section>
 </dialog>
@@ -1115,7 +1121,36 @@ for (const dlg of document.querySelectorAll('dialog')) {
 }
 
 goWeek(0, 'auto');
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+// Mise à jour de l'appli : le service worker d'une nouvelle version prend la main tout seul (skipWaiting + claim), mais la page déjà ouverte
+// garde l'ancien code. Au retour au premier plan on redemande sw.js ; quand une nouvelle version prend la main, la page se recharge une fois.
+if ('serviceWorker' in navigator) {
+  const sw = navigator.serviceWorker;
+  let etaitControlee = !!sw.controller;   // faux à la toute première installation : le « claim » initial ne doit pas recharger
+  let rechargeAttendue = false;
+  const recharger = () => {
+    // Une recherche en cours avec du texte saisi ne doit pas être effacée : on recharge à la fermeture du volet.
+    if ($('search').open && $('q').value) { rechargeAttendue = true; return; }
+    location.reload();
+  };
+  sw.addEventListener('controllerchange', () => { if (!etaitControlee) { etaitControlee = true; return; } recharger(); });
+  $('search').addEventListener('close', () => { if (rechargeAttendue) location.reload(); });
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState !== 'visible') return;
+    try { (await sw.getRegistration())?.update().catch(() => {}); } catch (e) { /* hors ligne : la vérification attendra le prochain retour */ }
+  });
+  $('maj-app').onclick = async () => {
+    const msg = $('maj-app-msg');
+    msg.textContent = 'Vérification…';
+    try {
+      const reg = await sw.getRegistration();
+      if (!reg) throw new Error('pas de service worker');
+      await reg.update();
+      msg.textContent = reg.installing || reg.waiting ? 'Nouvelle version trouvée, rechargement…' : 'Appli à jour (' + $('version').textContent + ').';
+    } catch (e) { msg.textContent = 'Impossible de vérifier : réseau indisponible. Réessaie.'; }
+  };
+  sw.register('sw.js');
+} else $('maj-app').hidden = true;
 </script>
 </body>
 </html>
