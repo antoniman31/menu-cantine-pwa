@@ -10,13 +10,13 @@ test('en-tête : titre « Menu Cantine » et sous-titre « Toulouse » en dessou
   expect(Math.abs(s.left - h.left)).toBeLessThan(1);
 });
 
-test('public : le choix est en rouge (fond accent, panneau blanc), sans icône, mémorisé et appliqué', async ({ page }) => {
+test('public : le choix est en jaune (panneau blanc), sans icône, mémorisé et appliqué', async ({ page }) => {
   await open(page);
   const grp = page.getByRole('radiogroup', { name: 'Public' });
   await expect(grp.locator('svg')).toHaveCount(0);
   const fond = l => l.evaluate(e => getComputedStyle(e).backgroundColor);
   const [on, off] = [await fond(grp.locator('label:has(:checked)')), await fond(grp.locator('label:not(:has(:checked))'))];
-  expect(on).toBe('rgb(193, 0, 10)');
+  expect(on).toBe('rgb(255, 216, 0)');
   expect(off).not.toBe(on);
   await grp.getByRole('radio', { name: 'Primaire' }).check();
   await expect(grp.locator('label:has(:checked)')).toHaveText('Primaire');
