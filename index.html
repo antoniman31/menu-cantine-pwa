@@ -546,16 +546,28 @@ function showError(out) {
 
 // Une requête par semaine et par public, gardée pour la session : changer de jour ne recharge rien.
 const weeks = new Map();
-async function weekData(start) {
+// Charge une semaine dans `weeks` sans toucher à l'affichage (« Chargé : ») : sert à la fois à l'affichage et au préchargement.
+async function chargerSemaine(start) {
   const key = pop.value + '|' + iso(start);
   if (!weeks.has(key)) {
     const { rows, at } = await fetchMenus(start, addDays(start, 7));
     weeks.set(key, { days: groupDays(rows), at });
     enrich(rows);
   }
-  const w = weeks.get(key);
+  return weeks.get(key);
+}
+async function weekData(start) {
+  const w = await chargerSemaine(start);
   $('maj').textContent = 'Chargé : ' + quandParis(w.at, true);
   return w.days;
+}
+// Préchargement : les deux semaines à venir (déjà publiées par la mairie) entrent dans l'historique du service worker sans que
+// l'utilisateur les ouvre, l'une après l'autre. Une erreur (réseau, serveur) est ignorée : le menu affiché ne doit pas en souffrir.
+const SEMAINES_A_VENIR = 2;
+async function precharger() {
+  for (let k = 1; k <= SEMAINES_A_VENIR; k++) {
+    try { await chargerSemaine(monday(k)); } catch (e) { console.warn('préchargement', e); return; }
+  }
 }
 
 // Change de semaine. pick : un indice 0-4 (jour imposé), 'auto' (aujourd'hui s'il est dans la semaine, sinon
@@ -588,6 +600,7 @@ async function goWeek(off, pick, focus) {
   else if (pick === 'dernier') sel = [...week].reverse().find(d => days[d]) || week[4];
   drawStrip(focus);
   render();
+  if (off === 0) precharger();   // une fois la semaine affichée, jamais avant
 }
 
 // « Aujourd'hui » : visible dès qu'on n'est plus sur la vue d'ouverture (semaine et jour choisis à l'ouverture).
@@ -842,7 +855,7 @@ function chercher() {
   ul.replaceChildren();
   const sem = new Set(connus.map(x => iso(lundiDe(x.datemenu.slice(0, 10))))).size;
   if (!connus.length) { info.textContent = 'Aucun menu gardé sur cet appareil pour l’instant : ouvre quelques semaines d’abord.'; return; }
-  if (q.length < 2) { info.textContent = 'Tape au moins 2 lettres. Je cherche dans ' + sem + (sem > 1 ? ' semaines' : ' semaine') + ' de menus gardés sur cet appareil.'; return; }
+  if (q.length < 2) { info.textContent = 'Tape au moins 2 lettres. Je cherche dans ' + sem + (sem > 1 ? ' semaines' : ' semaine') + ' de menus gardés sur cet appareil (ouvertes, ou chargées à l’avance).'; return; }
   const trouves = connus.filter(x => sansAccent(x.libelle_plat).includes(q)).sort((a, b) => a.datemenu.localeCompare(b.datemenu) || a.ordre_plat - b.ordre_plat);
   const plus = trouves.length > MAX_RES;
   info.textContent = trouves.length

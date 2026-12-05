@@ -34,8 +34,8 @@ test('hors ligne : le menu déjà vu s’affiche, allergènes compris, avec la d
 test('hors ligne : une semaine jamais vue donne le message d’erreur, pas une page vide', async ({ browser }) => {
   const { ctx, page } = await withSW(browser);
   await goOffline(ctx);
-  await page.locator('#next').click();
-  await page.locator('#next').click();
+  // Les deux semaines suivantes sont préchargées à l'ouverture : « jamais vue » veut dire ici la troisième.
+  for (let i = 0; i < 3; i++) await page.locator('#next').click();
   await expect(page.locator('.retry')).toBeVisible();
   await ctx.close();
 });
