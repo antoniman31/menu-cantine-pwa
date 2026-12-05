@@ -20,7 +20,7 @@
 <style>
   /* Jetons : toutes les couleurs, tailles et espacements passent par ici. */
   :root {
-    --acc:#C1000A; --on-acc:#fff; --jaune-app:#FFD800; --on-acc-soft:rgba(255,255,255,.2); --acc-txt:var(--acc);
+    --acc:#C1000A; --on-acc:#fff; --jaune-app:#FFD800; --on-acc-soft:rgba(255,255,255,.2); --anneau:var(--acc);
     --bg:#f6f4f1; --card:#fff; --txt:#212121; --mut:#6b6b6b; --line:rgba(128,128,128,.25);
     --field-bg:#fff; --field-txt:#212121; --scrim:rgba(0,0,0,.45); --shadow:0 1px 3px rgba(0,0,0,.08);
     --logo-contour:#2464c0; --logo-remplissage:#4aabff; /* bleu d'origine du logo AM.31 */
@@ -35,7 +35,7 @@
     color-scheme:light;
   }
   :root[data-theme=dark] {
-    --bg:#141414; --card:#1f1f1f; --txt:#eee; --mut:#9a9a9a; --acc-txt:var(--jaune-app);   /* texte et contours d'accent : le rouge du drapeau ne passe pas 4,5:1 sur fond sombre, le jaune oui */
+    --bg:#141414; --card:#1f1f1f; --txt:#eee; --mut:#9a9a9a; --anneau:var(--jaune-app);   /* anneau de focus : le rouge du drapeau ne fait que ≈ 2,6:1 sur fond sombre, le jaune passe largement. Le rouge reste en traits et contours, jamais en texte */
     --lbl-bg:#1E3A1C; --lbl-txt:#B9E4B3; --alg-bg:#333; --alg-txt:#ddd;
     --f-ble-bg:#4C3724; --f-ble-txt:#F6DAC1; --f-oeuf-bg:#4C4424; --f-oeuf-txt:#F6EBC1; --f-lait-bg:#24374C; --f-lait-txt:#C1DAF6; --f-graine-bg:#4C3024; --f-graine-txt:#F6D1C1; --f-mer-bg:#24494C; --f-mer-txt:#C1F3F6; --f-legu-bg:#244C32; --f-legu-txt:#C1F6D2; --f-cele-bg:#3D4C24; --f-cele-txt:#E2F6C1; --f-sulf-bg:#3B244C; --f-sulf-txt:#E0C1F6;
     --hit-bg:#FFB4AB; --hit-txt:#5F0D07;
@@ -59,7 +59,7 @@
   @container (max-width:18rem), (max-width:340px) { .barre { grid-template-areas:"prev lab next" "jours jours jours"; } }
   #prev { grid-area:prev; } #next { grid-area:next; } .days { grid-area:jours; } .wk-label { grid-area:lab; }
   .weeknav .icon-btn { background:var(--alg-bg); color:var(--txt); }
-  .panneau button:focus-visible, .weeknav button:focus-visible, .panneau input:focus-visible { outline-color:var(--acc-txt); }
+  .panneau button:focus-visible, .weeknav button:focus-visible, .panneau input:focus-visible { outline-color:var(--anneau); }
   .logo-app { flex:none; width:var(--tap); height:var(--tap); border-radius:var(--r-m); }   /* l'icône de l'appli, décorative : le titre dit déjà le nom */
   .titre { flex:1; min-width:0; }
   h1 { margin:0; font-size:var(--fs-xl); }
@@ -74,19 +74,19 @@
   header .icon-btn { background:transparent; }
   .ic { width:var(--icon); height:var(--icon); fill:currentColor; }
   .retry { display:block; margin:0 auto; background:var(--acc); padding:var(--sp-2) var(--sp-5); }
-  .retry:focus-visible { outline-color:var(--acc-txt); }
+  .retry:focus-visible { outline-color:var(--anneau); }
   /* Public : deux boutons radio natifs côte à côte (même mécanique que le thème) ; le choix est en blanc (fond clair, texte de l'accent). */
   /* Public et bouton de vue « J/S » sur une seule ligne dans le panneau blanc (le bouton bascule Jour <-> Semaine ; la vue active est en rouge). */
   .ctrl { display:flex; flex-wrap:wrap; gap:var(--sp-2); }   /* texte agrandi : le bouton J/S passe sous le public plutôt que de déborder */
   .ctrl .pub { flex:1 1 0; min-width:min(100%, 13rem); margin:0; border:0; overflow:visible; gap:var(--gap-xs); }   /* deux boutons collés, séparés par un trou de 2 px (chacun a son contour) */   /* base 0 : la largeur ne dépend plus du texte ; 13 rem : au-delà, le bouton passe à la ligne */
   #vue-btn { flex:none; display:inline-flex; align-items:stretch; gap:var(--gap-xs); padding:0; background:transparent; border:0; border-radius:0; font-weight:700; min-height:var(--tap); }
   #vue-btn .sep { display:none; }   /* la barre oblique reste dans le texte du bouton (tests, copier-coller) mais n'est plus dessinée : le trou entre les deux moitiés la remplace */
-  #vue-btn span:not(.sep) { display:grid; place-items:center; min-width:var(--tap); padding:0 var(--sp-3); border:var(--hair) solid var(--acc-txt); color:var(--acc-txt); }
+  #vue-btn span:not(.sep) { display:grid; place-items:center; min-width:var(--tap); padding:0 var(--sp-3); border:var(--hair) solid var(--txt); color:var(--txt); }
   #vue-btn span[data-v=jour] { border-radius:var(--r-m) 0 0 var(--r-m); }
   #vue-btn span[data-v=semaine] { border-radius:0 var(--r-m) var(--r-m) 0; }
   #vue-btn span.on { background:var(--jaune-app); color:var(--on-jaune); border-color:var(--jaune-app); }   /* choisi : jaune, texte foncé (comme le jour choisi) */
   @media (min-width:640px) { .ctrl { justify-content:center; } .ctrl .pub { flex:none; width:16rem; min-width:0; max-width:100%; } }   /* large : public (16 rem) et « J/S » centrés sur une ligne */
-  .seg.pub .opt { flex:1 1 auto; min-width:0; min-height:var(--tap); gap:var(--sp-1); padding:0 var(--sp-2); border:var(--hair) solid var(--acc-txt); color:var(--acc-txt); }
+  .seg.pub .opt { flex:1 1 auto; min-width:0; min-height:var(--tap); gap:var(--sp-1); padding:0 var(--sp-2); border:var(--hair) solid var(--txt); color:var(--txt); }
   .seg.pub .opt span { flex:0 1 auto; min-width:0; overflow-wrap:anywhere; text-align:center; }   /* texte agrandi et police large : le libellé passe à la ligne plutôt que de pousser le bouton hors de l'écran */
   .seg.pub .opt:first-child { border-radius:var(--r-m) 0 0 var(--r-m); }
   .seg.pub .opt:last-child { border-radius:0 var(--r-m) var(--r-m) 0; }
@@ -99,7 +99,7 @@
   .days [role=tab]::before { content:''; position:absolute; inset:calc((var(--tap) - var(--jour-h)) / -2) 0; }
   .days .wd { font-size:var(--fs-xs); }
   /* Aujourd'hui : un petit trait jaune sous la date (pas un rond : aucune forme ronde dans l'appli) ; en rouge sur le jour sélectionné, qui est blanc. */
-  .days [role=tab].today::after { content:''; position:absolute; left:50%; bottom:var(--gap-xs); width:var(--sp-4); height:var(--sp-1); margin-left:calc(var(--sp-4) / -2); border-radius:var(--r-s); background:var(--acc-txt); }
+  .days [role=tab].today::after { content:''; position:absolute; left:50%; bottom:var(--gap-xs); width:var(--sp-4); height:var(--sp-1); margin-left:calc(var(--sp-4) / -2); border-radius:var(--r-s); background:var(--acc); }
   .days [role=tab].today[aria-selected=true]::after { background:var(--acc); }   /* sur le jaune du jour choisi : trait rouge */
   .days [role=tab]:disabled { color:var(--mut); cursor:default; }   /* grisé, mais assez foncé pour rester lisible (5,3:1 sur blanc, calculé) */
   .days [role=tab][aria-selected=true] { background:var(--jaune-app); color:var(--on-jaune); }
@@ -111,29 +111,29 @@
   #semnum::after { content:' ·'; }
   #week { font-weight:600; }
   /* « Aujourd'hui » : bouton flottant, au-dessus du pied de la fiche (allergènes) pour ne pas le recouvrir. */
-  .fab { position:fixed; z-index:2; right:max(var(--sp-3), env(safe-area-inset-right)); bottom:calc(var(--pied-h, var(--sp-3)) + var(--sp-1)); display:inline-flex; align-items:center; gap:0; padding:0 var(--sp-3); background:var(--card); color:var(--acc-txt); border:var(--hair) solid var(--acc-txt); box-shadow:var(--shadow); font-weight:700; }
+  .fab { position:fixed; z-index:2; right:max(var(--sp-3), env(safe-area-inset-right)); bottom:calc(var(--pied-h, var(--sp-3)) + var(--sp-1)); display:inline-flex; align-items:center; gap:0; padding:0 var(--sp-3); background:var(--card); color:var(--txt); border:var(--hair) solid var(--acc); box-shadow:var(--shadow); font-weight:700; }
   /* Au défilement : le texte glisse vers la droite (le bouton, ancré à droite, se réduit à l'icône). */
   .fab span { max-width:12em; overflow:hidden; white-space:nowrap; margin-left:var(--sp-2); opacity:1; transform:translateX(0); transition:max-width .25s ease, margin-left .25s ease, opacity .2s ease, transform .25s ease; }
   .fab.reduit span { max-width:0; margin-left:0; opacity:0; transform:translateX(100%); }
-  .fab:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); }
+  .fab:focus-visible { outline:var(--focus) solid var(--anneau); outline-offset:var(--ring); }
   main { padding:var(--sp-2) max(var(--sp-3), env(safe-area-inset-right)) calc(var(--sp-2) + env(safe-area-inset-bottom)) max(var(--sp-3), env(safe-area-inset-left)); max-width:var(--content-max); margin:0 auto; }
   main { flex:1; display:flex; flex-direction:column; width:100%; }
   .day { flex:1; display:flex; flex-direction:column; background:var(--card); border-radius:var(--r-l); padding:var(--sp-3) var(--sp-4); margin-bottom:var(--sp-2); box-shadow:var(--shadow); scroll-margin-top:var(--sticky-gap); }
   /* Recherche : champ, puis un résultat par ligne (date à gauche, plat et pastilles à droite). */
   /* Croix d'effacement du champ : la native est bleue ; on la dessine en masque (icône Material « close », embarquée) à la couleur d'accent. */
-  .q::-webkit-search-cancel-button { -webkit-appearance:none; appearance:none; width:var(--icon); height:var(--icon); cursor:pointer; background:var(--acc-txt); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .q::-webkit-search-cancel-button { -webkit-appearance:none; appearance:none; width:var(--icon); height:var(--icon); cursor:pointer; background:var(--txt); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z'/%3E%3C/svg%3E") center / contain no-repeat; }
   .q { width:100%; box-sizing:border-box; min-height:var(--tap); font:inherit; padding:0 var(--sp-3); border:var(--hair) solid var(--mut); border-radius:var(--r-m); background:transparent; color:var(--txt); margin:var(--sp-2) 0; }
   .hits { list-style:none; margin:0; padding:0; }
   .hits button { all:unset; box-sizing:border-box; display:grid; grid-template-columns:minmax(0, 5.5rem) minmax(0, 1fr); column-gap:var(--sp-2); width:100%; min-height:var(--tap); padding:var(--sp-2) 0; border-top:var(--hair) solid var(--line); cursor:pointer; }
-  .hits button:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); }
-  .hit-d { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); padding-top:var(--gap-xs); }
+  .hits button:focus-visible { outline:var(--focus) solid var(--anneau); outline-offset:var(--ring); }
+  .hit-d { font-size:var(--fs-s); font-weight:700; color:var(--txt); border-left:var(--bar) solid var(--acc); padding:var(--gap-xs) 0 0 var(--sp-2); }
   .hit-n { display:block; overflow-wrap:anywhere; }
   .days[hidden] { display:none; }
   /* Vue semaine : une carte-bouton par jour (toute la carte ouvre le jour), même contenu et même style que la fiche jour en plus petit :
      rail de date jaune à gauche, blocs par service, allergènes en pied. Jour sans menu : bouton désactivé, grisé. */
   .wk-day { all:unset; box-sizing:border-box; display:grid; grid-template-columns:var(--rail) minmax(0, 1fr); column-gap:var(--sp-2); width:100%; background:var(--card); color:var(--txt); border-radius:var(--r-l); padding:var(--sp-3); margin-bottom:var(--sp-2); box-shadow:var(--shadow); cursor:pointer; }
-  .wk-day:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); }
-  .wk-day.today { outline:var(--ring) solid var(--acc-txt); }
+  .wk-day:focus-visible { outline:var(--focus) solid var(--anneau); outline-offset:var(--ring); }
+  .wk-day.today { outline:var(--ring) solid var(--acc); }
   .wk-day:disabled { cursor:default; opacity:.6; }
   .wk-rail { align-self:start; text-align:center; background:var(--jaune-app); color:var(--on-jaune); border-radius:var(--r-m); padding:var(--sp-2) 0; font-weight:700; }
   .wk-rd { display:block; font-size:var(--fs-s); }
@@ -149,7 +149,7 @@
   .wk-p.side { color:var(--mut); }
   .wk-ou { display:block; font-size:var(--fs-s); font-weight:700; color:var(--mut); text-transform:uppercase; }
   .wk-day .alg-sum:not([hidden]) { display:block; margin:0; }
-  .day.today { outline:var(--ring) solid var(--acc-txt); }
+  .day.today { outline:var(--ring) solid var(--acc); }
   .day h2 { margin:0 0 var(--sp-2); font-size:var(--fs-m); }
   .day h2::first-letter { text-transform:uppercase; }
   .badge { font-size:var(--fs-s); font-weight:700; background:var(--acc); color:var(--on-acc); border-radius:var(--r-s); padding:var(--gap-xs) var(--sp-2); vertical-align:middle; }
@@ -157,7 +157,7 @@
   li { padding:var(--sp-1) 0; display:flex; gap:var(--sp-2); }
   li .cat { color:var(--mut); font-size:var(--fs-s); min-width:var(--cat-w); padding-top:var(--gap-xs); }
   .dish { all:unset; box-sizing:border-box; display:flex; gap:var(--sp-2); width:100%; min-height:var(--tap); padding:var(--sp-1) 0; cursor:pointer; border-radius:var(--r-m); }
-  .dish:focus-visible { outline:var(--ring) solid var(--acc-txt); outline-offset:var(--ring); }
+  .dish:focus-visible { outline:var(--ring) solid var(--anneau); outline-offset:var(--ring); }
   .tags { display:flex; flex-wrap:wrap; gap:var(--sp-1); margin-top:var(--sp-1); }
   .t { font-size:var(--fs-xs); border-radius:var(--r-s); padding:var(--hair) var(--sp-2); white-space:nowrap; }
   .t.hit { display:inline-flex; align-items:center; gap:var(--gap-xs); background:var(--hit-bg); color:var(--hit-txt); font-weight:700; }
@@ -178,7 +178,7 @@
   /* Fiche du jour : une ligne par service (titre à gauche, plats à droite), séparées par un filet ; le plat est en vedette
      (barre colorée). Compacte pour tenir sur un écran de téléphone sans faire défiler. */
   .svc { border:var(--hair) solid var(--line); border-radius:var(--r-m); padding:var(--sp-3) var(--sp-3) var(--sp-2); margin:0 0 var(--sp-4); }
-  .svc-title { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; margin:0 0 var(--sp-1); }
+  .svc-title { font-size:var(--fs-s); font-weight:700; color:var(--txt); border-left:var(--bar) solid var(--acc); padding-left:var(--sp-2); text-transform:uppercase; margin:0 0 var(--sp-1); }
   .svc li { padding:0; }
   .feature { border-left:var(--bar) solid var(--acc); background:var(--bg); padding:var(--sp-4) var(--sp-3) var(--sp-3); }
   .dish.main .name { font-size:var(--fs-xxl); font-weight:700; }
@@ -195,11 +195,11 @@
   .sheet-head { display:flex; align-items:flex-start; gap:var(--sp-2); }
   .sheet-head h3 { flex:1; margin:var(--sp-1) 0 var(--gap-xs); font-size:var(--fs-l); }
   .sheet .icon-btn { background:transparent; color:var(--txt); }
-  .sheet button:focus-visible, .sheet input:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); }
+  .sheet button:focus-visible, .sheet input:focus-visible { outline:var(--focus) solid var(--anneau); outline-offset:var(--ring); }
   .sheet .sub, .sheet .note { color:var(--mut); font-size:var(--fs-s); margin:0 0 var(--sp-2); }
   .ing { list-style:none; margin:0; padding:0; }
   .ing li { display:block; padding:var(--sp-2) 0; border-top:var(--hair) solid var(--line); }
-  .sheet h4 { font-size:var(--fs-s); font-weight:700; color:var(--acc-txt); text-transform:uppercase; margin:var(--sp-4) 0 var(--sp-2); }
+  .sheet h4 { font-size:var(--fs-s); font-weight:700; color:var(--txt); border-left:var(--bar) solid var(--acc); padding-left:var(--sp-2); text-transform:uppercase; margin:var(--sp-4) 0 var(--sp-2); }
   .grab { width:var(--grab-w); height:var(--sp-1); border-radius:var(--r-s); background:var(--line); margin:0 auto var(--sp-2); }
   .opt { display:flex; align-items:center; gap:var(--sp-3); min-height:var(--tap); border-top:var(--hair) solid var(--line); cursor:pointer; }
   .opt span { flex:1; }
@@ -211,15 +211,15 @@
   .seg .opt + .opt { border-left:var(--hair) solid var(--mut); }
   .seg input { appearance:none; position:absolute; inset:0; margin:0; border-radius:0; cursor:pointer; }
   .seg .opt span { flex:none; position:relative; pointer-events:none; }
-  .seg .opt:has(:checked) { background:var(--acc); color:var(--on-acc); font-weight:700; }
-  .seg input:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:calc(-1 * var(--focus)); }
+  .seg .opt:has(:checked) { background:var(--jaune-app); color:var(--on-jaune); font-weight:700; }   /* choisi : jaune, texte foncé, comme le public, J/S et le jour */
+  .seg input:focus-visible { outline:var(--focus) solid var(--anneau); outline-offset:calc(-1 * var(--focus)); }
   /* Allergènes surveillés : cases à cocher natives sur deux colonnes, ordre fixe (cocher ne déplace rien). */
   /* Allergènes à surveiller : section repliable (details natif : clavier et lecteur d'écran gérés par le navigateur). */
   #watch-box > summary { display:flex; align-items:center; gap:var(--sp-2); min-height:var(--tap); cursor:pointer; list-style:none; }
   #watch-box > summary::-webkit-details-marker { display:none; }
   #watch-box > summary h4 { margin:0; flex:1; }
-  #watch-box > summary:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); border-radius:var(--r-m); }
-  #watch-box .chev { flex:none; color:var(--acc-txt); }
+  #watch-box > summary:focus-visible { outline:var(--focus) solid var(--anneau); outline-offset:var(--ring); border-radius:var(--r-m); }
+  #watch-box .chev { flex:none; color:var(--txt); }
   #watch-box[open] .chev { transform:rotate(180deg); }
   .cnt { font-size:var(--fs-xs); font-weight:700; background:var(--acc); color:var(--on-acc); border-radius:var(--r-s); padding:var(--gap-xs) var(--sp-2); }
   .ck-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--sp-2); }
@@ -230,7 +230,7 @@
   .ck:has(:checked) input { accent-color:var(--alerte-txt); }   /* case blanche sur fond rouge : la case rouge par défaut s'y confondrait */
   .ck:has(:checked) .ck-nom { font-weight:700; color:var(--alerte-txt); }
   .ck:has(:checked) small { color:var(--alerte-txt); }
-  .ck:has(:focus-visible) { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); }
+  .ck:has(:focus-visible) { outline:var(--focus) solid var(--anneau); outline-offset:var(--ring); }
   /* Depuis le volet d'un plat : un bouton par allergène (48 px), pressé s'il est surveillé. */
   .chips { display:flex; flex-wrap:wrap; gap:var(--sp-2); margin:0 0 var(--sp-2); }
   .chips button { background:transparent; color:var(--txt); border:var(--hair) solid var(--mut); padding:0 var(--sp-3); }
@@ -244,12 +244,13 @@
   /* Liste de durée : le select natif garde son menu système, mais sa flèche est l'icône Material (plus celle du navigateur). */
   .sel-wrap { position:relative; display:inline-flex; }
   .sheet .sel-wrap select { flex:none; appearance:none; background:transparent; color:var(--txt); border:var(--hair) solid var(--mut); padding:0 calc(var(--icon) + var(--sp-4)) 0 var(--sp-3); cursor:pointer; }
-  .sheet .sel-wrap select:focus-visible { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); }
+  .sheet .sel-wrap select:focus-visible { outline:var(--focus) solid var(--anneau); outline-offset:var(--ring); }
   .sel-wrap svg { position:absolute; right:var(--sp-2); top:50%; transform:translateY(-50%); color:var(--txt); pointer-events:none; }
   .sheet .sel-wrap option { background:var(--card); color:var(--txt); }
-  .sheet .row-data button { background:transparent; color:var(--acc-txt); font-weight:700; }
+  .sheet .row-data button { background:transparent; color:var(--txt); border-left:var(--bar) solid var(--acc); font-weight:700; }
   #about p { margin:var(--sp-1) 0; }
   /* Logo AM.31 : trois masques PNG teintés en direct (couleur de l'appli, ou bleu d'origine après un double appui). */
+  #about-title { border-left:0; padding-left:0; }   /* titre centré : pas de trait rouge à gauche, il décalerait le centre */
   /* À propos centré : logo, mention puis version en gris, sur l'axe du volet. */
   #about h4 { text-align:center; }
   .signature { display:flex; flex-direction:column; align-items:center; gap:var(--sp-2); text-align:center; }
