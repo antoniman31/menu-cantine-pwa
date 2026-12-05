@@ -170,7 +170,6 @@
   .dish.item { flex-direction:column; gap:var(--gap-xs); overflow-wrap:anywhere; }
   .feature li.ou { padding:var(--sp-2) 0; color:var(--mut); font-size:var(--fs-s); font-weight:700; text-transform:uppercase; }
   /* Pied : collé en bas de l'écran, pour que les allergènes restent visibles même si la fiche dépasse (texte agrandi). */
-  .foot.libre { position:static; }   /* texte très agrandi : le pied cacherait la fiche, il défile avec elle */
   .foot { margin-top:auto; position:sticky; bottom:0; background:var(--card); padding-top:var(--sp-1); }
   .alg-sum { font-size:var(--fs-s); color:var(--alg-txt); margin:0 0 var(--sp-2); padding:var(--sp-3); border:var(--hair) solid var(--line); border-radius:var(--r-m); }
   .mention { font-size:var(--fs-xs); color:var(--mut); margin:0; padding-bottom:var(--sp-1); }
@@ -598,11 +597,8 @@ $('retour').onclick = () => goWeek(0, 'auto', true);
 // Le bouton se pose au-dessus du pied de la fiche : on suit sa hauteur (elle change quand les allergènes arrivent).
 const suiviPied = new ResizeObserver(() => poserBouton());
 // Position : juste au-dessus du pied (4 px), la plus basse possible sans le recouvrir ; distance mesurée depuis le bas de l'écran.
-// Au-delà de cette part (mesurée : le pied fait ~11 % de l’écran à taille normale, ~25 % à 200 %) de la hauteur de l'écran, le pied n'est plus épinglé (texte agrandi : il recouvrirait le plat).
-const SEUIL_PIED = 0.2;
 function poserBouton() {
   const f = document.querySelector('.foot');
-  if (f) f.classList.toggle('libre', f.offsetHeight > innerHeight * SEUIL_PIED);   // la hauteur est la même épinglé ou non : pas de va-et-vient
   if (f) document.documentElement.style.setProperty('--pied-h', Math.max(0, innerHeight - f.getBoundingClientRect().top) + 'px');
   else document.documentElement.style.removeProperty('--pied-h');
 }

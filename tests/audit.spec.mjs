@@ -21,16 +21,6 @@ test('200 % : le texte de chaque jour de la bande reste dans son bouton', async 
   expect(debord).toEqual([]);
 });
 
-test('200 % : le pied n’est plus épinglé (il cacherait le plat) ; à taille normale il l’est', async ({ page }) => {
-  await open(page);
-  await expect(page.locator('.alg-sum')).toBeVisible();
-  await expect(page.locator('.foot')).not.toHaveClass(/libre/);
-  expect(await page.locator('.foot').evaluate(e => getComputedStyle(e).position)).toBe('sticky');
-  await zoom200(page);
-  await expect(page.locator('.foot')).toHaveClass(/libre/);
-  expect(await page.locator('.foot').evaluate(e => getComputedStyle(e).position)).toBe('static');
-});
-
 test('200 % en vue semaine : le rail de date ne dépasse pas le quart de la carte', async ({ page }) => {
   await open(page);
   await page.getByRole('button', { name: 'Vue semaine (J/S)' }).click();
