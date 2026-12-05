@@ -86,6 +86,9 @@
   .days [role=tab].has { font-weight:700; }
   .days [role=tab]::before { content:''; position:absolute; inset:calc((var(--tap) - var(--jour-h)) / -2) 0; }
   .days .wd { font-size:var(--fs-s); }
+  /* Aujourd'hui : un petit trait jaune sous la date (pas un rond : aucune forme ronde dans l'appli) ; en rouge sur le jour sélectionné, qui est blanc. */
+  .days [role=tab].today::after { content:''; position:absolute; left:50%; bottom:var(--gap-xs); width:var(--sp-4); height:var(--sp-1); margin-left:calc(var(--sp-4) / -2); border-radius:var(--r-s); background:var(--jaune-app); }
+  .days [role=tab].today[aria-selected=true]::after { background:var(--acc); }
   .days [role=tab]:disabled { color:color-mix(in srgb, var(--on-acc) 72%, var(--acc)); cursor:default; }   /* grisé, mais assez clair pour rester lisible */
   .days [role=tab][aria-selected=true] { background:var(--on-acc); color:var(--acc); }
   .days [role=tab]:focus-visible { outline-offset:var(--gap-xs); }
@@ -496,9 +499,9 @@ function dish(x, d, cat, kind, prefix = '') {
 function dayCard(d, meals, badge, highlight) {
   const sec = document.createElement('section');
   sec.className = 'day' + (highlight ? ' today' : '');
-  const h = document.createElement('h2');
-  h.textContent = longDay(d);
-  if (badge) { const b = document.createElement('span'); b.className = 'badge'; b.textContent = badge; h.append(' ', b); }
+  // Titre masqué à l'œil (la bande des jours dit déjà la date, un point marque aujourd'hui) mais gardé pour les lecteurs d'écran.
+  const h = document.createElement('h2'); h.className = 'sr-only';
+  h.textContent = longDay(d) + (badge ? ', ' + badge.toLowerCase() : '');
   sec.append(h);
   const midi = meals.Midi || [];
   const de = (...cats) => midi.filter(x => cats.includes(catOf(x)));
@@ -636,11 +639,11 @@ function drawStrip(focus) {
     b.setAttribute('aria-controls', 'out');
     const on = d === sel, has = !!cur[d];
     b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
-    b.className = has ? 'has' : '';
+    b.className = (has ? 'has' : '') + (d === parisToday() ? ' today' : '');
     // Jour sans menu : grisé et non cliquable (sauf s'il est déjà affiché, ou tant que la semaine n'est pas chargée).
     b.disabled = !!Object.keys(cur).length && !has && !on;
     // Le nom accessible dit la date complète et s'il y a un menu, ce que le gras et le gris ne disent qu'à l'œil.
-    b.setAttribute('aria-label', longDay(d) + (Object.keys(cur).length ? (has ? ', menu publié' : ', pas de menu') : ''));
+    b.setAttribute('aria-label', longDay(d) + (Object.keys(cur).length ? (has ? ', menu publié' : ', pas de menu') : '') + (d === parisToday() ? ', aujourd’hui' : ''));
     const wd = document.createElement('span'); wd.className = 'wd'; wd.textContent = fmtDay(day(d), { weekday:'short' });
     const dn = document.createElement('span'); dn.textContent = day(d).getUTCDate();
     b.append(wd, dn);
