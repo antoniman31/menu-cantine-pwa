@@ -34,12 +34,13 @@ test('jour sélectionné sans menu (aujourd’hui) : reste actif, message affich
   await expect(page.locator('main .msg')).toContainText('Prochain menu : jeudi 3 décembre');
 });
 
-test('appui sur ven. : menu du lendemain marqué « Demain »', async ({ page }) => {
+test('appui sur ven. : menu du lendemain, annoncé « demain » aux lecteurs d’écran seulement', async ({ page }) => {
   await open(page);
   await pickDay(page, /vendredi 4/);
   await expect(selected(page)).toHaveAccessibleName(/vendredi 4/);
   await expect(page.locator('.day h2')).toContainText(/vendredi 4 décembre/i);
-  await expect(page.locator('.day .badge')).toHaveText('Demain');
+  await expect(page.locator('.day h2')).toContainText('demain');   // titre masqué à l'œil, lu par le lecteur d'écran
+  await expect(page.locator('.day .badge')).toHaveCount(0);
 });
 
 // Bascule du week-end : vendredi (semaine en cours) jusqu'à dimanche 14 h, Paris ; ensuite semaine suivante. Les trois instants encadrent la limite,
@@ -119,9 +120,11 @@ for (const scheme of ['light', 'dark']) {
   });
 }
 
-test('formes : boutons du public en rectangle arrondi, badge « Aujourd’hui » aux coins des pastilles', async ({ page }) => {
+test('formes : boutons du public en rectangle arrondi, badge « Aujourd’hui » (vue semaine) aux coins des pastilles', async ({ page }) => {
   await open(page);
-  await expect(page.locator('.badge')).toBeVisible();
+  await page.getByRole('button', { name: 'Vue semaine (J/S)' }).click();
+  await expect(page.locator('.badge').first()).toBeVisible();
+  await expect(page.locator('.wk-day .t').first()).toBeVisible();
   const r = await page.evaluate(() => {
     const px = (sel) => parseFloat(getComputedStyle(document.querySelector(sel)).borderTopLeftRadius);
     return { chip: px('.pub'), badge: px('.badge'), tag: px('.t'), fleche: px('#prev') };
