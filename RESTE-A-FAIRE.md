@@ -21,3 +21,4 @@
 - **À vérifier sur le S26** : le week-end avant dimanche 14 h, l'appli ouvre sur vendredi (semaine en cours) ; dimanche après 14 h, sur la semaine suivante ; « Aujourd'hui » ramène sur vendredi le week-end.
 - **À vérifier sur le S26** : nouveau rouge et jaune (en-tête, boutons, rail de date), icône de l’écran d’accueil à réinstaller ou rafraîchir pour voir la nouvelle couleur, thème sombre toujours lisible.
 - **À vérifier sur le S26 et le PC** : texte au maximum dans Réglages système (bande des jours lisible, rail de date étroit en vue semaine ; le pied reste épinglé et couvre ~25 % de l'écran) ; sur PC, « J/S » sur la même ligne que le public ; croix de la recherche rouge.
+- **À vérifier sur le S26** : après une ouverture, Réglages › « Gardé : N sem. » augmente de 2 (la semaine suivante et celle d'après) ; la recherche dit « (ouvertes, ou chargées à l'avance) » ; hors ligne, les deux semaines à venir restent lisibles.

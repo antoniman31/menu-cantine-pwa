@@ -19,12 +19,13 @@ test('recherche : bouton loupe entre le thème et Réglages, icône Material, 48
 test('recherche : s’ouvre dans un volet en bas, le champ prend le focus, consigne avant toute frappe', async ({ page }) => {
   await open(page);
   await expect(page.locator('.day')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => weeks.size)).toBe(3);   // semaine affichée + 2 préchargées (la 2e n'a aucun menu dans la fausse API : 2 semaines comptées dans la recherche)
   await ouvrir(page);
   const box = await page.locator('#search').boundingBox();
   expect(box.y + box.height).toBeGreaterThanOrEqual(832 - 1);      // collé au bas de l'écran
   await expect(page.locator('#q')).toBeFocused();
   await expect(page.locator('#q-info')).toContainText('Tape au moins 2 lettres');
-  await expect(page.locator('#q-info')).toContainText('1 semaine');
+  await expect(page.locator('#q-info')).toContainText('2 semaines');
   expect((await page.locator('#q').boundingBox()).height).toBeGreaterThanOrEqual(48);
 });
 
@@ -81,6 +82,7 @@ test('recherche : un résultat d’une autre semaine ramène à cette semaine', 
 test('recherche : cherche aussi dans les menus gardés par l’appareil (cache), et ignore une entrée corrompue', async ({ page }) => {
   await open(page);
   await expect(page.locator('.day')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => weeks.size)).toBe(3);
   await page.evaluate(async () => {
     const c = await caches.open('cantine-donnees');
     const url = suffixe => 'https://data.toulouse-metropole.fr/api/explore/v2.1/catalog/datasets/menus/exports/json?where=' + encodeURIComponent('datemenu>=date\'2026-11-09\' and datemenu<date\'2026-11-16\' and libelle_population_cible=".Maternelle"') + suffixe;
@@ -91,7 +93,7 @@ test('recherche : cherche aussi dans les menus gardés par l’appareil (cache),
   await page.locator('#q').fill('lasagnes');
   await expect(page.locator('#q-res button')).toHaveCount(1);
   await expect(page.locator('#q-res button')).toContainText('jeu. 12 nov.');
-  await expect(page.locator('#q-info')).toContainText('2 semaines');
+  await expect(page.locator('#q-info')).toContainText('3 semaines');
   await page.locator('#q-res button').click();                      // semaine passée : on y va
   await expect(page.locator('#week')).toHaveText('9 nov. – 13 nov.');
 });
