@@ -28,6 +28,7 @@ test('hors ligne : le menu déjà vu s’affiche, allergènes compris, avec la d
   await expect(page.locator('.day h2')).toContainText(/jeudi 3 décembre/i);
   await expect(page.locator('.alg-sum')).toHaveText('Allergènes du midi : Œuf, Lait, Gluten');
   await expect(page.locator('#banner')).toContainText(/Hors ligne : menu enregistré le .+ à \d{1,2} h \d{2}/);
+  await expect(page.locator('#banner')).not.toContainText('reconnecte-toi');
   await ctx.close();
 });
 
@@ -105,7 +106,7 @@ test('historique : « Illimité » ne supprime rien par date, une durée choisie
   await page.getByRole('button', { name: 'Réglages' }).click();
   const liste = page.getByRole('combobox', { name: 'Garder les anciens menus' });
   await expect(liste.locator('option').last()).toHaveText('Illimité');
-  await expect(page.locator('#settings').getByText('plafond de sécurité de 2 000 réponses')).toBeVisible();
+  await expect(page.locator('#settings').getByText('jusqu’à 2 000 réponses')).toBeVisible();
   await semer(page, [['2025-01-06', 400]]);                              // enregistré il y a 400 jours
   await liste.selectOption('0');
   await page.reload();
