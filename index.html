@@ -86,7 +86,8 @@
   #vue-btn span[data-v=semaine] { border-radius:0 var(--r-m) var(--r-m) 0; }
   #vue-btn span.on { background:var(--jaune-app); color:var(--on-jaune); border-color:var(--jaune-app); }   /* choisi : jaune, texte foncé (comme le jour choisi) */
   @media (min-width:640px) { .ctrl { justify-content:center; } .ctrl .pub { flex:none; width:16rem; min-width:0; max-width:100%; } }   /* large : public (16 rem) et « J/S » centrés sur une ligne */
-  .seg.pub .opt { min-height:var(--tap); gap:var(--sp-1); padding:0 var(--sp-3); border:var(--hair) solid var(--acc-txt); color:var(--acc-txt); }
+  .seg.pub .opt { flex:1 1 auto; min-width:0; min-height:var(--tap); gap:var(--sp-1); padding:0 var(--sp-2); border:var(--hair) solid var(--acc-txt); color:var(--acc-txt); }
+  .seg.pub .opt span { flex:0 1 auto; min-width:0; overflow-wrap:anywhere; text-align:center; }   /* texte agrandi et police large : le libellé passe à la ligne plutôt que de pousser le bouton hors de l'écran */
   .seg.pub .opt:first-child { border-radius:var(--r-m) 0 0 var(--r-m); }
   .seg.pub .opt:last-child { border-radius:0 var(--r-m) var(--r-m) 0; }
   .seg.pub .opt:has(:checked) { background:var(--jaune-app); color:var(--on-jaune); border-color:var(--jaune-app); }   /* choisi : jaune, texte foncé */
