@@ -1,12 +1,13 @@
 import { test, expect } from '@playwright/test';
 import { open, pickDay } from './helpers.mjs';
 
-test('numéro de semaine ISO au-dessus des dates : 49, puis 48, 50, 53 et 1 au changement d’année', async ({ page }) => {
+test('numéro de semaine ISO avant les dates : 49, puis 48, 50, 53 et 1 au changement d’année', async ({ page }) => {
   await open(page);                                              // jeudi 3/12/2026
   await expect(page.locator('#semnum')).toHaveText('Semaine 49');
   await expect(page.locator('#week')).toHaveText('30 nov. – 4 déc.');
   const [n, w] = await page.evaluate(() => ['#semnum', '#week'].map(s => document.querySelector(s).getBoundingClientRect().toJSON()));
-  expect(n.bottom).toBeLessThanOrEqual(w.top + 1);               // au-dessus, pas à côté
+  expect(n.right).toBeLessThanOrEqual(w.left + 1);                // « Semaine 49 · 30 nov. – 4 déc. » : sur une ligne, le numéro d'abord
+  expect(Math.abs(n.bottom - w.bottom)).toBeLessThan(8);
   await page.locator('#prev').click();
   await expect(page.locator('#semnum')).toHaveText('Semaine 48');
   for (let i = 0; i < 6; i++) await page.locator('#next').click();   // 30 nov. + 5 semaines = 28 déc. (53), puis 4 janv. 2027
@@ -19,7 +20,7 @@ test('numéro de semaine ISO au-dessus des dates : 49, puis 48, 50, 53 et 1 au c
 
 test('numéro de semaine : la ligne des flèches garde ses 48 px', async ({ page }) => {
   await open(page);
-  const h = await page.locator('#weeknav .row').evaluate(r => r.getBoundingClientRect().height);
+  const h = await page.locator('#prev').evaluate(r => r.getBoundingClientRect().height);
   expect(h).toBeGreaterThanOrEqual(48);
   expect(h).toBeLessThanOrEqual(56);
 });
