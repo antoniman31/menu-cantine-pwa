@@ -626,9 +626,8 @@ $('retour').onclick = () => goWeek(0, 'auto', true);
 // (utile seulement en haut de page). On ne change aucune taille : rien ne saute. Le décalage dépend de la hauteur réelle (texte agrandi, encoche).
 const bande = document.querySelector('header'), barreSem = $('weeknav');
 function calerBarre() {
-  // Texte très agrandi : le titre passe sur plusieurs lignes et la bande occuperait un tiers de l'écran. Elle ne colle alors plus au défilement (seule la barre des semaines colle).
-  const rangee = bande.querySelector('.row').offsetHeight / parseFloat(getComputedStyle(document.documentElement).fontSize);
-  bande.classList.toggle('libre', rangee > 3.5);
+  // Écran bas (paysage) ou texte très agrandi : la bande prendrait plus de 15 % de la hauteur de l'écran (mesuré : environ 8 % à 100 %, 16 % à 200 % sur 832 px de haut). Elle ne colle alors plus au défilement ; seule la barre des semaines colle.
+  bande.classList.toggle('libre', bande.offsetHeight > innerHeight * 0.15);
   const h = bande.classList.contains('libre') ? 0 : bande.offsetHeight;
   const marge = parseFloat(getComputedStyle(barreSem).paddingTop);
   barreSem.style.top = (h - $('prev').offsetTop + marge) + 'px';
@@ -636,6 +635,7 @@ function calerBarre() {
 }
 const suiviBarre = new ResizeObserver(calerBarre);
 suiviBarre.observe(bande); suiviBarre.observe(barreSem);
+addEventListener('resize', calerBarre);   // rotation de l'écran : la part de la hauteur change sans que la bande change de taille
 const suiviPied = new ResizeObserver(() => poserBouton());
 // Position : juste au-dessus du pied (4 px), la plus basse possible sans le recouvrir ; distance mesurée depuis le bas de l'écran.
 function poserBouton() {

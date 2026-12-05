@@ -66,3 +66,11 @@ test('texte à 200 % : la bande ne colle plus, seule la barre des semaines colle
   expect(prev.top).toBeLessThan(30);
   expect(jours.bottom).toBeLessThan(400);
 });
+
+test('écran en paysage (bas) : la bande ne colle pas, elle prendrait trop de hauteur', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 360 });
+  await ouvrirDefilable(page);
+  await expect.poll(() => page.locator('header').evaluate(h => getComputedStyle(h).position)).toBe('static');
+  await page.setViewportSize({ width: 384, height: 832 });       // retour en portrait : elle recolle
+  await expect.poll(() => page.locator('header').evaluate(h => getComputedStyle(h).position)).toBe('sticky');
+});
