@@ -20,14 +20,14 @@
 <style>
   /* Jetons : toutes les couleurs, tailles et espacements passent par ici. */
   :root {
-    --acc:#C1000A; --on-acc:#fff; --jaune-app:#FFD800; --on-acc-soft:rgba(255,255,255,.2); --acc-txt:#C1000A;
+    --acc:#C1000A; --on-acc:#fff; --jaune-app:#FFD800; --on-acc-soft:rgba(255,255,255,.2); --acc-txt:var(--acc);
     --bg:#f6f4f1; --card:#fff; --txt:#212121; --mut:#6b6b6b; --line:rgba(128,128,128,.25);
     --field-bg:#fff; --field-txt:#212121; --scrim:rgba(0,0,0,.45); --shadow:0 1px 3px rgba(0,0,0,.08);
     --logo-contour:#2464c0; --logo-remplissage:#4aabff; /* bleu d'origine du logo AM.31 */
     --lbl-bg:#E3F1E1; --lbl-txt:#1E5D1A; --alg-bg:#EFECE8; --alg-txt:#4a4a4a;
     /* Pastilles d'allergènes : une couleur par famille (blé, œuf, lait, graines et noix, mer, légumineuses, céleri/moutarde, sulfites). */
     --f-ble-bg:#F6E4D5; --f-ble-txt:#5C300A; --f-oeuf-bg:#F6EFD5; --f-oeuf-txt:#5C4B0A; --f-lait-bg:#D5E4F6; --f-lait-txt:#0A305C; --f-graine-bg:#F6DFD5; --f-graine-txt:#5C230A; --f-mer-bg:#D5F4F6; --f-mer-txt:#0A565C; --f-legu-bg:#D5F6E0; --f-legu-txt:#0A5C25; --f-cele-bg:#EAF6D5; --f-cele-txt:#3E5C0A; --f-sulf-bg:#E8D5F6; --f-sulf-txt:#3A0A5C;
-    --hit-bg:#8A1A12; --hit-txt:#fff; --warn-bg:#FDE7E5; --warn-txt:#8A1A12;
+    --hit-bg:#8A1A12; --hit-txt:#fff; --alerte-bg:var(--acc); --alerte-txt:var(--on-acc);   /* --hit-* : pastille d'allergène surveillé (petite pastille, garde sa couleur) ; --alerte-* : bandeau et cases d'allergie, au rouge du drapeau */
     --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
     --r-s:4px; --r-m:8px; --r-l:12px; --r-xl:16px;
     --fs-xs:.7rem; --fs-s:.8rem; --fs-m:1rem; --fs-l:1.1rem; --fs-xl:1.15rem; --fs-xxl:1.4rem;
@@ -35,10 +35,10 @@
     color-scheme:light;
   }
   :root[data-theme=dark] {
-    --bg:#141414; --card:#1f1f1f; --txt:#eee; --mut:#9a9a9a; --acc-txt:#FF8A80;
+    --bg:#141414; --card:#1f1f1f; --txt:#eee; --mut:#9a9a9a; --acc-txt:var(--jaune-app);   /* texte et contours d'accent : le rouge du drapeau ne passe pas 4,5:1 sur fond sombre, le jaune oui */
     --lbl-bg:#1E3A1C; --lbl-txt:#B9E4B3; --alg-bg:#333; --alg-txt:#ddd;
     --f-ble-bg:#4C3724; --f-ble-txt:#F6DAC1; --f-oeuf-bg:#4C4424; --f-oeuf-txt:#F6EBC1; --f-lait-bg:#24374C; --f-lait-txt:#C1DAF6; --f-graine-bg:#4C3024; --f-graine-txt:#F6D1C1; --f-mer-bg:#24494C; --f-mer-txt:#C1F3F6; --f-legu-bg:#244C32; --f-legu-txt:#C1F6D2; --f-cele-bg:#3D4C24; --f-cele-txt:#E2F6C1; --f-sulf-bg:#3B244C; --f-sulf-txt:#E0C1F6;
-    --hit-bg:#FFB4AB; --hit-txt:#5F0D07; --warn-bg:#4A1410; --warn-txt:#FFDAD5;
+    --hit-bg:#FFB4AB; --hit-txt:#5F0D07;
     color-scheme:dark;
   }
   /* Un media query ne lit pas les variables : 840px reste écrit ici, même seuil que le tableau de la règle « Standards UI/UX ». */
@@ -162,7 +162,7 @@
   .t { font-size:var(--fs-xs); border-radius:var(--r-s); padding:var(--hair) var(--sp-2); white-space:nowrap; }
   .t.hit { display:inline-flex; align-items:center; gap:var(--gap-xs); background:var(--hit-bg); color:var(--hit-txt); font-weight:700; }
   .t.hit svg, .watch-alert svg { width:1.2em; height:1.2em; fill:currentColor; flex:none; }
-  .watch-alert { display:flex; align-items:center; gap:var(--sp-2); background:var(--warn-bg); color:var(--warn-txt); border-radius:var(--r-m); padding:var(--sp-2) var(--sp-3); font-size:var(--fs-s); font-weight:700; margin:0 0 var(--sp-2); }
+  .watch-alert { display:flex; align-items:center; gap:var(--sp-2); background:var(--alerte-bg); color:var(--alerte-txt); border-radius:var(--r-m); padding:var(--sp-2) var(--sp-3); font-size:var(--fs-s); font-weight:700; margin:0 0 var(--sp-2); }
   .t.l { background:var(--lbl-bg); color:var(--lbl-txt); }
   .t.a { background:var(--alg-bg); color:var(--alg-txt); }
   .t.a.f-ble { background:var(--f-ble-bg); color:var(--f-ble-txt); }
@@ -226,14 +226,15 @@
   .ck { display:flex; align-items:center; gap:var(--sp-2); min-height:var(--tap); padding:var(--sp-1) var(--sp-2); border:var(--hair) solid var(--mut); border-radius:var(--r-m); cursor:pointer; overflow-wrap:anywhere; }
   .ck input { flex:none; width:var(--icon); height:var(--icon); margin:0; accent-color:var(--acc); }
   .ck small { display:block; color:var(--mut); font-size:var(--fs-xs); }
-  .ck:has(:checked) { border-color:var(--acc-txt); background:var(--warn-bg); }
-  .ck:has(:checked) .ck-nom { font-weight:700; color:var(--warn-txt); }
-  .ck:has(:checked) small { color:var(--warn-txt); }
+  .ck:has(:checked) { border-color:var(--alerte-bg); background:var(--alerte-bg); color:var(--alerte-txt); }
+  .ck:has(:checked) input { accent-color:var(--alerte-txt); }   /* case blanche sur fond rouge : la case rouge par défaut s'y confondrait */
+  .ck:has(:checked) .ck-nom { font-weight:700; color:var(--alerte-txt); }
+  .ck:has(:checked) small { color:var(--alerte-txt); }
   .ck:has(:focus-visible) { outline:var(--focus) solid var(--acc-txt); outline-offset:var(--ring); }
   /* Depuis le volet d'un plat : un bouton par allergène (48 px), pressé s'il est surveillé. */
   .chips { display:flex; flex-wrap:wrap; gap:var(--sp-2); margin:0 0 var(--sp-2); }
   .chips button { background:transparent; color:var(--txt); border:var(--hair) solid var(--mut); padding:0 var(--sp-3); }
-  .chips button[aria-pressed=true] { background:var(--hit-bg); color:var(--hit-txt); border-color:var(--hit-bg); font-weight:700; }
+  .chips button[aria-pressed=true] { background:var(--alerte-bg); color:var(--alerte-txt); border-color:var(--alerte-bg); font-weight:700; }
   .snack { position:sticky; bottom:0; display:flex; align-items:center; gap:var(--sp-3); margin-top:var(--sp-3); padding:var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-3); border-radius:var(--r-m); background:var(--txt); color:var(--card); }
   .snack span { flex:1; }
   .sheet .snack button { background:transparent; color:var(--card); font-weight:700; text-decoration:underline; }
