@@ -5,15 +5,16 @@ import { open } from './helpers.mjs';
 // puis libellé de semaine et flèches de part et d'autre des jours.
 const rect = (page, sel) => page.locator(sel).first().evaluate(e => e.getBoundingClientRect().toJSON());
 
-test('barre : bande rouge d’une rangée, panneau blanc qui la chevauche, public et J/S dedans', async ({ page }) => {
+test('barre : bande rouge d’une rangée, panneau blanc dessous (bordé de rouge), public et J/S dedans', async ({ page }) => {
   await open(page);
   await expect(page.locator('.day')).toBeVisible();
   const [h, p, pub, js, theme] = await Promise.all(['header', '.panneau', '.ctrl .pub', '#vue-btn', 'header #theme-btn'].map(s => rect(page, s)));
-  expect(p.top).toBeLessThan(h.bottom);                         // le panneau chevauche le rouge
+  expect(Math.abs(p.top - h.bottom)).toBeLessThan(2);           // le panneau commence sous la bande
+  expect(await page.locator('.zone-ctrl').evaluate(e => getComputedStyle(e).backgroundImage)).toContain('rgb(193, 0, 10)');   // et le rouge déborde de chaque côté de son haut
   expect(pub.top).toBeGreaterThanOrEqual(p.top);                // public et J/S sont dans le panneau, plus dans la bande
   expect(js.top).toBeGreaterThanOrEqual(p.top);
   expect(Math.abs(pub.top - js.top)).toBeLessThan(2);           // sur une même ligne à 384 px
-  expect(theme.bottom).toBeLessThanOrEqual(p.top + 1);          // la bande ne garde que le titre et les boutons
+  expect(theme.bottom).toBeLessThanOrEqual(h.bottom);            // la bande ne garde que le titre et les boutons
   expect(await page.locator('header').evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(193, 0, 10)');
   expect(await page.locator('.panneau').evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(255, 255, 255)');
 });
@@ -67,10 +68,11 @@ test('écran étroit (360 px) : jours sous les flèches pour garder 48 px de zon
   for (const w of tabs) expect(w).toBeGreaterThanOrEqual(48);
 });
 
-test('défilement : la barre des semaines reste collée en haut', async ({ page }) => {
+test('défilement : la barre des semaines reste collée, juste sous la bande rouge', async ({ page }) => {
   await open(page);
   await expect(page.locator('.day')).toBeVisible();
   await page.addStyleTag({ content: 'main { padding-bottom: 1500px !important; }' });   // de quoi défiler, même si la fiche tient à l'écran
   await page.evaluate(() => window.scrollTo(0, 400));
-  await expect.poll(() => rect(page, '.weeknav').then(r => Math.round(r.top))).toBe(0);
+  await expect.poll(() => rect(page, '.weeknav').then(r => Math.round(r.top))).toBeLessThan(60);   // montée sous la bande (64 px)
+  expect((await rect(page, '#prev')).top).toBeGreaterThanOrEqual((await rect(page, 'header')).bottom - 1);
 });
