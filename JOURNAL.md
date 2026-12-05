@@ -240,3 +240,7 @@ Demande d'Antoni : incohérences de couleur entre thème clair et sombre (accent
 ### Boutons de Réglages › Données — 05/12/2026
 
 Antoni n'aimait pas « Actualiser » et « Vider l'historique » (texte nu avec un trait rouge à gauche, ajouté par le plan Y : ce n'était plus un bouton). Choix : variante A, vrai bouton à contour neutre (1 px, texte neutre, 48 px de haut, coins `--r-m`), sans trait rouge. Test ajouté (clair et sombre), vu échouer sur l'ancien code. CACHE `cantine-v50`. La mise à jour automatique de l'appli fait l'objet d'une PR séparée (un sujet par PR).
+
+### Mise à jour automatique de l'appli + bouton — 05/12/2026
+
+Demande d'Antoni : qu'une nouvelle version publiée sur GitHub force la mise à jour, et/ou un bouton dans Réglages. Constat dans le code : `skipWaiting` + `claim` étaient déjà là, mais la page ouverte gardait l'ancien code et « Actualiser » ne rechargeait que les menus. Choix : vérification au retour au premier plan (`visibilitychange` → `registration.update()`), rechargement unique sur `controllerchange` (ignoré à la première installation, différé si la recherche contient du texte), bouton « Mettre à jour l'appli » sous la version de Réglages › À propos. Tests (`tests/maj-appli.spec.mjs`) : service worker simulé (le vrai est bloqué en test) ; 6 sur 7 échouent sur l'ancien code, le test « première installation sans rechargement » passe aussi dessus (garde-fou). Correctif en route : le message d'état était compté par le test de centrage de À propos, il est dans un bloc à part (`.maj-app`). CACHE `cantine-v51`.
