@@ -117,3 +117,21 @@ test('thème sombre : l’anneau de focus reste jaune (lisible), thème clair : 
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--anneau').trim())).toBe(att === 'rgb(255, 216, 0)' ? '#FFD800' : '#C1000A');
   }
 });
+
+// Réglages › Données : « Actualiser » et « Vider l'historique » sont de vrais boutons à contour neutre (pas un texte à trait rouge).
+for (const scheme of ['light', 'dark']) {
+  test(`boutons de Réglages › Données : contour neutre, 48 px, sans trait rouge, thème ${scheme === 'light' ? 'clair' : 'sombre'}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await open(page);
+    await page.locator('#open-settings').click();
+    const txt = await page.locator('body').evaluate(e => getComputedStyle(e).color);
+    for (const id of ['#refresh', '#vider']) {
+      const c = await page.locator(id).evaluate(e => { const s = getComputedStyle(e); return { h: e.getBoundingClientRect().height, b: s.borderTopColor, bw: s.borderTopWidth, l: s.borderLeftColor, c: s.color }; });
+      expect(c.c).toBe(txt);
+      expect(c.b).toBe(txt);
+      expect(c.l).toBe(txt);   // plus de trait rouge à gauche
+      expect(c.bw).toBe('1px');
+      expect(c.h).toBeGreaterThanOrEqual(48);
+    }
+  });
+}
