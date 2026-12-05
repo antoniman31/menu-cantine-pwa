@@ -46,10 +46,12 @@
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
   * { box-sizing:border-box; }
   body { margin:0; min-height:100dvh; display:flex; flex-direction:column; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--txt); }
-  /* En-tête : une bande rouge d'une rangée (titre et boutons). Dessous, un panneau blanc qui chevauche le rouge : public et « J/S », puis la barre des semaines (collante) avec libellé, flèches et jours. */
-  header { background:var(--acc); color:var(--on-acc); padding:calc(env(safe-area-inset-top) + var(--sp-2)) max(var(--sp-3), env(safe-area-inset-right), calc((100% - var(--col-max)) / 2)) calc(var(--sp-5) + var(--sp-1)) max(var(--sp-3), env(safe-area-inset-left), calc((100% - var(--col-max)) / 2)); }
+  /* En-tête : une bande rouge d'une rangée (titre et boutons), toujours visible en haut. Dessous, un panneau blanc dont le haut est bordé de rouge : public et « J/S », puis la barre des semaines (collante) avec libellé, flèches et jours. */
+  header.libre { position:static; }
+  header { position:sticky; top:0; z-index:3; background:var(--acc); color:var(--on-acc); padding:calc(env(safe-area-inset-top) + var(--sp-2)) max(var(--sp-3), env(safe-area-inset-right), calc((100% - var(--col-max)) / 2)) var(--sp-2) max(var(--sp-3), env(safe-area-inset-left), calc((100% - var(--col-max)) / 2)); }
   .panneau, .weeknav { background:var(--card); color:var(--txt); margin-left:max(var(--sp-3), env(safe-area-inset-left), calc((100% - var(--col-max)) / 2)); margin-right:max(var(--sp-3), env(safe-area-inset-right), calc((100% - var(--col-max)) / 2)); padding-left:var(--sp-1); padding-right:var(--sp-1); box-shadow:var(--shadow); }
-  .panneau { position:relative; margin-top:calc(var(--sp-5) * -1); padding-top:var(--sp-2); border-radius:var(--r-l) var(--r-l) 0 0; }
+  .zone-ctrl { background:linear-gradient(var(--acc) var(--sp-5), transparent var(--sp-5)); }   /* le rouge déborde de 24 px de chaque côté du haut du panneau : il « chevauche » la bande */
+  .panneau { padding-top:var(--sp-2); border-radius:var(--r-l) var(--r-l) 0 0; }
   .weeknav { box-shadow:var(--shadow); position:sticky; top:0; z-index:1; margin-bottom:var(--sp-2); padding-top:var(--sp-1); padding-bottom:var(--sp-2); border-radius:0 0 var(--r-l) var(--r-l); container-type:inline-size; }
   .barre { display:grid; grid-template-columns:var(--tap) minmax(0, 1fr) var(--tap); grid-template-areas:"lab lab lab" "prev jours next"; gap:var(--sp-1); align-items:center; }
   .barre:has(.days[hidden]) { grid-template-areas:"prev lab next"; }   /* vue semaine : pas de jours, le libellé prend leur place entre les flèches */
@@ -270,7 +272,7 @@
     <button type="button" id="open-settings" class="icon-btn" aria-label="Réglages"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M433-80q-27 0-46.5-18T363-142l-9-66q-13-5-24.5-12T307-235l-62 26q-25 11-50 2t-39-32l-47-82q-14-23-8-49t27-43l53-40q-1-7-1-13.5v-27q0-6.5 1-13.5l-53-40q-21-17-27-43t8-49l47-82q14-23 39-32t50 2l62 26q11-8 23-15t24-12l9-66q4-26 23.5-44t46.5-18h94q27 0 46.5 18t23.5 44l9 66q13 5 24.5 12t22.5 15l62-26q25-11 50-2t39 32l47 82q14 23 8 49t-27 43l-53 40q1 7 1 13.5v27q0 6.5-2 13.5l53 40q21 17 27 43t-8 49l-48 82q-14 23-39 32t-50-2l-60-26q-11 8-23 15t-24 12l-9 66q-4 26-23.5 44T527-80h-94Zm7-80h79l14-106q31-8 57.5-23.5T639-327l99 41 39-68-86-65q5-14 7-29.5t2-31.5q0-16-2-31.5t-7-29.5l86-65-39-68-99 42q-22-23-48.5-38.5T533-694l-13-106h-79l-14 106q-31 8-57.5 23.5T321-633l-99-41-39 68 86 64q-5 15-7 30t-2 32q0 16 2 31t7 30l-86 65 39 68 99-42q22 23 48.5 38.5T427-266l13 106Zm42-180q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Zm-2-140Z"/></svg></button>
   </div>
 </header>
-<div class="panneau">
+<div class="zone-ctrl"><div class="panneau">
   <div class="ctrl">
     <div class="seg pub" role="radiogroup" aria-label="Public">
       <label class="opt"><input type="radio" name="pop" value=".Maternelle"><span>Maternelle</span></label>
@@ -278,7 +280,7 @@
     </div>
     <button type="button" id="vue-btn" aria-label="Vue semaine (J/S)" aria-pressed="false"><span data-v="jour">J</span>/<span data-v="semaine">S</span></button>
   </div>
-</div>
+</div></div>
 <nav class="weeknav" id="weeknav" aria-label="Semaines">
   <div class="barre">
     <div class="wk-label"><small id="semnum"></small><span id="week"></span></div>
@@ -620,6 +622,20 @@ let autoSel = null;
 function majRetour() { $('retour').hidden = !(offset !== 0 || (vue === 'jour' && autoSel && sel !== autoSel)); }
 $('retour').onclick = () => goWeek(0, 'auto', true);
 // Le bouton se pose au-dessus du pied de la fiche : on suit sa hauteur (elle change quand les allergènes arrivent).
+// Barre du haut au défilement : la bande rouge reste collée ; la barre des semaines se cale juste dessous, son libellé de semaine glissé sous la bande
+// (utile seulement en haut de page). On ne change aucune taille : rien ne saute. Le décalage dépend de la hauteur réelle (texte agrandi, encoche).
+const bande = document.querySelector('header'), barreSem = $('weeknav');
+function calerBarre() {
+  // Texte très agrandi : le titre passe sur plusieurs lignes et la bande occuperait un tiers de l'écran. Elle ne colle alors plus au défilement (seule la barre des semaines colle).
+  const rangee = bande.querySelector('.row').offsetHeight / parseFloat(getComputedStyle(document.documentElement).fontSize);
+  bande.classList.toggle('libre', rangee > 3.5);
+  const h = bande.classList.contains('libre') ? 0 : bande.offsetHeight;
+  const marge = parseFloat(getComputedStyle(barreSem).paddingTop);
+  barreSem.style.top = (h - $('prev').offsetTop + marge) + 'px';
+  document.documentElement.style.setProperty('--sticky-gap', (h + barreSem.offsetHeight - parseFloat(barreSem.style.top)) + 'px');   // place prise en haut : le défilement vers un élément s'arrête dessous
+}
+const suiviBarre = new ResizeObserver(calerBarre);
+suiviBarre.observe(bande); suiviBarre.observe(barreSem);
 const suiviPied = new ResizeObserver(() => poserBouton());
 // Position : juste au-dessus du pied (4 px), la plus basse possible sans le recouvrir ; distance mesurée depuis le bas de l'écran.
 function poserBouton() {
