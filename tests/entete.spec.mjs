@@ -10,13 +10,13 @@ test('en-tête : titre « Menu Cantine » et sous-titre « Toulouse » en dessou
   expect(Math.abs(s.left - h.left)).toBeLessThan(1);
 });
 
-test('public : le choix est en blanc (fond clair), sans icône, mémorisé et appliqué', async ({ page }) => {
+test('public : le choix est en rouge (fond accent, panneau blanc), sans icône, mémorisé et appliqué', async ({ page }) => {
   await open(page);
   const grp = page.getByRole('radiogroup', { name: 'Public' });
   await expect(grp.locator('svg')).toHaveCount(0);
   const fond = l => l.evaluate(e => getComputedStyle(e).backgroundColor);
   const [on, off] = [await fond(grp.locator('label:has(:checked)')), await fond(grp.locator('label:not(:has(:checked))'))];
-  expect(on).toBe('rgb(255, 255, 255)');
+  expect(on).toBe('rgb(193, 0, 10)');
   expect(off).not.toBe(on);
   await grp.getByRole('radio', { name: 'Primaire' }).check();
   await expect(grp.locator('label:has(:checked)')).toHaveText('Primaire');
@@ -79,19 +79,21 @@ test('bouton thème et Réglages restent d’accord', async ({ page }) => {
   await expect(page.locator('header #theme-btn')).toHaveAccessibleName('Thème : Sombre');
 });
 
-test('écran large : public sur la même ligne, entre le titre et les boutons', async ({ browser }) => {
+test('écran large : public et « J/S » centrés sur une même ligne, dans le panneau sous la bande rouge', async ({ browser }) => {
   const ctx = await browser.newContext({ locale: 'fr-FR', serviceWorkers: 'block', viewport: { width: 1000, height: 800 } });
   const page = await ctx.newPage();
   await (await import('./helpers.mjs')).fakeApi(page);
   await page.goto('http://localhost:4173/');
   await expect(page.locator('.day')).toBeVisible();
-  const r = await page.locator('header').evaluate(h => {
-    const q = s => h.querySelector(s).getBoundingClientRect();
-    return { titre: q('.titre'), pub: q('[role=radiogroup]'), theme: q('#theme-btn') };
+  const r = await page.evaluate(() => {
+    const q = s => document.querySelector(s).getBoundingClientRect();
+    return { titre: q('header .titre'), pub: q('.ctrl .pub'), js: q('#vue-btn'), panneau: q('.panneau'), theme: q('#theme-btn') };
   });
-  expect(r.pub.left).toBeGreaterThanOrEqual(r.titre.right - 1);
-  expect(r.pub.right).toBeLessThanOrEqual(r.theme.left + 1);
-  expect(Math.abs((r.pub.top + r.pub.height / 2) - (r.titre.top + r.titre.height / 2))).toBeLessThan(30);   // même ligne
+  expect(r.pub.top).toBeGreaterThanOrEqual(r.titre.bottom - 1);               // sous le titre : le public n'est plus dans la bande rouge
+  expect(Math.abs(r.pub.top - r.js.top)).toBeLessThan(2);                      // même ligne
+  const milieu = (r.pub.left + r.js.right) / 2;
+  expect(Math.abs(milieu - 500)).toBeLessThan(2);                              // centrés
+  expect(r.panneau.top).toBeLessThan(r.theme.bottom + 40);                     // le panneau chevauche le bas de la bande rouge
   await ctx.close();
 });
 

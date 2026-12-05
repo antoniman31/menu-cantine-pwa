@@ -46,9 +46,18 @@
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
   * { box-sizing:border-box; }
   body { margin:0; min-height:100dvh; display:flex; flex-direction:column; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--txt); }
-  header, .weeknav { background:var(--acc); color:var(--on-acc); padding-left:max(var(--sp-3), env(safe-area-inset-left), calc((100% - var(--col-max)) / 2)); padding-right:max(var(--sp-3), env(safe-area-inset-right), calc((100% - var(--col-max)) / 2)); }
-  header { padding-top:calc(env(safe-area-inset-top) + var(--sp-2)); padding-bottom:var(--sp-1); }
-  .weeknav { position:sticky; top:0; z-index:1; padding-top:var(--sp-1); padding-bottom:var(--sp-2); }
+  /* En-tête : une bande rouge d'une rangée (titre et boutons). Dessous, un panneau blanc qui chevauche le rouge : public et « J/S », puis la barre des semaines (collante) avec libellé, flèches et jours. */
+  header { background:var(--acc); color:var(--on-acc); padding:calc(env(safe-area-inset-top) + var(--sp-2)) max(var(--sp-3), env(safe-area-inset-right), calc((100% - var(--col-max)) / 2)) calc(var(--sp-5) + var(--sp-1)) max(var(--sp-3), env(safe-area-inset-left), calc((100% - var(--col-max)) / 2)); }
+  .panneau, .weeknav { background:var(--card); color:var(--txt); margin-left:max(var(--sp-3), env(safe-area-inset-left), calc((100% - var(--col-max)) / 2)); margin-right:max(var(--sp-3), env(safe-area-inset-right), calc((100% - var(--col-max)) / 2)); padding-left:var(--sp-1); padding-right:var(--sp-1); box-shadow:var(--shadow); }
+  .panneau { position:relative; margin-top:calc(var(--sp-5) * -1); padding-top:var(--sp-2); border-radius:var(--r-l) var(--r-l) 0 0; }
+  .weeknav { box-shadow:var(--shadow); position:sticky; top:0; z-index:1; margin-bottom:var(--sp-2); padding-top:var(--sp-1); padding-bottom:var(--sp-2); border-radius:0 0 var(--r-l) var(--r-l); container-type:inline-size; }
+  .barre { display:grid; grid-template-columns:var(--tap) minmax(0, 1fr) var(--tap); grid-template-areas:"lab lab lab" "prev jours next"; gap:var(--sp-1); align-items:center; }
+  .barre:has(.days[hidden]) { grid-template-areas:"prev lab next"; }   /* vue semaine : pas de jours, le libellé prend leur place entre les flèches */
+  /* Texte agrandi (la largeur du conteneur, en rem, se réduit quand la police grossit) : les flèches passent de part et d'autre du libellé et les jours prennent toute la largeur, sinon « mer. » déborde de son bouton. Même disposition sur un écran étroit (340 px = seuil en px, comme 840 px plus haut) : sous 48 px par jour, la zone tactile serait trop petite. */
+  @container (max-width:18rem), (max-width:340px) { .barre { grid-template-areas:"prev lab next" "jours jours jours"; } }
+  #prev { grid-area:prev; } #next { grid-area:next; } .days { grid-area:jours; } .wk-label { grid-area:lab; }
+  .weeknav .icon-btn { background:var(--alg-bg); color:var(--txt); }
+  .panneau button:focus-visible, .weeknav button:focus-visible, .panneau input:focus-visible { outline-color:var(--acc-txt); }
   .logo-app { flex:none; width:var(--tap); height:var(--tap); border-radius:var(--r-m); }   /* l'icône de l'appli, décorative : le titre dit déjà le nom */
   .titre { flex:1; min-width:0; }
   h1 { margin:0; font-size:var(--fs-xl); }
@@ -65,37 +74,35 @@
   .retry { display:block; margin:0 auto; background:var(--acc); padding:var(--sp-2) var(--sp-5); }
   .retry:focus-visible { outline-color:var(--acc-txt); }
   /* Public : deux boutons radio natifs côte à côte (même mécanique que le thème) ; le choix est en blanc (fond clair, texte de l'accent). */
-  .pub { order:1; flex:1 0 100%; border-color:var(--on-acc); }   /* téléphone : sur sa propre ligne, sous le titre et les boutons */
-  /* Public et bouton de vue « J/S » sur une seule ligne (le bouton bascule Jour <-> Semaine ; la lettre de la vue active est en blanc). */
-  .ctrl { order:1; flex:1 0 100%; min-width:0; display:flex; flex-wrap:wrap; gap:var(--sp-2); }   /* texte agrandi : le bouton J/S passe sous le public plutôt que de déborder */
-  .ctrl .pub { order:0; flex:1 1 0; min-width:min(100%, 16rem); margin:0; }   /* base 0 : la largeur ne dépend plus du texte (il serait rogné par le cadre, comme avant) ; 16 rem : au-delà, le bouton passe à la ligne */
-  #vue-btn { flex:none; display:inline-flex; align-items:center; gap:var(--gap-xs); padding:0 var(--sp-2); background:transparent; color:var(--on-acc); border:var(--hair) solid var(--on-acc); font-weight:700; }
+  /* Public et bouton de vue « J/S » sur une seule ligne dans le panneau blanc (le bouton bascule Jour <-> Semaine ; la vue active est en rouge). */
+  .ctrl { display:flex; flex-wrap:wrap; gap:var(--sp-2); }   /* texte agrandi : le bouton J/S passe sous le public plutôt que de déborder */
+  .ctrl .pub { flex:1 1 0; min-width:min(100%, 13rem); margin:0; border-color:var(--acc-txt); }   /* base 0 : la largeur ne dépend plus du texte ; 13 rem : au-delà, le bouton passe à la ligne */
+  #vue-btn { flex:none; display:inline-flex; align-items:center; gap:var(--gap-xs); padding:0 var(--sp-2); background:transparent; color:var(--acc-txt); border:var(--hair) solid var(--acc-txt); font-weight:700; }
   #vue-btn span { padding:var(--gap-xs) var(--sp-2); border-radius:var(--r-s); }
-  #vue-btn span.on { background:var(--on-acc); color:var(--acc); }
-  #vue-btn:focus-visible { outline:var(--focus) solid var(--on-acc); outline-offset:var(--ring); }
-  @media (min-width:640px) { .ctrl { order:0; flex:none; max-width:100%; margin:0 auto; } .ctrl .pub { flex:none; width:16rem; min-width:0; max-width:100%; } .titre { flex:none; } }   /* large : public (16 rem) et « J/S » restent sur une ligne ; ils passent à la ligne seulement si l'écran est trop étroit */   /* large : entre le titre et les boutons */
-  .seg.pub .opt { min-height:var(--tap); gap:var(--sp-1); padding:0 var(--sp-3); border-color:var(--on-acc); color:var(--on-acc); }
-  .seg.pub .opt + .opt { border-left-color:var(--on-acc); }
-  .seg.pub .opt:has(:checked) { background:var(--on-acc); color:var(--acc); }
-  .seg.pub input:focus-visible { outline-color:var(--on-acc); }
-  .seg.pub .opt:has(:checked) input:focus-visible { outline-color:var(--acc); }
+  #vue-btn span.on { background:var(--acc); color:var(--on-acc); }
+  @media (min-width:640px) { .ctrl { justify-content:center; } .ctrl .pub { flex:none; width:16rem; min-width:0; max-width:100%; } }   /* large : public (16 rem) et « J/S » centrés sur une ligne */
+  .seg.pub .opt { min-height:var(--tap); gap:var(--sp-1); padding:0 var(--sp-3); border-color:var(--acc-txt); color:var(--acc-txt); }
+  .seg.pub .opt + .opt { border-left-color:var(--acc-txt); }
+  .seg.pub .opt:has(:checked) { background:var(--acc); color:var(--on-acc); }
+  .seg.pub .opt:has(:checked) input:focus-visible { outline-color:var(--on-acc); }
   /* Bande de jours : un jour avec menu est en gras ; sans menu, police normale, grisé et désactivé (sans opacité, pour garder le contraste). */
-  .days { display:grid; grid-template-columns:repeat(5, 1fr); gap:var(--sp-1); margin-top:var(--sp-1); }
+  .days { display:grid; grid-template-columns:repeat(5, 1fr); gap:0; }   /* sans écart : à 384 px de large, chaque jour garde au moins 48 px */
   /* Une seule ligne « Lun. 30 » : le bouton est dessiné plus bas (--jour-h) pour gagner de la place, mais sa zone tactile reste de 48 px grâce au ::before (marge vide au-dessus et en dessous). */
-  .days [role=tab] { position:relative; display:flex; flex-direction:row; justify-content:center; align-items:center; gap:var(--sp-1); background:transparent; padding:0; min-height:var(--jour-h); flex-wrap:wrap; min-width:0; font-weight:400; line-height:1.2; border-radius:var(--r-l); }
+  .days [role=tab] { position:relative; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:0; background:transparent; color:var(--txt); padding:0; min-height:var(--jour-h); min-width:0; font-weight:400; line-height:1.2; border-radius:var(--r-l); }
   .days [role=tab].has { font-weight:700; }
   .days [role=tab]::before { content:''; position:absolute; inset:calc((var(--tap) - var(--jour-h)) / -2) 0; }
-  .days .wd { font-size:var(--fs-s); }
+  .days .wd { font-size:var(--fs-xs); }
   /* Aujourd'hui : un petit trait jaune sous la date (pas un rond : aucune forme ronde dans l'appli) ; en rouge sur le jour sélectionné, qui est blanc. */
-  .days [role=tab].today::after { content:''; position:absolute; left:50%; bottom:var(--gap-xs); width:var(--sp-4); height:var(--sp-1); margin-left:calc(var(--sp-4) / -2); border-radius:var(--r-s); background:var(--jaune-app); }
-  .days [role=tab].today[aria-selected=true]::after { background:var(--acc); }
-  .days [role=tab]:disabled { color:color-mix(in srgb, var(--on-acc) 72%, var(--acc)); cursor:default; }   /* grisé, mais assez clair pour rester lisible */
-  .days [role=tab][aria-selected=true] { background:var(--on-acc); color:var(--acc); }
+  .days [role=tab].today::after { content:''; position:absolute; left:50%; bottom:var(--gap-xs); width:var(--sp-4); height:var(--sp-1); margin-left:calc(var(--sp-4) / -2); border-radius:var(--r-s); background:var(--acc-txt); }
+  .days [role=tab].today[aria-selected=true]::after { background:var(--jaune-app); }
+  .days [role=tab]:disabled { color:var(--mut); cursor:default; }   /* grisé, mais assez foncé pour rester lisible (5,3:1 sur blanc, calculé) */
+  .days [role=tab][aria-selected=true] { background:var(--acc); color:var(--on-acc); }
   .days [role=tab]:focus-visible { outline-offset:var(--gap-xs); }
   [hidden] { display:none !important; }
   main { touch-action:pan-y; }   /* le navigateur garde le défilement vertical, les gestes horizontaux sont pour nous */
-  .wk-label { flex:1; text-align:center; line-height:1.15; }
-  #semnum { display:block; font-size:var(--fs-xs); }
+  .wk-label { display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; column-gap:var(--sp-1); text-align:center; line-height:1.15; }
+  #semnum { font-size:var(--fs-s); }
+  #semnum::after { content:' ·'; }
   #week { font-weight:600; }
   /* « Aujourd'hui » : bouton flottant, au-dessus du pied de la fiche (allergènes) pour ne pas le recouvrir. */
   .fab { position:fixed; z-index:2; right:max(var(--sp-3), env(safe-area-inset-right)); bottom:calc(var(--pied-h, var(--sp-3)) + var(--sp-1)); display:inline-flex; align-items:center; gap:0; padding:0 var(--sp-3); background:var(--card); color:var(--acc-txt); border:var(--hair) solid var(--acc-txt); box-shadow:var(--shadow); font-weight:700; }
@@ -258,25 +265,27 @@
   <div class="row">
     <img class="logo-app" src="icon-192.png" alt="" width="48" height="48">
     <div class="titre"><h1>Menu Cantine</h1><p class="sous-titre">Toulouse</p></div>
-    <div class="ctrl">
-      <div class="seg pub" role="radiogroup" aria-label="Public">
-        <label class="opt"><input type="radio" name="pop" value=".Maternelle"><span>Maternelle</span></label>
-        <label class="opt"><input type="radio" name="pop" value=".Primaire"><span>Primaire</span></label>
-      </div>
-      <button type="button" id="vue-btn" aria-label="Vue semaine (J/S)" aria-pressed="false"><span data-v="jour">J</span>/<span data-v="semaine">S</span></button>
-    </div>
     <button type="button" id="theme-btn" class="icon-btn" aria-label="Thème : Système"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M408-412h146l25 73q3 8 10.5 13.5T606-320q15 0 23.5-12.5T633-359L519-661q-3-9-11-14t-17-5h-22q-9 0-17 5t-11 14L327-360q-5 14 3.5 27t24.5 13q10 0 17.5-5.5T383-340l25-72Zm18-52 52-150h4l52 150H426Zm-80 304H240q-33 0-56.5-23.5T160-240v-106l-77-78q-11-12-17-26.5T60-480q0-15 6-29.5T83-536l77-78v-106q0-33 23.5-56.5T240-800h106l78-77q12-11 26.5-17t29.5-6q15 0 29.5 6t26.5 17l78 77h106q33 0 56.5 23.5T800-720v106l77 78q11 12 17 26.5t6 29.5q0 15-6 29.5T877-424l-77 78v106q0 33-23.5 56.5T720-160H614l-78 77q-12 11-26.5 17T480-60q-15 0-29.5-6T424-83l-78-77Zm34-80 100 100 100-100h140v-140l100-100-100-100v-140H580L480-820 380-720H240v140L140-480l100 100v140h140Zm100-240Z"/></svg></button>
     <button type="button" id="open-search" class="icon-btn" aria-label="Chercher un plat"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M380-320q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l224 224q11 11 11 28t-11 28q-11 11-28 11t-28-11L532-372q-30 24-69 38t-83 14Zm0-80q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg></button>
     <button type="button" id="open-settings" class="icon-btn" aria-label="Réglages"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M433-80q-27 0-46.5-18T363-142l-9-66q-13-5-24.5-12T307-235l-62 26q-25 11-50 2t-39-32l-47-82q-14-23-8-49t27-43l53-40q-1-7-1-13.5v-27q0-6.5 1-13.5l-53-40q-21-17-27-43t8-49l47-82q14-23 39-32t50 2l62 26q11-8 23-15t24-12l9-66q4-26 23.5-44t46.5-18h94q27 0 46.5 18t23.5 44l9 66q13 5 24.5 12t22.5 15l62-26q25-11 50-2t39 32l47 82q14 23 8 49t-27 43l-53 40q1 7 1 13.5v27q0 6.5-2 13.5l53 40q21 17 27 43t-8 49l-48 82q-14 23-39 32t-50-2l-60-26q-11 8-23 15t-24 12l-9 66q-4 26-23.5 44T527-80h-94Zm7-80h79l14-106q31-8 57.5-23.5T639-327l99 41 39-68-86-65q5-14 7-29.5t2-31.5q0-16-2-31.5t-7-29.5l86-65-39-68-99 42q-22-23-48.5-38.5T533-694l-13-106h-79l-14 106q-31 8-57.5 23.5T321-633l-99-41-39 68 86 64q-5 15-7 30t-2 32q0 16 2 31t7 30l-86 65 39 68 99-42q22 23 48.5 38.5T427-266l13 106Zm42-180q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Zm-2-140Z"/></svg></button>
   </div>
 </header>
-<nav class="weeknav" id="weeknav" aria-label="Semaines">
-  <div class="row">
-  <button type="button" id="prev" class="icon-btn" aria-label="Semaine précédente"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="m313-440 196 196q12 12 11.5 28T508-188q-12 11-28 11.5T452-188L188-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l264-264q11-11 27.5-11t28.5 11q12 12 12 28.5T508-715L313-520h447q17 0 28.5 11.5T800-480q0 17-11.5 28.5T760-440H313Z"/></svg></button>
-  <div class="wk-label"><small id="semnum"></small><div id="week"></div></div>
-  <button type="button" id="next" class="icon-btn" aria-label="Semaine suivante"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M647-440H200q-17 0-28.5-11.5T160-480q0-17 11.5-28.5T200-520h447L451-716q-12-12-11.5-28t12.5-28q12-11 28-11.5t28 11.5l264 264q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L508-188q-11 11-27.5 11T452-188q-12-12-12-28.5t12-28.5l195-195Z"/></svg></button>
+<div class="panneau">
+  <div class="ctrl">
+    <div class="seg pub" role="radiogroup" aria-label="Public">
+      <label class="opt"><input type="radio" name="pop" value=".Maternelle"><span>Maternelle</span></label>
+      <label class="opt"><input type="radio" name="pop" value=".Primaire"><span>Primaire</span></label>
+    </div>
+    <button type="button" id="vue-btn" aria-label="Vue semaine (J/S)" aria-pressed="false"><span data-v="jour">J</span>/<span data-v="semaine">S</span></button>
   </div>
-  <div class="days" id="days" role="tablist" aria-label="Jours de la semaine"></div>
+</div>
+<nav class="weeknav" id="weeknav" aria-label="Semaines">
+  <div class="barre">
+    <div class="wk-label"><small id="semnum"></small><span id="week"></span></div>
+    <button type="button" id="prev" class="icon-btn" aria-label="Semaine précédente"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="m313-440 196 196q12 12 11.5 28T508-188q-12 11-28 11.5T452-188L188-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l264-264q11-11 27.5-11t28.5 11q12 12 12 28.5T508-715L313-520h447q17 0 28.5 11.5T800-480q0 17-11.5 28.5T760-440H313Z"/></svg></button>
+    <div class="days" id="days" role="tablist" aria-label="Jours de la semaine"></div>
+    <button type="button" id="next" class="icon-btn" aria-label="Semaine suivante"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M647-440H200q-17 0-28.5-11.5T160-480q0-17 11.5-28.5T200-520h447L451-716q-12-12-11.5-28t12.5-28q12-11 28-11.5t28 11.5l264 264q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L508-188q-11 11-27.5 11T452-188q-12-12-12-28.5t12-28.5l195-195Z"/></svg></button>
+  </div>
 </nav>
 <p id="status" role="status" class="sr-only"></p>
 <p id="banner" class="banner" role="alert" hidden></p>

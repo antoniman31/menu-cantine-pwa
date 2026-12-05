@@ -86,17 +86,17 @@ test('bande de jours au clavier : flèches gauche et droite', async ({ page }) =
   await expect(selected(page)).toHaveAccessibleName(/vendredi 4/);
 });
 
-test('public : deux boutons côte à côte sous le titre, réglages à droite', async ({ page }) => {
+test('public : deux boutons côte à côte dans le panneau sous le titre, réglages à droite', async ({ page }) => {
   await open(page);
-  const bas = await page.locator('header').evaluate(h => {
-    const r = s => h.querySelector(s).getBoundingClientRect();
-    return { titre: r('h1'), ss: r('.sous-titre'), grp: r('[role=radiogroup]'), reg: r('#open-settings'), labels: [...h.querySelectorAll('[role=radiogroup] label')].map(l => l.getBoundingClientRect()) };
+  const bas = await page.evaluate(() => {
+    const r = s => document.querySelector(s).getBoundingClientRect();
+    return { titre: r('header h1'), ss: r('header .sous-titre'), grp: r('.panneau [role=radiogroup]'), reg: r('#open-settings'), labels: [...document.querySelectorAll('.panneau [role=radiogroup] label')].map(l => l.getBoundingClientRect()) };
   });
   expect(bas.reg.left).toBeGreaterThan(bas.titre.right - 1);          // réglages à droite du titre
   expect(bas.grp.top).toBeGreaterThanOrEqual(bas.ss.bottom - 1);      // boutons sous le titre
   expect(Math.abs(bas.labels[0].top - bas.labels[1].top)).toBeLessThan(1);
   for (const b of bas.labels) expect(b.height).toBeGreaterThanOrEqual(48);
-  await expect(page.locator('header select')).toHaveCount(0);
+  await expect(page.locator('.panneau select')).toHaveCount(0);
   await expect(page.getByRole('radio', { name: 'Maternelle' })).toBeChecked();
 });
 

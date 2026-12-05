@@ -11,14 +11,14 @@ test('vue jour : titre de la fiche masqué à l’œil mais présent, aucune ét
   await expect(page.locator('.day .badge')).toHaveCount(0);
 });
 
-test('bande des jours : un trait sous aujourd’hui seulement, jaune ou rouge sur le jour choisi, pas un rond', async ({ page }) => {
+test('bande des jours : un trait sous aujourd’hui seulement, rouge, ou jaune sur le jour choisi, pas un rond', async ({ page }) => {
   await open(page);
   const marque = () => page.locator('.days [role=tab]').evaluateAll(els => els.map(e => { const s = getComputedStyle(e, '::after'); return { j: e.getAttribute('aria-label').slice(0, 10), pseudo: s.content !== 'none', fond: s.backgroundColor, rayon: s.borderTopLeftRadius }; }));
   let m = await marque();
   expect(m.filter(x => x.pseudo).map(x => x.j)).toEqual(['jeudi 3 dé']);   // un seul jour porte le trait
-  expect(m.find(x => x.pseudo).fond).toBe('rgb(193, 0, 10)');              // jeudi est choisi (fond blanc) : trait rouge
+  expect(m.find(x => x.pseudo).fond).toBe('rgb(255, 216, 0)');             // jeudi est choisi (fond rouge) : trait jaune
   expect(parseFloat(m.find(x => x.pseudo).rayon)).toBeLessThan(10);         // coins arrondis, pas un rond
   await pickDay(page, /vendredi 4/);
   m = await marque();
-  expect(m.find(x => x.pseudo).fond).toBe('rgb(255, 216, 0)');             // jeudi n'est plus choisi : trait jaune sur le rouge
+  expect(m.find(x => x.pseudo).fond).toBe('rgb(193, 0, 10)');              // jeudi n'est plus choisi (fond blanc) : trait rouge
 });
