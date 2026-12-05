@@ -39,6 +39,6 @@ Décidées par Antoni le 16/11/2026, mises à jour le 03/12/2026. Les règles pr
   - le jeu `menus` ne couvre que quelques semaines autour d'aujourd'hui ;
   - les codes de recette commencent souvent par `$` et peuvent contenir `'` : toujours les échapper dans les clauses `where`.
 - **Commandes** : `npm ci`, `npm run lint` (html-validate + syntaxe JS), `npm test` (Playwright, fausse API dans `tests/fixtures`, heure figée au jeudi 03/12/2026 10 h à Paris). En local avec un Chromium déjà installé : `PW_CHROMIUM=/chemin/chromium npm test`.
-- **CI** : `.github/workflows/ci.yml` (jobs `rapide`, `lourd`, puis `deploiement` sur main). Le déploiement remplace `__VERSION__` dans `index.html` par le commit court et la date du build (heure de Paris) ; il exige Settings › Pages › Source = « GitHub Actions ».
+- **CI** : `.github/workflows/ci.yml` (jobs `rapide`, `lourd`, puis sur main `construction` et `deploiement`). Le déploiement remplace `__VERSION__` dans `index.html` par le commit court et la date du build (heure de Paris) ; il exige Settings › Pages › Source = « GitHub Actions ».
 - **Thème** : jetons CSS dans `:root` et `:root[data-theme=dark]` ; un petit script dans `<head>` applique le thème avant l'affichage.
 - **Dates** : « aujourd'hui » vient de `Intl` en `Europe/Paris`, les jours sont manipulés à midi UTC.
