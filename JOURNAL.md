@@ -248,3 +248,7 @@ Demande d'Antoni : qu'une nouvelle version publiée sur GitHub force la mise à 
 ### Air autour des contrôles de Réglages — 05/12/2026
 
 Antoni (capture S26) : les boutons « Actualiser » et « Vider l'historique » sont collés aux filets et à la liste voisine. Cause : bouton de 48 px (seuil tactile) dans une rangée de 48 px minimum. Maquette 8 px / 12 px sur la vraie page, choix : 8 px, appliqués à toutes les rangées de Réglages (`.row-data` et cases à cocher `.opt`), pas aux boutons segmentés. Test (clair et sombre) sur l'espace haut/bas des contrôles et entre boutons de rangées voisines, vu échouer sur l'ancien code. CACHE `cantine-v52`.
+
+### Règles communes mises à jour — 27/12/2026
+
+Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit ee8accc), par la propagation automatique.
