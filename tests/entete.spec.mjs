@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { open } from './helpers.mjs';
+import { open, NOW } from './helpers.mjs';
 
 test('en-tête : titre « Menu Cantine » et sous-titre « Toulouse » en dessous', async ({ page }) => {
   await open(page);
@@ -82,6 +82,8 @@ test('bouton thème et Réglages restent d’accord', async ({ page }) => {
 test('écran large : public et « J/S » centrés sur une même ligne, dans le panneau sous la bande rouge', async ({ browser }) => {
   const ctx = await browser.newContext({ locale: 'fr-FR', serviceWorkers: 'block', viewport: { width: 1000, height: 800 } });
   const page = await ctx.newPage();
+  // Date figée : les menus d'exemple datent de début décembre, la carte du jour disparaît avec la vraie date.
+  await page.clock.setFixedTime(NOW);
   await (await import('./helpers.mjs')).fakeApi(page);
   await page.goto('http://localhost:4173/');
   await expect(page.locator('.day')).toBeVisible();

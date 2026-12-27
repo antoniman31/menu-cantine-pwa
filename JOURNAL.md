@@ -252,3 +252,7 @@ Antoni (capture S26) : les boutons « Actualiser » et « Vider l'historique » 
 ### Règles communes mises à jour — 27/12/2026
 
 Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit ee8accc), par la propagation automatique.
+
+### Deux tests « grand écran » liés à la date du jour — 27/12/2026
+
+`main` était rouge : ces deux tests ne figeaient pas l'horloge, et les menus d'exemple (début décembre) ne donnaient plus de carte du jour. La date est figée à `NOW`, comme dans les autres tests. L'appli n'a pas changé.

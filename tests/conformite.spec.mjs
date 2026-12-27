@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { open, pickDay, fakeApi, contrastFailures } from './helpers.mjs';
+import { open, pickDay, fakeApi, contrastFailures, NOW } from './helpers.mjs';
 
 test('Réglages › À propos : signature et version non vide', async ({ page }) => {
   await open(page);
@@ -122,6 +122,8 @@ test('Réglages › À propos : logo AM.31 en bouton de 48 px, double appui alte
 test('grand écran : en-tête et carte du jour bornés', async ({ browser }) => {
   const ctx = await browser.newContext({ locale: 'fr-FR', serviceWorkers: 'block', viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
+  // Date figée : les menus d'exemple datent de début décembre, la carte du jour disparaît avec la vraie date.
+  await page.clock.setFixedTime(NOW);
   await fakeApi(page);
   await page.goto('http://localhost:4173/');
   await expect(page.locator('.day').first()).toBeVisible();
