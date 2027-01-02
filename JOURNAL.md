@@ -323,3 +323,7 @@ Les règles communes mises à jour le 31/12/2026 rangent les demandes d'Antoni d
 - **À vérifier sur le S26** : Réglages › Données : « Actualiser » et « Vider l'historique » ont l'air de vrais boutons (contour neutre, bonne taille au pouce), clair et sombre ; le second appui de confirmation tient dans le bouton.
 - **À vérifier sur le S26** : mise à jour réelle : après la fusion de la PR suivante, rouvrir l'appli installée et voir qu'elle se recharge toute seule sur la nouvelle version (version dans Réglages › À propos) ; bouton « Mettre à jour l'appli » : « Appli à jour (…) » hors nouveauté, message d'erreur en mode avion.
 - **À vérifier sur le S26** : Réglages : plus d'air autour des boutons Actualiser / Vider l'historique, de la liste de durée et des cases à cocher ; le volet reste confortable à défiler, texte agrandi compris.
+
+### Règles communes mises à jour — 01/01/2027
+
+Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 34a7f45), par la propagation automatique.
